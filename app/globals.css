@@ -1290,6 +1290,10 @@ button.button {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+.text-field-label-sentence {
+  letter-spacing: normal;
+  text-transform: none;
+}
 .text-field-control,
 .select-trigger {
   width: 100%;

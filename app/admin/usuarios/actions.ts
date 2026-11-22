@@ -102,41 +102,42 @@ export async function disableListedAccount(
   formData: FormData,
 ): Promise<MutationResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) {
-    return {
-      ok: false,
-      reason: 'missing',
-      message: userChangeMessage('missing'),
-    };
-  }
+  if (!isUuid(id)) return missingAccount();
   return run('disableListedAccount', { id }, (ctx, input, trx) =>
     disableUser(ctx, trx, { id: input.id, now: new Date() }),
   );
 }
 
-export async function enableAccount(formData: FormData): Promise<void> {
+/** Enables from the listing and reports the result without leaving the page. */
+export async function enableListedAccount(
+  formData: FormData,
+): Promise<MutationResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
-  const result = await run('enableAccount', { id }, (ctx, input, trx) =>
+  if (!isUuid(id)) return missingAccount();
+  return run('enableListedAccount', { id }, (ctx, input, trx) =>
     enableUser(ctx, trx, { id: input.id, now: new Date() }),
   );
-  finish(id, result);
 }
 
-export async function removeAccount(formData: FormData): Promise<void> {
+/** Deletes from the listing and reports the result without leaving the page. */
+export async function removeListedAccount(
+  formData: FormData,
+): Promise<MutationResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
-  const result = await run('removeAccount', { id }, (ctx, input, trx) =>
+  if (!isUuid(id)) return missingAccount();
+  return run('removeListedAccount', { id }, (ctx, input, trx) =>
     deleteUser(ctx, trx, { id: input.id }),
   );
-  finish(id, result, '/admin/usuarios');
 }
 
-export async function anonymizeAccount(formData: FormData): Promise<void> {
+/** Anonymizes from the listing and reports the result without leaving the page. */
+export async function anonymizeListedAccount(
+  formData: FormData,
+): Promise<MutationResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
-  const result = await run(
-    'anonymizeAccount',
+  if (!isUuid(id)) return missingAccount();
+  return run(
+    'anonymizeListedAccount',
     { id, confirmation: text(formData.get('confirmacao')) },
     (ctx, input, trx) =>
       anonymizeUser(ctx, trx, {
@@ -145,5 +146,12 @@ export async function anonymizeAccount(formData: FormData): Promise<void> {
         now: new Date(),
       }),
   );
-  finish(id, result);
+}
+
+function missingAccount(): MutationResult {
+  return {
+    ok: false,
+    reason: 'missing',
+    message: userChangeMessage('missing'),
+  };
 }

@@ -7,7 +7,6 @@ import { listRoles } from '@/lib/roles/io/roles';
 import {
   countActiveAdmins,
   getUser,
-  userHasActed,
   viewerCanChange,
 } from '@/lib/users/io/users';
 import { mutationErrorText } from '@/lib/users/logic/rules';
@@ -26,10 +25,9 @@ export default async function UserPage({
   const query = await searchParams;
   const user = await getUser(ctx, id);
   if (!user) notFound();
-  const [roles, admins, acted] = await Promise.all([
+  const [roles, admins] = await Promise.all([
     listRoles(ctx),
     countActiveAdmins(ctx),
-    userHasActed(ctx, id),
   ]);
   const error = mutationErrorText(query.erro);
   const target = {
@@ -80,42 +78,21 @@ export default async function UserPage({
             user,
             { kind: 'update_full_name' },
             admins,
-            acted,
+            false,
           ),
           role: viewerCanChange(
             ctx.viewer.id,
             user,
             { kind: 'change_role', roleId: null },
             admins,
-            acted,
+            false,
           ),
           disable: viewerCanChange(
             ctx.viewer.id,
             user,
             { kind: 'disable' },
             admins,
-            acted,
-          ),
-          enable: viewerCanChange(
-            ctx.viewer.id,
-            user,
-            { kind: 'enable' },
-            admins,
-            acted,
-          ),
-          remove: viewerCanChange(
-            ctx.viewer.id,
-            user,
-            { kind: 'delete' },
-            admins,
-            acted,
-          ),
-          anonymize: viewerCanChange(
-            ctx.viewer.id,
-            user,
-            { kind: 'anonymize' },
-            admins,
-            acted,
+            false,
           ),
         }}
       />

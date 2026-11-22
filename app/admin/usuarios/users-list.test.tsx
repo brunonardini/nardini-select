@@ -10,11 +10,14 @@ import {
   type UserPage,
 } from '@/lib/users/logic/list-query';
 
-import { disableListedAccount } from './actions';
+import { disableListedAccount, enableListedAccount } from './actions';
 import { statusText, UsersList } from './users-list';
 
 vi.mock('./actions', () => ({
   disableListedAccount: vi.fn(),
+  enableListedAccount: vi.fn(),
+  removeListedAccount: vi.fn(),
+  anonymizeListedAccount: vi.fn(),
 }));
 
 const ROLE = '11111111-1111-4111-8111-111111111111';
@@ -28,7 +31,11 @@ function card(index: number, fields: Partial<UserCard> = {}): UserCard {
     state: 'Ativo',
     lastLoginAt: '2026-11-20T12:00:00.000Z',
     photo: false,
+    fullName: `Pessoa ${index}`,
     canDisable: false,
+    canEnable: false,
+    canRemove: false,
+    canAnonymize: false,
     ...fields,
   };
 }
@@ -123,6 +130,9 @@ describe('UsersList', () => {
       .getByRole('link', { name: 'Usuário removido' })
       .closest('li') as HTMLElement;
     expect(within(removed).queryByRole('presentation')).not.toBeInTheDocument();
+    expect(
+      within(removed).queryByRole('button', { name: /Ações de/ }),
+    ).not.toBeInTheDocument();
     expect(within(removed).getByText('Sem papel')).toBeVisible();
     expect(within(removed).getByText('Sem registro')).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -170,7 +180,7 @@ describe('UsersList', () => {
     const user = userEvent.setup();
     vi.mocked(disableListedAccount).mockResolvedValue({ ok: true });
     respondWith({
-      items: [card(1, { canDisable: true, state: 'Desabilitado' })],
+      items: [card(1, { canDisable: true })],
       total: 1,
       page: 1,
       pageSize: 6,
@@ -273,6 +283,117 @@ describe('UsersList', () => {
       ).not.toBeInTheDocument(),
     );
     expect(fetchMock.mock.calls.length).toBe(calls);
+  });
+
+  it('offers enable, delete and anonymize only while the person is disabled', async () => {
+    const user = userEvent.setup();
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: true,
+          canRemove: true,
+          canAnonymize: true,
+          fullName: 'Pessoa Completa',
+        }),
+        card(2, { name: 'Ana', canDisable: true }),
+        card(3, {
+          name: 'Sem nome',
+          state: 'Desabilitado',
+          canEnable: true,
+          canRemove: false,
+          canAnonymize: true,
+          fullName: null,
+        }),
+      ],
+      total: 3,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    expect(
+      screen.queryByRole('menuitem', { name: 'Desabilitar' }),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    ).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: 'Excluir' })).toBeVisible();
+    await user.click(screen.getByRole('menuitem', { name: 'Anonimizar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Anonimizar usuário' });
+    const confirm = within(dialog).getByRole('button', { name: 'Anonimizar' });
+    expect(confirm).toBeDisabled();
+    await user.type(
+      within(dialog).getByRole('textbox', { name: /Pessoa Completa/ }),
+      'Pessoa Completa',
+    );
+    expect(confirm).toBeEnabled();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Ações de Ana' }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Habilitar' }),
+    ).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Ações de Sem nome' }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Excluir' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Anonimizar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('stays on the list and reports a successful enable', async () => {
+    const user = userEvent.setup();
+    vi.mocked(enableListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: true,
+          fullName: 'Pessoa 1',
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Habilitar usuário' }),
+      ).getByRole('button', { name: 'Habilitar' }),
+    );
+    expect(await screen.findByText('Usuário habilitado')).toBeVisible();
+    expect(
+      screen.getByText('A pessoa volta a poder entrar com a conta Google.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Habilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(window.location.pathname).toBe('/admin/usuarios');
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(calls),
+    );
   });
 
   it('announces a single result', async () => {

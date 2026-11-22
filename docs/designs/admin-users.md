@@ -15,13 +15,13 @@ Goals:
 - Search by name or email with a 700ms debounce before each server request.
 - Filter by state and role, sort by person, role or state, and paginate with 3, 6, 12 or 24 people per page (default 6). The browser remembers the page size.
 - Keep the search term out of URLs, logs and browser storage.
-- Keep authorization and invitation actions unchanged. Disabling a person can start from the card menu; the server still decides.
-- The detail route stays the place for the other account changes.
+- Keep authorization and invitation actions unchanged. Enabling, disabling, deleting and anonymizing start from the card menu; the server still decides.
+- The detail route stays the place for the name and the role.
 
 Non-goals:
 
 - No multi-select and no bulk actions.
-- Each card has an actions menu. Desabilitar is disabled when the viewer cannot disable that account. The person's name still links to the detail route.
+- Each card has an actions menu. Its entries follow the person's state, and Desabilitar stays visible but disabled when the viewer cannot disable an enabled account. The person's name still links to the detail route.
 - No database change: no migration, extension or index.
 
 ## Layout
@@ -34,7 +34,7 @@ All widths below refer to the width of the main content area (the column next to
 - The “Equipe” heading shows the number of people matching the current search and filters.
 - Below it, the toolbar holds the “Buscar por nome ou e-mail” search field and the “Filtros” and “Ordenar” buttons. All three are 44px high. When narrow, the search field takes its own row and the two buttons share the next one.
 - People appear as cards: one column when narrow, two from 460px and three from 760px.
-- Each card shows the person's Google photo through `/admin/api/avatar/[userId]` when `photo_source` is `provider` and the URL is trusted, and the initials avatar otherwise. Anonymized people always show initials. The name is a link to the detail route, then the full email. A vertical-dots menu, named “Ações de” followed by the person's name, offers Desabilitar. Below a divider come the role (or “Sem papel”), the state and “Último acesso”. The last access is shown in the browser timezone with `LocalDateTime`, or as “Sem registro” when it is missing. Names and emails wrap, including long strings with no spaces.
+- Each card shows the person's Google photo through `/admin/api/avatar/[userId]` when `photo_source` is `provider` and the URL is trusted, and the initials avatar otherwise. Anonymized people always show initials. The name is a link to the detail route, then the full email. A vertical-dots menu, named “Ações de” followed by the person's name, offers Desabilitar when the person is enabled, and Habilitar, Excluir and Anonimizar when the person is disabled. An anonymized person has no menu. Below a divider come the role (or “Sem papel”), the state and “Último acesso”. The last access is shown in the browser timezone with `LocalDateTime`, or as “Sem registro” when it is missing. Names and emails wrap, including long strings with no spaces.
 - Each state is written out and preceded by a small decorative dot. The text carries the meaning, so the dot is hidden from assistive technology. Dot colors use only brand tokens: Ativo is a filled Café dot, Pendente a filled Terracota dot, “Termos desatualizados” a Terracota ring, Desabilitado an Argila ring and Anonimizado a filled Argila dot.
 - The paginator holds the “Por página” select, the visible range (“1–6 de 24”), the current page (“Página 1 de 4”) and buttons named “Página anterior” and “Próxima página”. Each button is disabled on the first or last page.
 - Text sizes use Montserrat: 15px for names; 14px for emails, controls and roles; 13px for counts and states. The existing brand tokens cover every color and spacing step.
@@ -73,12 +73,13 @@ All widths below refer to the width of the main content area (the column next to
 - The address bar keeps only values that are not personal data: `estado`, `papel` (a role ID or `sem-papel`), `ordem`, `direcao`, `pagina` and `por_pagina`. The search term never appears in a URL.
 - The list updates these values without adding history entries. Coming back from a detail page with the browser's Back button restores the filters, sort, page and page size. The search field starts empty.
 
-### Disabling from a card
+### Account changes from a card
 
-- Desabilitar asks for confirmation and then runs without leaving `/admin/usuarios`. The address bar keeps the current filters, sort, page and page size.
-- Success publishes a success toast titled “Usuário desabilitado” and reloads the current page in place. The visible cards stay up while that request runs.
-- A refusal publishes a danger toast titled “Não foi possível desabilitar”, with the server’s fixed message. A failed request uses “Tente novamente.” The list does not reload.
-- The toast never includes the person’s name or email. The detail page still confirms and reloads that page.
+- The menu follows the person's state. An enabled person (Ativo, Pendente or Termos desatualizados) sees Desabilitar. That item stays visible and disabled when the viewer cannot disable them. A disabled person sees Habilitar, Excluir and Anonimizar, and only the actions the server would allow. Excluir stays hidden when the person has acted in the audit. Anonimizar stays hidden when there is no full name to type. An anonymized person has no account actions, so the menu trigger stays hidden.
+- Each action asks for confirmation and then runs without leaving `/admin/usuarios`. Anonimizar stays disabled until the typed text matches the full name, ignoring case. The prompt shows that name in its stored case. The address bar keeps the current filters, sort, page and page size.
+- Success publishes a success toast and reloads the current page in place. The titles are “Usuário desabilitado”, “Usuário habilitado”, “Usuário excluído” and “Usuário anonimizado”. The visible cards stay up while that request runs.
+- A refusal publishes a danger toast titled “Não foi possível …” with the server’s fixed message. A failed request uses “Tente novamente.” The list does not reload.
+- The toast never includes the person’s name or email. Desabilitar on the detail page still confirms and reloads that page. The detail page no longer offers Habilitar, Excluir or Anonimizar.
 
 ### Loading, errors and focus
 
@@ -101,8 +102,8 @@ All widths below refer to the width of the main content area (the column next to
    - `direcao`: `asc` by default.
    - `pagina`: 1 by default.
    - `por_pagina`: 6 by default.
-5. The handler reads everyone with the existing `listUsers` and counts active admins, then calls the pure function `selectUserPage(users, query, canDisable)` (`lib/users/logic/`). That function filters, sorts, computes the total and clamps the page into range. `canDisable` is the viewer's authorization for each person. It returns `{ items, total, page, pageSize }`.
-6. Each item carries only what the card needs: `id`, `name` (from `shownPerson`, so anonymized people show “Usuário removido”), `email` (null for anonymized people), `roleName`, `state`, `lastLoginAt`, `photo` and `canDisable`.
+5. The handler reads everyone with the existing `listUsers`, counts active admins and loads the set of user ids that appear as audit actors. It then calls the pure function `selectUserPage(users, query, access)` (`lib/users/logic/`). That function filters, sorts, computes the total and clamps the page into range. `access` is the viewer's authorization for disable, enable, delete and anonymize; delete uses the audit set. It returns `{ items, total, page, pageSize }`.
+6. Each item carries only what the card needs: `id`, `name` (from `shownPerson`, so anonymized people show “Usuário removido”), `email` (null for anonymized people), `fullName` (null for anonymized people), `roleName`, `state`, `lastLoginAt`, `photo`, `canDisable`, `canEnable`, `canRemove` and `canAnonymize`.
 7. The response sets `Cache-Control: no-store`. The client writes the returned `page` back into the address bar, so a page past the end is replaced by the last page.
 
 The state of each person still comes only from `userStateLabel`, so the rule exists in one place.
@@ -125,7 +126,7 @@ The state of each person still comes only from `userStateLabel`, so the rule exi
 Storybook already has Button, Avatar, Icon, TextField, SelectField, Dialog, ConfirmDialog, LocalDateTime, Alert, EmptyState and ToastProvider, and the listing reuses them.
 
 - **New shared component:** `StatusText`, the written state with its decorative dot. It replaces the plain state text on the detail page as well, so it has two consumers. It lives in `components/status-text/` with tests and stories for the five states at 390 × 844, 834 × 1194 and 1440 × 900.
-- **Shared listing patterns:** `PageHeader`, `Card`, `CardGrid`, `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` and `OrderByAction`, each with tests and stories. The listing uses them for the heading and invite action, the person card, the responsive grid and paginator, and the search, filter and sort controls. `CardGrid` can also show a page-selection bar; this listing does not, because account changes stay on the detail route.
+- **Shared listing patterns:** `PageHeader`, `Card`, `CardGrid`, `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` and `OrderByAction`, each with tests and stories. The listing uses them for the heading and invite action, the person card, the responsive grid and paginator, and the search, filter and sort controls. `CardGrid` can also show a page-selection bar; this listing does not select cards.
 - **Page-local code** in `app/admin/usuarios/`, with unit tests: the invitations disclosure (a Base UI Collapsible), the list client, and the fields the toolbar actions submit.
 
 ## Privacy

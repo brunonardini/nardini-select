@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -13,6 +13,18 @@ import {
   setTerms,
   slotUser,
 } from './fixtures/auth';
+
+async function disabledUserCard(page: Page, slot: number) {
+  await page.goto('/admin/usuarios');
+  await page
+    .getByRole('searchbox', { name: 'Buscar por nome ou e-mail' })
+    .fill(`worker-${slot}-disabled@seed.invalid`);
+  const card = page
+    .getByRole('region', { name: 'Resultados' })
+    .getByRole('listitem');
+  await expect(card).toHaveCount(1);
+  return card;
+}
 
 test('a non-admin cannot open the user list', async ({ page }, testInfo) => {
   const userId = slotUser(testInfo.parallelIndex, 'approved');
@@ -139,17 +151,22 @@ test('anonymizing asks for the full name and clears the person', async ({
   await setRole(adminId, ADMIN_ROLE_ID);
   await page.context().addCookies([await sessionCookie(adminId)]);
   try {
-    await page.goto(`/admin/usuarios/${targetId}`);
-    await page.getByRole('button', { name: 'Anonimizar' }).click();
-    const confirm = page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Anonimizar' });
+    const card = await disabledUserCard(page, slot);
+    await card.getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Anonimizar' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Anonimizar usuário' });
+    const confirm = dialog.getByRole('button', { name: 'Anonimizar' });
     await expect(confirm).toBeDisabled();
-    await page
+    await dialog
       .getByRole('textbox', { name: new RegExp(fullName) })
       .fill(fullName);
     await expect(confirm).toBeEnabled();
     await confirm.click();
+    await expect(page).toHaveURL(/\/admin\/usuarios(\?.*)?$/);
+    await expect(
+      page.getByRole('heading', { name: 'Usuário anonimizado' }),
+    ).toBeVisible();
+    await page.goto(`/admin/usuarios/${targetId}`);
     await expect(
       page.getByRole('heading', { name: 'Usuário removido' }),
     ).toBeVisible();
@@ -171,11 +188,15 @@ test('a user who already acted cannot be deleted', async ({
   await page.context().addCookies([await sessionCookie(adminId)]);
   let eventId = '';
   try {
-    await page.goto(`/admin/usuarios/${targetId}`);
-    await expect(page.getByRole('button', { name: 'Excluir' })).toBeVisible();
+    const card = await disabledUserCard(page, slot);
+    await card.getByRole('button', { name: /^Ações de / }).click();
+    await expect(page.getByRole('menuitem', { name: 'Excluir' })).toBeVisible();
     eventId = await markUserActed(targetId);
-    await page.reload();
-    await expect(page.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+    const again = await disabledUserCard(page, slot);
+    await again.getByRole('button', { name: /^Ações de / }).click();
+    await expect(page.getByRole('menuitem', { name: 'Excluir' })).toHaveCount(
+      0,
+    );
   } finally {
     if (eventId) await removeAuditEvent(eventId);
     await setRole(adminId, ATENDIMENTO_ROLE_ID);

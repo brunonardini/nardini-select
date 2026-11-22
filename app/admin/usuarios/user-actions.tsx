@@ -9,14 +9,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
 
-import {
-  anonymizeAccount,
-  disableAccount,
-  enableAccount,
-  removeAccount,
-  saveFullName,
-  saveRole,
-} from './actions';
+import { disableAccount, saveFullName, saveRole } from './actions';
 import styles from './user-actions.module.css';
 
 type RoleOption = { id: string; name: string };
@@ -39,9 +32,6 @@ export function UserActions({
     fullName: boolean;
     role: boolean;
     disable: boolean;
-    enable: boolean;
-    remove: boolean;
-    anonymize: boolean;
   };
 }) {
   const [disableOpen, setDisableOpen] = useState(false);
@@ -112,40 +102,6 @@ export function UserActions({
           </Button>
         </form>
       ) : null}
-      <div className="dialog-actions">
-        {allow.enable ? (
-          <ConfirmDialog
-            label="Habilitar"
-            title="Habilitar usuário"
-            description="A pessoa volta a poder entrar com a conta Google."
-            confirmLabel="Habilitar"
-            fields={{ id: user.id }}
-            action={enableAccount}
-          />
-        ) : null}
-        {allow.remove ? (
-          <ConfirmDialog
-            intent="delete"
-            label="Excluir"
-            title="Excluir usuário"
-            description="A conta é apagada. Esta ação não pode ser desfeita."
-            confirmLabel="Excluir usuário definitivamente"
-            fields={{ id: user.id }}
-            action={removeAccount}
-          />
-        ) : null}
-        {allow.anonymize && user.fullName ? (
-          <ConfirmDialog
-            label="Anonimizar"
-            title="Anonimizar usuário"
-            description="O nome, o e-mail e a foto são apagados. Esta ação não pode ser desfeita."
-            confirmLabel="Anonimizar"
-            expectedText={user.fullName}
-            fields={{ id: user.id }}
-            action={anonymizeAccount}
-          />
-        ) : null}
-      </div>
     </div>
   );
 }

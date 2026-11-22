@@ -505,18 +505,18 @@ export async function countActiveAdmins(
   return rows.length;
 }
 
-export async function userHasActed(
-  _ctx: AuthorizedContext,
-  id: string,
-): Promise<boolean> {
+/** Users who appear as the actor of at least one audit event. */
+export async function actedUserIds(
+  ctx: AuthorizedContext,
+): Promise<ReadonlySet<string>> {
+  requireViewer(ctx);
   const db = await getDatabase();
-  const row = await db
+  const rows = await db
     .selectFrom('audit.events')
-    .select('id')
-    .where('actor_id', '=', id)
-    .limit(1)
-    .executeTakeFirst();
-  return Boolean(row);
+    .select('actor_id')
+    .distinct()
+    .execute();
+  return new Set(rows.map((row) => row.actor_id));
 }
 
 export function hasStoredGooglePhoto(url: string | null): boolean {

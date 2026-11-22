@@ -227,8 +227,9 @@ describe('profile and labels', () => {
     expect(avatarInitials('ana')).toBe('A');
     expect(avatarInitials('ana silva costa')).toBe('AS');
     expect(confirmationMatches('Ana', 'Ana')).toBe(true);
+    expect(confirmationMatches('ana silva', 'Ana Silva')).toBe(true);
     expect(confirmationMatches('Ana', '')).toBe(false);
-    expect(confirmationMatches('ana', 'Ana')).toBe(false);
+    expect(confirmationMatches('Ana', 'An')).toBe(false);
     expect(anonymizedEmail(TARGET)).toBe(`anonymized+${TARGET}@invalid`);
     const base = {
       anonymizedAt: null,

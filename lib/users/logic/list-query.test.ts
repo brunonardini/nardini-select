@@ -54,6 +54,7 @@ const team = [
     state: 'Desabilitado',
   }),
   user('u5', {
+    fullName: 'Nome antigo',
     email: 'anonymized+u5@invalid',
     state: 'Anonimizado',
     anonymizedAt: '2026-11-01T00:00:00.000Z',
@@ -315,13 +316,18 @@ describe('selectUserPage', () => {
       id: 'u1',
       name: 'Ângela Souza',
       email: 'u1@exemplo.com',
+      fullName: 'Ângela Souza',
       roleName: 'Estoque',
       state: 'Ativo',
       lastLoginAt: '2026-11-20T12:00:00.000Z',
       photo: false,
       canDisable: false,
+      canEnable: false,
+      canRemove: false,
+      canAnonymize: false,
     });
     expect(page.items[5].email).toBeNull();
+    expect(page.items[5].fullName).toBeNull();
   });
 
   it('pages with a partial last page', () => {
@@ -347,10 +353,20 @@ describe('selectUserPage', () => {
     });
   });
 
-  it('copies the disable decision onto each card', () => {
-    const page = selectUserPage(team, query(), (person) => person.id === 'u1');
+  it('copies each account decision onto its card', () => {
+    const page = selectUserPage(team, query(), (person) => ({
+      canDisable: person.id === 'u1',
+      canEnable: person.id === 'u2',
+      canRemove: person.id === 'u3',
+      canAnonymize: person.id === 'u4',
+    }));
     expect(page.items.map((item) => [item.id, item.canDisable])).toContainEqual(
       ['u1', true],
+    );
+    expect(page.items.find((item) => item.id === 'u2')?.canEnable).toBe(true);
+    expect(page.items.find((item) => item.id === 'u3')?.canRemove).toBe(true);
+    expect(page.items.find((item) => item.id === 'u4')?.canAnonymize).toBe(
+      true,
     );
     expect(
       page.items

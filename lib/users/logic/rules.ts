@@ -204,7 +204,10 @@ export function anonymizedEmail(id: string): string {
 }
 
 export function confirmationMatches(typed: string, expected: string): boolean {
-  return expected.length > 0 && typed === expected;
+  return (
+    expected.length > 0 &&
+    typed.toLocaleLowerCase('pt-BR') === expected.toLocaleLowerCase('pt-BR')
+  );
 }
 
 export function userStateLabel(user: {

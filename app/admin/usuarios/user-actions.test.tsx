@@ -8,9 +8,6 @@ vi.mock('./actions', () => ({
   saveFullName: vi.fn(),
   saveRole: vi.fn(),
   disableAccount: vi.fn(),
-  enableAccount: vi.fn(),
-  removeAccount: vi.fn(),
-  anonymizeAccount: vi.fn(),
 }));
 
 const user = {
@@ -33,9 +30,6 @@ describe('UserActions', () => {
           fullName: true,
           role: false,
           disable: false,
-          enable: false,
-          remove: false,
-          anonymize: false,
         }}
       />,
     );
@@ -70,9 +64,6 @@ describe('UserActions', () => {
           fullName: true,
           role: false,
           disable: false,
-          enable: false,
-          remove: false,
-          anonymize: false,
         }}
       />,
     );
@@ -86,7 +77,7 @@ describe('UserActions', () => {
     );
   });
 
-  it('offers disable, delete, and typed anonymizing when allowed', async () => {
+  it('opens the disable confirmation when allowed', async () => {
     const userEvents = userEvent.setup();
     render(
       <UserActions
@@ -96,18 +87,21 @@ describe('UserActions', () => {
           fullName: false,
           role: true,
           disable: true,
-          enable: true,
-          remove: true,
-          anonymize: true,
         }}
       />,
     );
     expect(
       screen.queryByRole('button', { name: 'Desabilitar' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Habilitar' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Excluir' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Anonimizar' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Habilitar' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Excluir' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Anonimizar' }),
+    ).not.toBeInTheDocument();
     await userEvents.click(
       screen.getByRole('button', { name: 'Ações de Ana' }),
     );

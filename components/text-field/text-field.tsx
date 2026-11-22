@@ -9,6 +9,8 @@ type Props = Omit<ComponentProps<'input'>, 'className' | 'id'> & {
   description?: string;
   /** Decorative icon displayed inside the input on the left. */
   leadingIcon?: ReactNode;
+  /** Keeps the label in the case it was written, instead of uppercase. */
+  sentenceLabel?: boolean;
 };
 
 /** Labeled text input. The server owns the validation message. */
@@ -17,11 +19,20 @@ export function TextField({
   error,
   description,
   leadingIcon,
+  sentenceLabel = false,
   ...props
 }: Props) {
   return (
     <Field.Root className="text-field" invalid={Boolean(error)}>
-      <Field.Label className="text-field-label">{label}</Field.Label>
+      <Field.Label
+        className={
+          sentenceLabel
+            ? 'text-field-label text-field-label-sentence'
+            : 'text-field-label'
+        }
+      >
+        {label}
+      </Field.Label>
       <div className="text-field-input">
         {leadingIcon ? (
           <span className="text-field-leading-icon" aria-hidden="true">

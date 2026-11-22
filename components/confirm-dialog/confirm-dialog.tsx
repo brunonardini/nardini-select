@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 
+import { confirmationMatches } from '@/lib/users/logic/rules';
+
 import { Button } from '../button/button';
 import { Icon } from '../icon/icon';
 import { TextField } from '../text-field/text-field';
@@ -13,7 +15,7 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
-  /** When set, the confirm button stays disabled until the field matches. */
+  /** When set, the confirm button stays disabled until the field matches, ignoring case. */
   expectedText?: string;
   fields: Record<string, string>;
   action: (formData: FormData) => void | Promise<void>;
@@ -41,7 +43,7 @@ export function ConfirmDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   const deleting = intent === 'delete';
   const [typed, setTyped] = useState('');
-  const ready = !expectedText || typed === expectedText;
+  const ready = !expectedText || confirmationMatches(typed, expectedText);
 
   return (
     <Dialog
@@ -73,6 +75,7 @@ export function ConfirmDialog({
         {expectedText ? (
           <TextField
             label={`Digite “${expectedText}” para confirmar`}
+            sentenceLabel
             name="confirmacao"
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
