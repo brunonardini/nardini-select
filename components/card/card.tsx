@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Checkbox } from '@/components/checkbox/checkbox';
+import type { Icon } from '@/components/icon/icon';
 
+import { CardActions } from './card-actions';
 import styles from './card.module.css';
 
 export type CardFact = {
@@ -10,6 +12,14 @@ export type CardFact = {
   label: ReactNode;
   value: ReactNode;
 };
+
+/** A menu entry has exactly one behavior: a callback or navigation. */
+export type CardAction = {
+  key: string;
+  label: string;
+  icon: ComponentProps<typeof Icon>['name'];
+  disabled?: boolean;
+} & ({ onClick: () => void; href?: never } | { href: string; onClick?: never });
 
 /** One record in a card grid. Selection is optional and off unless wired. */
 export function Card({
@@ -20,6 +30,7 @@ export function Card({
   facts = [],
   selected = false,
   onSelectedChange,
+  actions,
   children,
 }: {
   title: string;
@@ -29,6 +40,8 @@ export function Card({
   facts?: CardFact[];
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
+  /** Icon-and-text menu entries. Omitted or empty actions hide the trigger. */
+  actions?: readonly CardAction[];
   /** Actions and other content that belong to this record. */
   children?: ReactNode;
 }) {
@@ -45,14 +58,21 @@ export function Card({
       <div className={styles.top}>
         {leading}
         {name}
-        {onSelectedChange ? (
-          <Checkbox
-            className={styles.select}
-            label={`Selecionar ${title}`}
-            labelHidden
-            checked={selected}
-            onCheckedChange={(checked) => onSelectedChange(checked)}
-          />
+        {onSelectedChange || actions?.length ? (
+          <div className={styles.controls}>
+            {onSelectedChange ? (
+              <Checkbox
+                className={styles.select}
+                label={`Selecionar ${title}`}
+                labelHidden
+                checked={selected}
+                onCheckedChange={(checked) => onSelectedChange(checked)}
+              />
+            ) : null}
+            {actions?.length ? (
+              <CardActions title={title} actions={actions} />
+            ) : null}
+          </div>
         ) : null}
       </div>
       {description ? <p className={styles.description}>{description}</p> : null}

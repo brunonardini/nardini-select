@@ -22,6 +22,7 @@ export function Icon({
     | 'roles'
     | 'history'
     | 'menu'
+    | 'more-vertical'
     | 'close'
     | 'collapse'
     | 'chevron'
@@ -46,6 +47,13 @@ export function Icon({
     ),
     history: <path d="M4 7V3m0 4h4M4 7a9 9 0 1 1-1 8m9-8v5l4 2" />,
     menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+    'more-vertical': (
+      <g fill="currentColor" stroke="none">
+        <circle cx="12" cy="5" r="1.75" />
+        <circle cx="12" cy="12" r="1.75" />
+        <circle cx="12" cy="19" r="1.75" />
+      </g>
+    ),
     close: <path d="m5 5 14 14M19 5 5 19" />,
     collapse: <path d="m14 6-6 6 6 6m5-12-6 6 6 6" />,
     chevron: <path d="m7 10 5 5 5-5" />,

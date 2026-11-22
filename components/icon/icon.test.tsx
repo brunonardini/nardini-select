@@ -16,6 +16,7 @@ describe('Icon', () => {
     'filter',
     'sort',
     'mail',
+    'more-vertical',
   ] as const)(
     'renders the %s icon hidden from assistive technology',
     (name) => {

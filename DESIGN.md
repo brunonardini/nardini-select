@@ -277,7 +277,7 @@ Pill with a Montserrat label at 14px and weight 800. Minimum heights are 44px fo
 
 ### Button icons, surface context and loading
 
-IconButton is a native action with a required accessible name and a decorative icon. Normal is the default and measures 44×44px with a 21px icon. Small measures 36×36px with an 18px icon. Use small for the admin mobile menu trigger and icon-only dismiss controls. The default treatment uses 8px corners and a quiet border. Use visible labels for dangerous actions or ambiguous icons.
+IconButton is a native action with a required accessible name and a decorative icon. Normal is the default and measures 44×44px with a 21px icon. Small measures 36×36px with an 18px icon. Use small for the admin mobile menu trigger and icon-only dismiss controls. The default `outline` variant uses 8px corners and a quiet border. The `secondary` variant removes the border while keeping the same sizing, hover, press, disabled treatment and focus ring; use it for the Card action-menu trigger. Use visible labels for dangerous actions or ambiguous icons.
 
 `leadingIcon` places a decorative icon to the left of the label; `trailingIcon` places one to the right. Both work for native links and actions, and both can be supplied together. Use the existing Icon family or another accessible decorative SVG. The login uses the monochrome Google G on the left. The home's down arrows remain on the right via `trailingIcon`. Never encode either position as part of a button variant or hard-code Google into the shared Button.
 

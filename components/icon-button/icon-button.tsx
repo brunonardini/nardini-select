@@ -6,6 +6,8 @@ type IconButtonProps = Omit<
 > & {
   'aria-label': string;
   icon: ReactNode;
+  /** Outline is the default. Secondary removes the border. */
+  variant?: 'outline' | 'secondary';
   /** Small matches the admin header avatar and fits dismiss actions. */
   size?: 'normal' | 'small';
 };
@@ -13,6 +15,7 @@ type IconButtonProps = Omit<
 /** Icon-only action with a required accessible name. */
 export function IconButton({
   icon,
+  variant = 'outline',
   size = 'normal',
   type = 'button',
   className,
@@ -24,6 +27,7 @@ export function IconButton({
       type={type}
       className={[
         'icon-button',
+        `icon-button-${variant}`,
         size === 'small' && 'icon-button-small',
         className,
       ]

@@ -45,6 +45,7 @@ const meta = {
         'google',
         'left',
         'trash',
+        'more-vertical',
         ...feedbackIcons,
       ],
     },
@@ -95,7 +96,15 @@ export const ListIcons: Story = {
   render: (args) => (
     <IconGallery
       {...args}
-      names={['search', 'filter', 'sort', 'mail', 'left', 'right']}
+      names={[
+        'search',
+        'filter',
+        'sort',
+        'mail',
+        'left',
+        'right',
+        'more-vertical',
+      ]}
     />
   ),
 };
@@ -115,6 +124,9 @@ export const Social: Story = {
 };
 
 export const Trash: Story = { args: { name: 'trash' } };
+
+/** Three vertical dots for an action menu. The trigger supplies the accessible name. */
+export const MoreVertical: Story = { args: { name: 'more-vertical' } };
 
 export const Pin: Story = { args: { name: 'pin' } };
 export const Lock: Story = { args: { name: 'lock' } };

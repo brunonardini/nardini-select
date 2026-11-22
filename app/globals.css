@@ -245,6 +245,9 @@ button.button {
     background-color 150ms ease,
     transform 150ms var(--ease-out);
 }
+.icon-button-secondary {
+  border: 0;
+}
 .icon-button-small {
   --icon-button-size: var(--control-size-small);
   --icon-button-icon-size: 18px;

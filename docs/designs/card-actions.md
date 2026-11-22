@@ -22,7 +22,7 @@ Add optional `actions` to Card. Each entry has a stable key, a text label, an ic
 
 Omitted or empty actions leave the trigger absent. Actions work with or without selection. Keep the title and leading content on the left, with an end-aligned control group containing the optional checkbox followed by the action trigger. Neither control toggles the other or follows the title link.
 
-The trigger uses IconButton at its normal 44px target size, with the accessible name “Ações de <title>”. Add `more-vertical` to Icon with three vertically stacked dots in currentColor. Keep it decorative like the other icons.
+The trigger uses IconButton with the borderless `secondary` variant at its normal 44px target size, with the accessible name “Ações de <title>”. Add `more-vertical` to Icon with three vertically stacked dots in currentColor. Keep it decorative like the other icons.
 
 Click, Enter or Space opens the menu. Arrow keys navigate entries, disabled items cannot activate, Escape dismisses and returns focus to the trigger, and clicking outside dismisses. Selecting an enabled item closes the menu. A callback runs once; a link retains native link navigation and modified-click behavior.
 
