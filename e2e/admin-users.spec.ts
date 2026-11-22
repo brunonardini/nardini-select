@@ -76,7 +76,8 @@ test('disabling a user ends the session in another browser', async ({
     await admin.addCookies([await sessionCookie(adminId)]);
     const page = await admin.newPage();
     await page.goto(`/admin/usuarios/${targetId}`);
-    await page.getByRole('button', { name: 'Desabilitar' }).click();
+    await page.getByRole('button', { name: /^Ações de / }).click();
+    await page.getByRole('menuitem', { name: 'Desabilitar' }).click();
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Desabilitar' })

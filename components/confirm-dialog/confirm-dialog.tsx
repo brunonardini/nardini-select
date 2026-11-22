@@ -19,6 +19,9 @@ type Props = {
   action: (formData: FormData) => void | Promise<void>;
   intent?: 'delete';
   variant?: 'primary' | 'secondary' | 'outline';
+  /** Controlled visibility. When set, the dialog renders no trigger button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 /** Confirmation dialog. A typed phrase is required only for irreversible erasure. */
@@ -32,6 +35,8 @@ export function ConfirmDialog({
   action,
   intent,
   variant = 'outline',
+  open,
+  onOpenChange,
 }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const deleting = intent === 'delete';
@@ -44,6 +49,8 @@ export function ConfirmDialog({
       title={title}
       description={description}
       variant={variant}
+      open={open}
+      onOpenChange={onOpenChange}
       trigger={
         deleting ? (
           <Button

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { UserActions } from './user-actions';
@@ -22,7 +23,8 @@ const user = {
 };
 
 describe('UserActions', () => {
-  it('hides operations the server would refuse', () => {
+  it('hides operations the server would refuse', async () => {
+    const userEvents = userEvent.setup();
     render(
       <UserActions
         user={user}
@@ -43,6 +45,15 @@ describe('UserActions', () => {
     expect(
       screen.queryByRole('button', { name: 'Desabilitar' }),
     ).not.toBeInTheDocument();
+    await userEvents.click(
+      screen.getByRole('button', { name: 'Ações de Ana' }),
+    );
+    const disable = await screen.findByRole('menuitem', {
+      name: 'Desabilitar',
+    });
+    expect(disable).toHaveAttribute('aria-disabled', 'true');
+    await userEvents.click(disable);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('shows the photo and a removed account without a stored name', () => {
@@ -75,7 +86,8 @@ describe('UserActions', () => {
     );
   });
 
-  it('offers disable, delete, and typed anonymizing when allowed', () => {
+  it('offers disable, delete, and typed anonymizing when allowed', async () => {
+    const userEvents = userEvent.setup();
     render(
       <UserActions
         user={user}
@@ -90,9 +102,23 @@ describe('UserActions', () => {
         }}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Desabilitar' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Desabilitar' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Habilitar' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Anonimizar' })).toBeVisible();
+    await userEvents.click(
+      screen.getByRole('button', { name: 'Ações de Ana' }),
+    );
+    await userEvents.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Desabilitar usuário' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
   });
 });

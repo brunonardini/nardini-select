@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ToastProvider } from '@/components/toast/toast';
 import * as listQuery from '@/lib/users/logic/list-query';
 import {
   DEFAULT_QUERY,
@@ -9,7 +10,12 @@ import {
   type UserPage,
 } from '@/lib/users/logic/list-query';
 
+import { disableListedAccount } from './actions';
 import { statusText, UsersList } from './users-list';
+
+vi.mock('./actions', () => ({
+  disableListedAccount: vi.fn(),
+}));
 
 const ROLE = '11111111-1111-4111-8111-111111111111';
 
@@ -22,6 +28,7 @@ function card(index: number, fields: Partial<UserCard> = {}): UserCard {
     state: 'Ativo',
     lastLoginAt: '2026-11-20T12:00:00.000Z',
     photo: false,
+    canDisable: false,
     ...fields,
   };
 }
@@ -45,11 +52,13 @@ function lastBody() {
 
 function renderList() {
   return render(
-    <UsersList
-      roles={[{ id: ROLE, name: 'Estoque' }]}
-      initialQuery={DEFAULT_QUERY}
-      pageSizeInAddress={false}
-    />,
+    <ToastProvider>
+      <UsersList
+        roles={[{ id: ROLE, name: 'Estoque' }]}
+        initialQuery={DEFAULT_QUERY}
+        pageSizeInAddress={false}
+      />
+    </ToastProvider>,
   );
 }
 
@@ -121,6 +130,149 @@ describe('UsersList', () => {
     );
     expect(screen.getByText('1–2 de 2')).toBeVisible();
     expect(screen.getByText('Página 1 de 1')).toBeVisible();
+    expect(
+      within(first).getByRole('button', { name: 'Ações de Pessoa 1' }),
+    ).toBeVisible();
+  });
+
+  it('disables the card action when the viewer cannot disable that person', async () => {
+    const user = userEvent.setup();
+    respondWith({
+      items: [
+        card(1, { canDisable: true }),
+        card(2, { name: 'Ana', canDisable: false }),
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Ana' }),
+    );
+    const refused = await screen.findByRole('menuitem', {
+      name: 'Desabilitar',
+    });
+    expect(refused).toHaveAttribute('aria-disabled', 'true');
+    await user.click(refused);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Ações de Pessoa 1' }));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Desabilitar usuário' }),
+    ).toBeVisible();
+  });
+
+  it('stays on the list and reports a successful disable', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [card(1, { canDisable: true, state: 'Desabilitado' })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(await screen.findByText('Usuário desabilitado')).toBeVisible();
+    expect(
+      screen.getByText('O acesso foi encerrado em todos os aparelhos.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(window.location.pathname).toBe('/admin/usuarios');
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(calls),
+    );
+  });
+
+  it('reports a refused disable without reloading the list', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockResolvedValue({
+      ok: false,
+      reason: 'last_admin',
+      message: 'O sistema precisa de pelo menos um admin ativo.',
+    });
+    respondWith({
+      items: [card(1, { canDisable: true })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(
+      await screen.findByText('Não foi possível desabilitar'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('O sistema precisa de pelo menos um admin ativo.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(fetchMock.mock.calls.length).toBe(calls);
+    expect(window.location.pathname).toBe('/admin/usuarios');
+  });
+
+  it('reports a failed disable request without reloading the list', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockRejectedValue(new Error('offline'));
+    respondWith({
+      items: [card(1, { canDisable: true })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(await screen.findByText('Tente novamente.')).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(fetchMock.mock.calls.length).toBe(calls);
   });
 
   it('announces a single result', async () => {

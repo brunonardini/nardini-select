@@ -22,6 +22,7 @@ import {
   isUuid,
   DISPLAY_NAME_MAX,
   FULL_NAME_MAX,
+  type AccountSnapshot,
   type MutationResult,
   type UserChange,
 } from '@/lib/users/logic/rules';
@@ -469,7 +470,7 @@ export async function updateProfile(
 
 export function viewerCanChange(
   actorId: string,
-  target: UserDetail,
+  target: AccountSnapshot,
   change: UserChange,
   activeAdminCount: number,
   actedInAudit: boolean,

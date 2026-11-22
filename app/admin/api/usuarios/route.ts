@@ -1,5 +1,9 @@
 import { withRoute, type AuthorizedContext } from '@/lib/auth/io/guard';
-import { listUsers } from '@/lib/users/io/users';
+import {
+  countActiveAdmins,
+  listUsers,
+  viewerCanChange,
+} from '@/lib/users/io/users';
 import {
   parseUserListQuery,
   selectUserPage,
@@ -18,7 +22,19 @@ async function readPage(
   } catch {
     return Response.json({ message: 'Bad request' }, { status: 400 });
   }
-  const page = selectUserPage(await listUsers(ctx), parseUserListQuery(body));
+  const [users, activeAdmins] = await Promise.all([
+    listUsers(ctx),
+    countActiveAdmins(ctx),
+  ]);
+  const page = selectUserPage(users, parseUserListQuery(body), (user) =>
+    viewerCanChange(
+      ctx.viewer.id,
+      user,
+      { kind: 'disable' },
+      activeAdmins,
+      false,
+    ),
+  );
   return Response.json(page, { headers: { 'Cache-Control': 'no-store' } });
 }
 

@@ -1276,11 +1276,6 @@ button.button {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.admin-person {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 .text-field,
 .select-trigger {
   display: flex;

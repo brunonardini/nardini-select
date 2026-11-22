@@ -21,6 +21,9 @@ type Props = {
   onClose?: () => void;
   variant?: 'primary' | 'secondary' | 'outline';
   viewportOverlay?: ReactNode;
+  /** Controlled visibility. When set, the dialog renders no trigger button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 /** Modal dialog. The trigger label is the accessible name of the button. */
@@ -38,10 +41,14 @@ export function Dialog({
   initialFocus,
   onClose,
   viewportOverlay,
+  open: openProp,
+  onOpenChange,
 }: Props) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
   function handleOpenChange(nextOpen: boolean) {
-    setOpen(nextOpen);
+    if (openProp === undefined) setUncontrolledOpen(nextOpen);
+    onOpenChange?.(nextOpen);
     if (!nextOpen) onClose?.();
   }
 
@@ -71,7 +78,7 @@ export function Dialog({
   );
   return (
     <BaseDialog.Root open={open} onOpenChange={handleOpenChange}>
-      {trigger ? (
+      {openProp !== undefined ? null : trigger ? (
         <BaseDialog.Trigger render={trigger} />
       ) : (
         <BaseDialog.Trigger

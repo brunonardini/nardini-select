@@ -126,7 +126,7 @@ export function UsersList({ roles, initialQuery, pageSizeInAddress }: Props) {
         ) : (
           <CardGridList>
             {list.result.items.map((user) => (
-              <UserCard key={user.id} user={user} />
+              <UserCard key={user.id} user={user} onDisabled={list.retry} />
             ))}
           </CardGridList>
         )}

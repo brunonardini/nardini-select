@@ -53,6 +53,7 @@ export type ListedUser = {
   roleName: string | null;
   state: string;
   lastLoginAt: string | null;
+  disabledAt: string | null;
   anonymizedAt: string | null;
   /** A trusted Google photo the avatar route can serve. */
   photo: boolean;
@@ -67,6 +68,8 @@ export type UserCard = {
   lastLoginAt: string | null;
   /** A trusted Google photo the avatar route can serve. */
   photo: boolean;
+  /** Whether the current viewer may disable this account. */
+  canDisable: boolean;
 };
 
 export type UserPage = {
@@ -227,6 +230,7 @@ function compareRows(a: Row, b: Row, query: UserListQuery): number {
 export function selectUserPage(
   users: readonly ListedUser[],
   query: UserListQuery,
+  canDisable: (user: ListedUser) => boolean = () => false,
 ): UserPage {
   const rows = users
     .filter((user) => inFilters(user, query) && matches(user, query.search))
@@ -244,6 +248,7 @@ export function selectUserPage(
       state: user.state,
       lastLoginAt: user.lastLoginAt,
       photo: user.anonymizedAt ? false : user.photo,
+      canDisable: canDisable(user),
     })),
     total: rows.length,
     page,

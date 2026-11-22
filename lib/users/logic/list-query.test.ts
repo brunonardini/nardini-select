@@ -26,6 +26,7 @@ function user(id: string, fields: Partial<ListedUser> = {}): ListedUser {
     roleName: null,
     state: 'Ativo',
     lastLoginAt: null,
+    disabledAt: null,
     anonymizedAt: null,
     photo: false,
     ...fields,
@@ -318,6 +319,7 @@ describe('selectUserPage', () => {
       state: 'Ativo',
       lastLoginAt: '2026-11-20T12:00:00.000Z',
       photo: false,
+      canDisable: false,
     });
     expect(page.items[5].email).toBeNull();
   });
@@ -343,5 +345,17 @@ describe('selectUserPage', () => {
       page: 1,
       pageSize: 24,
     });
+  });
+
+  it('copies the disable decision onto each card', () => {
+    const page = selectUserPage(team, query(), (person) => person.id === 'u1');
+    expect(page.items.map((item) => [item.id, item.canDisable])).toContainEqual(
+      ['u1', true],
+    );
+    expect(
+      page.items
+        .filter((item) => item.id !== 'u1')
+        .every((item) => !item.canDisable),
+    ).toBe(true);
   });
 });

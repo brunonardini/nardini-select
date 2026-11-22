@@ -12,7 +12,11 @@ import {
   enableUser,
   updateFullName,
 } from '@/lib/users/io/users';
-import { isUuid, type MutationResult } from '@/lib/users/logic/rules';
+import {
+  isUuid,
+  userChangeMessage,
+  type MutationResult,
+} from '@/lib/users/logic/rules';
 
 const idSchema = z.object({
   id: z.string(),
@@ -91,6 +95,23 @@ export async function disableAccount(formData: FormData): Promise<void> {
     disableUser(ctx, trx, { id: input.id, now: new Date() }),
   );
   finish(id, result);
+}
+
+/** Disables from the listing and reports the result without leaving the page. */
+export async function disableListedAccount(
+  formData: FormData,
+): Promise<MutationResult> {
+  const id = text(formData.get('id'));
+  if (!isUuid(id)) {
+    return {
+      ok: false,
+      reason: 'missing',
+      message: userChangeMessage('missing'),
+    };
+  }
+  return run('disableListedAccount', { id }, (ctx, input, trx) =>
+    disableUser(ctx, trx, { id: input.id, now: new Date() }),
+  );
 }
 
 export async function enableAccount(formData: FormData): Promise<void> {
