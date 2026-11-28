@@ -18,6 +18,7 @@ import {
   NO_ROLE,
   personName,
   profileChanges,
+  profileFormRefusal,
   profilePhotoChoice,
   readUserForm,
   userChangeMessage,
@@ -303,5 +304,24 @@ describe('userFormRefusal', () => {
     expect(
       userFormRefusal({ reason: 'last_admin', message: LAST_ADMIN_MESSAGE }),
     ).toEqual({ ok: false, fields: {}, message: LAST_ADMIN_MESSAGE });
+  });
+});
+
+describe('profileFormRefusal', () => {
+  it('places name and photo refusals on their fields', () => {
+    expect(
+      profileFormRefusal({ reason: 'display_name', message: 'Informe.' }),
+    ).toEqual({ ok: false, fields: { display_name: 'Informe.' } });
+    expect(
+      profileFormRefusal({ reason: 'photo', message: 'Escolha.' }),
+    ).toEqual({ ok: false, fields: { foto: 'Escolha.' } });
+  });
+
+  it('keeps other refusals on the form', () => {
+    expect(profileFormRefusal({ reason: 'missing', message: 'Não.' })).toEqual({
+      ok: false,
+      fields: {},
+      message: 'Não.',
+    });
   });
 });

@@ -214,10 +214,14 @@ test('the profile saves a display name', async ({ page }, testInfo) => {
     await page
       .getByRole('textbox', { name: 'Nome de exibição' })
       .fill(`worker-${slot} perfil`);
-    await page.getByRole('button', { name: 'Salvar' }).click();
-    await expect(page.getByRole('main').getByRole('status')).toContainText(
-      'As alterações foram salvas.',
-    );
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Perfil atualizado' }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(
+      page.getByRole('button', { name: new RegExp(`worker-${slot} perfil`) }),
+    ).toBeVisible();
   } finally {
     await setDisplayName(userId, `worker-${slot}`);
   }

@@ -25,7 +25,11 @@ export function FormPage({
   return (
     <div className={styles.page}>
       <div className={styles.body}>
-        <Link className={styles.back} href={backHref}>
+        <Link
+          className={styles.back}
+          href={backHref}
+          aria-label={`Voltar para ${backLabel}`}
+        >
           <Icon name="left" />
           {backLabel}
         </Link>

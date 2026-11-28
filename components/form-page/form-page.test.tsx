@@ -15,10 +15,9 @@ describe('FormPage', () => {
         <form aria-label="Papel" />
       </FormPage>,
     );
-    expect(screen.getByRole('link', { name: 'Papéis' })).toHaveAttribute(
-      'href',
-      '/admin/papeis',
-    );
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Papéis' }),
+    ).toHaveAttribute('href', '/admin/papeis');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Estoque',
     );

@@ -61,10 +61,9 @@ type Story = StoryObj<typeof meta>;
 export const Desktop: Story = {
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Papéis' })).toHaveAttribute(
-      'href',
-      '/admin/papeis',
-    );
+    await expect(
+      canvas.getByRole('link', { name: 'Voltar para Papéis' }),
+    ).toHaveAttribute('href', '/admin/papeis');
   },
 };
 

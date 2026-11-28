@@ -1,6 +1,8 @@
+import { FormPage } from '@/components/form-page/form-page';
 import { requirePage } from '@/lib/auth/io/guard';
 import { getUser, hasStoredGooglePhoto } from '@/lib/users/io/users';
 
+import { saveProfile } from './actions';
 import { ProfileForm } from './profile-form';
 
 export default async function ProfilePage() {
@@ -9,16 +11,20 @@ export default async function ProfilePage() {
   if (!user) return null;
 
   return (
-    <section className="admin-panel">
-      <h1>Perfil</h1>
+    <FormPage
+      backHref="/admin"
+      backLabel="Início"
+      title="Perfil"
+      lede="Escolha como seu nome e sua foto aparecem no Admin."
+    >
       <ProfileForm
+        action={saveProfile}
         userId={user.id}
         displayName={user.displayName ?? ''}
-        fullName={user.fullName}
         email={user.email}
         photoSource={user.photoSource}
         hasGooglePhoto={hasStoredGooglePhoto(user.photoUrl)}
       />
-    </section>
+    </FormPage>
   );
 }

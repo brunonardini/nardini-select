@@ -285,3 +285,25 @@ export function userFormRefusal(result: {
   }
   return { ok: false, fields: {}, message: result.message };
 }
+
+export type ProfileFormResult =
+  | { ok: true }
+  | {
+      ok: false;
+      fields: Partial<Record<'display_name' | 'foto', string>>;
+      message?: string;
+    };
+
+/** Places a refused profile save on its field, or on the whole form. */
+export function profileFormRefusal(result: {
+  reason: string;
+  message: string;
+}): ProfileFormResult {
+  if (result.reason === 'display_name') {
+    return { ok: false, fields: { display_name: result.message } };
+  }
+  if (result.reason === 'photo') {
+    return { ok: false, fields: { foto: result.message } };
+  }
+  return { ok: false, fields: {}, message: result.message };
+}

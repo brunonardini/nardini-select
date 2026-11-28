@@ -1,106 +1,217 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 
 import { Alert } from '@/components/alert/alert';
 import { Avatar } from '@/components/avatar/avatar';
 import { Button } from '@/components/button/button';
+import { FormActions } from '@/components/form-actions/form-actions';
+import {
+  FormField,
+  FormGrid,
+  FormSection,
+} from '@/components/form-grid/form-grid';
+import { Icon } from '@/components/icon/icon';
+import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { TextField } from '@/components/text-field/text-field';
+import { useNotice } from '@/components/toast/toast';
+import {
+  DISPLAY_NAME_MAX,
+  type ProfileFormResult,
+} from '@/lib/users/logic/rules';
 
-import { saveProfile } from './actions';
+type Field = 'display_name' | 'foto';
+
+const fieldIds: Record<Field, string> = {
+  display_name: 'profile-display-name',
+  foto: 'profile-photo',
+};
+
+const fieldLabels: Record<Field, string> = {
+  display_name: 'Nome de exibição',
+  foto: 'Foto',
+};
 
 type Props = {
+  action: (
+    previous: ProfileFormResult | null,
+    formData: FormData,
+  ) => Promise<ProfileFormResult>;
   userId: string;
   displayName: string;
-  fullName: string | null;
   email: string;
   photoSource: string;
   hasGooglePhoto: boolean;
 };
 
+function summaryText(fields: Field[]): string {
+  const names = fields.map((field) => fieldLabels[field]);
+  return names.length === 1
+    ? `Corrija o campo ${names[0]}.`
+    : `Corrija os campos ${names.join(' e ')}.`;
+}
+
+/** The viewer's own profile. One save returns to the Admin home. */
 export function ProfileForm({
+  action,
   userId,
   displayName,
-  fullName,
   email,
   photoSource,
   hasGooglePhoto,
 }: Props) {
-  const [state, action, pending] = useActionState(saveProfile, null);
-  const saved = state?.ok === true;
-  const error = state && !state.ok ? state : null;
-  const nameError = error?.reason === 'display_name' ? error.message : null;
-  const photoError = error?.reason === 'photo';
+  const [state, dispatch, pending] = useActionState(action, null);
+  const [photo, setPhoto] = useState(
+    photoSource === 'provider' ? 'provider' : 'none',
+  );
+  const router = useRouter();
+  const notice = useNotice();
+  const summary = useRef<HTMLDivElement>(null);
+  const handled = useRef<ProfileFormResult | null>(null);
+  const fields = state && !state.ok ? state.fields : {};
+  const invalid = Object.keys(fields) as Field[];
+
+  useEffect(() => {
+    if (!state || handled.current === state) return;
+    handled.current = state;
+    if (state.ok) {
+      notice({
+        variant: 'success',
+        title: 'Perfil atualizado',
+        description: 'As alterações foram salvas.',
+      });
+      router.push('/admin');
+      return;
+    }
+    summary.current?.focus();
+  }, [state, notice, router]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => dispatch(data));
+  }
+
+  const photoDescribedBy =
+    [
+      hasGooglePhoto ? null : `${fieldIds.foto}-reason`,
+      fields.foto ? `${fieldIds.foto}-error` : null,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
-    <form className="admin-form" action={action}>
-      <Avatar
-        name={displayName || fullName}
-        src={photoSource === 'provider' ? `/admin/api/avatar/${userId}` : null}
-      />
-      {error && !nameError && !photoError ? (
-        <Alert variant="danger" icon="error" title="Não foi possível salvar">
-          {error.message}
-        </Alert>
+    <form onSubmit={submit} noValidate>
+      {state && !state.ok ? (
+        <div ref={summary} tabIndex={-1}>
+          <Alert
+            variant="danger"
+            icon="error"
+            title="Revise os campos antes de salvar."
+          >
+            {state.message ?? summaryText(invalid)}
+          </Alert>
+          {invalid.length > 0 ? (
+            <ul className="form-error-links">
+              {invalid.map((field) => (
+                <li key={field}>
+                  <a href={`#${fieldIds[field]}`}>{fieldLabels[field]}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
-      {saved ? (
-        <Alert variant="success" title="Perfil atualizado">
-          As alterações foram salvas.
-        </Alert>
-      ) : null}
-      {nameError ? (
-        <Alert variant="warning" title="Revise o nome de exibição">
-          {nameError}
-        </Alert>
-      ) : null}
-      <TextField
-        label="Nome de exibição"
-        name="display_name"
-        defaultValue={displayName}
-        required
-        maxLength={80}
-      />
-      {photoError ? (
-        <Alert variant="warning" title="Revise a opção de foto">
-          Escolha Foto do Google ou Sem foto.
-        </Alert>
-      ) : null}
-      <fieldset className="choice">
-        <legend className="text-field-label">Foto</legend>
-        <label>
-          <input
-            type="radio"
-            name="foto"
-            value="provider"
-            defaultChecked={photoSource === 'provider'}
-            disabled={!hasGooglePhoto}
-          />
-          Foto do Google
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="foto"
-            value="none"
-            defaultChecked={photoSource !== 'provider'}
-          />
-          Sem foto
-        </label>
-        {hasGooglePhoto ? null : <p>Não há uma foto do Google salva.</p>}
+      <fieldset disabled={pending} className="form-fieldset">
+        <FormSection title="Identificação">
+          <FormGrid>
+            <FormField span={6}>
+              <TextField
+                id={fieldIds.display_name}
+                label="Nome de exibição"
+                name="display_name"
+                defaultValue={displayName}
+                required
+                maxLength={DISPLAY_NAME_MAX}
+                autoComplete="nickname"
+                error={fields.display_name}
+              />
+            </FormField>
+            <FormField span={6}>
+              <ReadOnlyField label="E-mail">{email}</ReadOnlyField>
+            </FormField>
+          </FormGrid>
+        </FormSection>
+        <FormSection title="Foto">
+          <div className="photo-choice">
+            <Avatar
+              name={displayName || null}
+              src={photo === 'provider' ? `/admin/api/avatar/${userId}` : null}
+            />
+            <fieldset
+              id={fieldIds.foto}
+              tabIndex={-1}
+              className="choice"
+              aria-invalid={fields.foto ? true : undefined}
+              aria-describedby={photoDescribedBy}
+            >
+              <legend className="text-field-label">Foto exibida</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="foto"
+                  value="provider"
+                  checked={photo === 'provider'}
+                  onChange={() => setPhoto('provider')}
+                  disabled={!hasGooglePhoto}
+                />
+                Foto do Google
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="foto"
+                  value="none"
+                  checked={photo === 'none'}
+                  onChange={() => setPhoto('none')}
+                />
+                Sem foto
+              </label>
+              {hasGooglePhoto ? null : (
+                <p
+                  id={`${fieldIds.foto}-reason`}
+                  className="text-field-description text-field-reason"
+                >
+                  <Icon name="lock" className="text-field-message-icon" />
+                  Não há uma foto do Google salva.
+                </p>
+              )}
+              {fields.foto ? (
+                <p id={`${fieldIds.foto}-error`} className="text-field-error">
+                  <Icon name="error" className="text-field-message-icon" />
+                  {fields.foto}
+                </p>
+              ) : null}
+            </fieldset>
+          </div>
+        </FormSection>
       </fieldset>
-      <dl className="admin-details">
-        <div>
-          <dt>Nome completo</dt>
-          <dd>{fullName ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>E-mail</dt>
-          <dd>{email}</dd>
-        </div>
-      </dl>
-      <Button type="submit" loading={pending} loadingLabel="Salvando…">
-        Salvar
-      </Button>
+      <FormActions>
+        <Button href="/admin" variant="secondary">
+          Cancelar
+        </Button>
+        <Button type="submit" loading={pending} loadingLabel="Salvando…">
+          Salvar alterações
+        </Button>
+      </FormActions>
     </form>
   );
 }

@@ -20,7 +20,7 @@ Fixed requirements:
 - "Desabilitar" is not on this page (it lives in the listing card's action menu).
 - Actions sit at the end of the form on every viewport; nothing is fixed to the screen.
 
-Non-goals: unsaved-change prompts on Cancel, client-side dirty tracking, migrating the profile form in this change, new user fields.
+Non-goals: unsaved-change prompts on Cancel, client-side dirty tracking, new user fields.
 
 ## Form layout
 
@@ -114,4 +114,13 @@ The role pages follow the same standard.
 - Each event is a `Card` with no link (the audited record may no longer exist): actor and rendered action as the title, the local date and time as the description, and the record type as a fact.
 - An invalid period shows a warning `Alert` "Período inválido". An empty result shows "Nenhum evento neste filtro." with "Limpar filtros" when filters are in use.
 - Pages use the existing cursor: "Mais recentes" returns to the first page and "Próximos" continues. A total count is not shown because the cursor query does not compute one.
+
+## Profile
+
+`/admin/perfil` uses `FormPage` with the back link to Início and the lede "Escolha como seu nome e sua foto aparecem no Admin."
+
+- "Identificação": "Nome de exibição" (editable, span 6) and "E-mail" as a `ReadOnlyField` (span 6). The full name is an administration field: only administrators see and edit it, on the user edit page, so the profile does not show it.
+- "Foto": the avatar preview next to the native radio group "Foto exibida" ("Foto do Google" or "Sem foto"). The preview follows the choice before saving. Without a stored Google photo the first option is disabled and the group is described by "Não há uma foto do Google salva."
+- One "Salvar alterações" saves both, shows "Perfil atualizado" and returns to Início; the Admin layout is revalidated so the header shows the new name and photo. "Cancelar" returns to Início without changes.
+- `display_name` and `photo` refusals become field errors; anything else is a form-level message in the summary.
 

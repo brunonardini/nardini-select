@@ -1680,3 +1680,18 @@ button.button {
   font-size: 0.875rem;
   font-weight: 700;
 }
+.photo-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice label {
+  min-height: 44px;
+}
