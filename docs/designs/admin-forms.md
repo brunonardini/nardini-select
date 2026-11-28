@@ -106,3 +106,12 @@ The role pages follow the same standard.
 - `/admin/papeis/novo` and `/admin/papeis/[id]` use `FormPage` with one "Identificação" section: "Nome" (span 6) and, when editing, a read-only "Usuários" count (span 6). Saving ("Criar papel" or "Salvar alterações") returns to the listing with a toast; "Cancelar" returns without changes. The admin role shows the name disabled with "O papel admin não pode ser alterado." and only "Voltar à listagem".
 - An invalid or duplicate name stays on the form as a field error. The duplicate check runs without letting a unique violation abort the transaction: creation uses `ON CONFLICT DO NOTHING`, and renaming looks the name up first.
 
+## Audit log
+
+`/admin/auditoria` follows the listing frame used for users and roles.
+
+- `PageHeader` "Auditoria", then a `Toolbar` with `FiltersAction` ("Filtros", or "Filtros (n)" with n filters in use). The dialog "Filtrar eventos" lays Ação, Tipo, De, Até, Ator and Entidade on a `FormGrid` (span 6 each). Applying or clearing filters loads the first page; the filters stay in the address so the page can be shared and reloaded.
+- Each event is a `Card` with no link (the audited record may no longer exist): actor and rendered action as the title, the local date and time as the description, and the record type as a fact.
+- An invalid period shows a warning `Alert` "Período inválido". An empty result shows "Nenhum evento neste filtro." with "Limpar filtros" when filters are in use.
+- Pages use the existing cursor: "Mais recentes" returns to the first page and "Próximos" continues. A total count is not shown because the cursor query does not compute one.
+

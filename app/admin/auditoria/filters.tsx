@@ -1,111 +1,139 @@
-import type { ReactNode } from 'react';
+'use client';
 
+import { useRouter } from 'next/navigation';
+
+import { FormField, FormGrid } from '@/components/form-grid/form-grid';
+import { SelectField } from '@/components/select/select';
+import { TextField } from '@/components/text-field/text-field';
+import { FiltersAction } from '@/components/toolbar/FiltersAction';
+import { Toolbar } from '@/components/toolbar';
 import { auditCatalog, type AuditAction } from '@/lib/audit/logic/actions';
 import {
   AUDIT_ENTITY_TYPES,
+  auditFilterCount,
+  auditHref,
+  parseAuditQuery,
   type AuditEntityType,
   type AuditFilters,
 } from '@/lib/audit/logic/query';
 
 const ACTIONS = Object.keys(auditCatalog) as AuditAction[];
+const ANY = 'todos';
 
-const ENTITY_LABELS: Record<AuditEntityType, string> = {
+export const ENTITY_LABELS: Record<AuditEntityType, string> = {
   user: 'Usuário',
   invitation: 'Convite',
   role: 'Papel',
 };
 
-function FilterField({
-  id,
-  label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: ReactNode;
-}) {
+function valuesOf(data: FormData): Record<string, string> {
+  const values: Record<string, string> = {};
+  data.forEach((value, key) => {
+    if (typeof value === 'string' && value !== ANY) values[key] = value;
+  });
+  return values;
+}
+
+/** Filters in a dialog. Applying or clearing them reloads the first page. */
+export function AuditToolbar({ filters }: { filters: AuditFilters }) {
+  const router = useRouter();
+  const count = auditFilterCount(filters);
+
   return (
-    <div className="text-field">
-      <label className="text-field-label" htmlFor={id}>
-        {label}
-      </label>
-      {children}
-    </div>
+    <Toolbar>
+      <Toolbar.Content>
+        <p className="sr-only">
+          {count ? `${count} filtros aplicados` : 'Sem filtros'}
+        </p>
+      </Toolbar.Content>
+      <Toolbar.Actions>
+        <FiltersAction
+          label={count ? `Filtros (${count})` : 'Filtros'}
+          title="Filtrar eventos"
+          submitLabel="Aplicar filtros"
+          clearLabel="Limpar filtros"
+          onSubmit={(data) =>
+            router.push(
+              auditHref(parseAuditQuery(valuesOf(data)).filters, null),
+            )
+          }
+          onClear={() => router.push(auditHref(EMPTY, null))}
+        >
+          <FormGrid>
+            <FormField span={6}>
+              <SelectField
+                label="Ação"
+                name="acao"
+                defaultValue={filters.action ?? ANY}
+                options={[
+                  { value: ANY, label: 'Todas' },
+                  ...ACTIONS.map((action) => ({
+                    value: action,
+                    label: action,
+                  })),
+                ]}
+              />
+            </FormField>
+            <FormField span={6}>
+              <SelectField
+                label="Tipo"
+                name="entidade"
+                defaultValue={filters.entityType ?? ANY}
+                options={[
+                  { value: ANY, label: 'Todos' },
+                  ...AUDIT_ENTITY_TYPES.map((type) => ({
+                    value: type,
+                    label: ENTITY_LABELS[type],
+                  })),
+                ]}
+              />
+            </FormField>
+            <FormField span={6}>
+              <TextField
+                label="De"
+                type="date"
+                name="de"
+                defaultValue={filters.from ?? ''}
+              />
+            </FormField>
+            <FormField span={6}>
+              <TextField
+                label="Até"
+                type="date"
+                name="ate"
+                defaultValue={filters.to ?? ''}
+              />
+            </FormField>
+            <FormField span={6}>
+              <TextField
+                label="Ator"
+                name="ator"
+                defaultValue={filters.actorId ?? ''}
+                placeholder="ID do ator"
+                autoComplete="off"
+              />
+            </FormField>
+            <FormField span={6}>
+              <TextField
+                label="Entidade"
+                name="entidade_id"
+                defaultValue={filters.entityId ?? ''}
+                placeholder="ID da entidade"
+                autoComplete="off"
+              />
+            </FormField>
+          </FormGrid>
+        </FiltersAction>
+      </Toolbar.Actions>
+    </Toolbar>
   );
 }
 
-export function AuditFiltersForm({ filters }: { filters: AuditFilters }) {
-  return (
-    <form className="admin-form" action="/admin/auditoria" method="get">
-      <FilterField id="audit-action" label="Ação">
-        <select
-          id="audit-action"
-          className="text-field-control"
-          name="acao"
-          defaultValue={filters.action ?? ''}
-        >
-          <option value="">Todas</option>
-          {ACTIONS.map((action) => (
-            <option key={action} value={action}>
-              {action}
-            </option>
-          ))}
-        </select>
-      </FilterField>
-      <FilterField id="audit-entity-type" label="Tipo">
-        <select
-          id="audit-entity-type"
-          className="text-field-control"
-          name="entidade"
-          defaultValue={filters.entityType ?? ''}
-        >
-          <option value="">Todos</option>
-          {AUDIT_ENTITY_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {ENTITY_LABELS[type]}
-            </option>
-          ))}
-        </select>
-      </FilterField>
-      <FilterField id="audit-from" label="De">
-        <input
-          id="audit-from"
-          className="text-field-control"
-          type="date"
-          name="de"
-          defaultValue={filters.from ?? ''}
-        />
-      </FilterField>
-      <FilterField id="audit-to" label="Até">
-        <input
-          id="audit-to"
-          className="text-field-control"
-          type="date"
-          name="ate"
-          defaultValue={filters.to ?? ''}
-        />
-      </FilterField>
-      <FilterField id="audit-actor" label="Ator">
-        <input
-          id="audit-actor"
-          className="text-field-control"
-          name="ator"
-          defaultValue={filters.actorId ?? ''}
-          placeholder="ID do ator"
-        />
-      </FilterField>
-      <FilterField id="audit-entity" label="Entidade">
-        <input
-          id="audit-entity"
-          className="text-field-control"
-          name="entidade_id"
-          defaultValue={filters.entityId ?? ''}
-          placeholder="ID da entidade"
-        />
-      </FilterField>
-      <button className="button button-primary" type="submit">
-        Filtrar
-      </button>
-    </form>
-  );
-}
+const EMPTY: AuditFilters = {
+  actorId: null,
+  action: null,
+  entityType: null,
+  entityId: null,
+  from: null,
+  to: null,
+};

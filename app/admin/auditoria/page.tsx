@@ -1,12 +1,20 @@
-import Link from 'next/link';
-
+import { Alert } from '@/components/alert/alert';
+import { Button } from '@/components/button/button';
+import { Card } from '@/components/card/card';
+import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { LocalDateTime } from '@/components/local-date-time/local-date-time';
+import { PageHeader } from '@/components/page-header/page-header';
 import { requirePage } from '@/lib/auth/io/guard';
-import { renderKnownAudit, shownPerson } from '@/lib/audit/logic/render';
-import { auditHref, parseAuditQuery } from '@/lib/audit/logic/query';
 import { loadAuditPeople, searchAudit } from '@/lib/audit/io/search';
+import {
+  auditFilterCount,
+  auditHref,
+  parseAuditQuery,
+} from '@/lib/audit/logic/query';
+import { renderKnownAudit, shownPerson } from '@/lib/audit/logic/render';
 
-import { AuditFiltersForm } from './filters';
+import styles from './audit.module.css';
+import { AuditToolbar, ENTITY_LABELS } from './filters';
 
 export default async function AuditPage({
   searchParams,
@@ -19,38 +27,75 @@ export default async function AuditPage({
   const people = await loadAuditPeople(
     rows.flatMap((row) => [row.actorId, row.entityId ?? '']),
   );
+  const filtered = auditFilterCount(query.filters) > 0;
 
   return (
-    <section className="admin-panel">
-      <h1>Auditoria</h1>
-      {query.range ? null : <p role="alert">O período informado é inválido.</p>}
-      <AuditFiltersForm filters={query.filters} />
-      {rows.length === 0 ? (
-        <p>Nenhum evento neste filtro.</p>
-      ) : (
-        <ul className="admin-form">
-          {rows.map((row) => {
-            const actor =
-              row.actorType === 'system'
-                ? 'Sistema'
-                : shownPerson(people.get(row.actorId) ?? null);
-            const user =
-              row.entityType === 'user'
-                ? shownPerson(people.get(row.entityId ?? '') ?? null)
-                : null;
-            return (
-              <li key={row.id}>
-                <LocalDateTime value={row.occurredAt} />
-                {' — '}
-                {actor} {renderKnownAudit(row.action, row.metadata, { user })}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {next ? (
-        <Link href={auditHref(query.filters, next)}>Próximos</Link>
-      ) : null}
-    </section>
+    <div className={styles.page}>
+      <div className={styles.body}>
+        <PageHeader title="Auditoria" />
+        <AuditToolbar filters={query.filters} />
+        {query.range ? null : (
+          <Alert variant="warning" title="Período inválido">
+            Confira as datas De e Até e aplique os filtros de novo.
+          </Alert>
+        )}
+        <CardGrid>
+          {rows.length === 0 ? (
+            <div className={styles.empty}>
+              <p>
+                <strong>Nenhum evento neste filtro.</strong>
+              </p>
+              {filtered ? (
+                <Button href="/admin/auditoria" variant="outline">
+                  Limpar filtros
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <CardGridList>
+              {rows.map((row) => {
+                const actor =
+                  row.actorType === 'system'
+                    ? 'Sistema'
+                    : shownPerson(people.get(row.actorId) ?? null);
+                const user =
+                  row.entityType === 'user'
+                    ? shownPerson(people.get(row.entityId ?? '') ?? null)
+                    : null;
+                const type = row.entityType as keyof typeof ENTITY_LABELS;
+                return (
+                  <Card
+                    key={row.id}
+                    title={`${actor} ${renderKnownAudit(row.action, row.metadata, { user })}`}
+                    description={<LocalDateTime value={row.occurredAt} />}
+                    facts={[
+                      {
+                        key: 'type',
+                        label: 'Tipo',
+                        value: ENTITY_LABELS[type] ?? row.entityType,
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </CardGridList>
+          )}
+        </CardGrid>
+        {query.cursor || next ? (
+          <nav className={styles.pager} aria-label="Páginas de eventos">
+            {query.cursor ? (
+              <Button href={auditHref(query.filters, null)} variant="secondary">
+                Mais recentes
+              </Button>
+            ) : null}
+            {next ? (
+              <Button href={auditHref(query.filters, next)} variant="outline">
+                Próximos
+              </Button>
+            ) : null}
+          </nav>
+        ) : null}
+      </div>
+    </div>
   );
 }

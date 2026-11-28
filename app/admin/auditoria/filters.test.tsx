@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AuditFiltersForm } from './filters';
+import { AuditToolbar } from './filters';
+
+const push = vi.fn();
+const router = { push };
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 const empty = {
   actorId: null,
@@ -12,36 +17,57 @@ const empty = {
   to: null,
 };
 
-describe('AuditFilters', () => {
-  it('submits the filters as a get form', () => {
+async function openFilters(name: string | RegExp = 'Filtros') {
+  await userEvent.click(screen.getByRole('button', { name }));
+  return screen.findByRole('dialog', { name: 'Filtrar eventos' });
+}
+
+describe('AuditToolbar', () => {
+  beforeEach(() => push.mockReset());
+
+  it('applies the chosen days and returns to the first page', async () => {
     render(
-      <AuditFiltersForm
-        filters={{
-          actorId: 'actor-1',
-          action: 'user.disabled',
-          entityType: 'user',
-          entityId: 'entity-1',
-          from: '2026-01-01',
-          to: '2026-01-31',
-        }}
-      />,
+      <main>
+        <AuditToolbar filters={empty} />
+      </main>,
     );
-    const form = document.querySelector('form');
-    expect(form).toHaveAttribute('method', 'get');
-    expect(screen.getByLabelText('Ação')).toHaveValue('user.disabled');
-    expect(screen.getByLabelText('Tipo')).toHaveValue('user');
-    expect(screen.getByLabelText('De')).toHaveValue('2026-01-01');
-    expect(screen.getByLabelText('Até')).toHaveValue('2026-01-31');
-    expect(screen.getByLabelText('Ator')).toHaveValue('actor-1');
-    expect(screen.getByLabelText('Entidade')).toHaveValue('entity-1');
-    expect(screen.getByRole('button', { name: 'Filtrar' })).toBeVisible();
+    expect(screen.getByText('Sem filtros')).toBeInTheDocument();
+    await openFilters();
+    await userEvent.type(screen.getByLabelText('De'), '2026-01-01');
+    await userEvent.type(screen.getByLabelText('Até'), '2026-01-31');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Aplicar filtros' }),
+    );
+    expect(push).toHaveBeenCalledWith(
+      '/admin/auditoria?de=2026-01-01&ate=2026-01-31',
+    );
   });
 
-  it('leaves every field empty when the address has no filters', () => {
-    render(<AuditFiltersForm filters={empty} />);
-    expect(screen.getByLabelText('Ação')).toHaveValue('');
-    expect(screen.getByLabelText('Tipo')).toHaveValue('');
-    expect(screen.getByLabelText('De')).toHaveValue('');
-    expect(screen.getByLabelText('Até')).toHaveValue('');
+  it('shows the filters in use and clears them', async () => {
+    render(
+      <main>
+        <AuditToolbar
+          filters={{
+            ...empty,
+            action: 'user.disabled',
+            entityType: 'user',
+            actorId: 'actor-1',
+          }}
+        />
+      </main>,
+    );
+    expect(screen.getByText('3 filtros aplicados')).toBeInTheDocument();
+    await openFilters('Filtros (3)');
+    expect(screen.getByRole('combobox', { name: 'Ação' })).toHaveTextContent(
+      'user.disabled',
+    );
+    expect(screen.getByRole('combobox', { name: 'Tipo' })).toHaveTextContent(
+      'Usuário',
+    );
+    expect(screen.getByLabelText('Ator')).toHaveValue('actor-1');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Limpar filtros' }),
+    );
+    expect(push).toHaveBeenCalledWith('/admin/auditoria');
   });
 });
