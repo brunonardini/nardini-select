@@ -19,26 +19,29 @@ export function canRenameRole(role: { isSystem: boolean }): boolean {
   return !role.isSystem;
 }
 
-export function roleErrorText(code: string | undefined): string | null {
-  switch (code) {
-    case 'invalid_name':
-      return ROLE_NAME_MESSAGE;
-    case 'system':
-      return ROLE_SYSTEM_MESSAGE;
-    case 'in_use':
-      return ROLE_IN_USE_MESSAGE;
-    case 'taken':
-      return ROLE_TAKEN_MESSAGE;
-    case 'missing':
-      return 'Papel não encontrado.';
-    default:
-      return null;
-  }
-}
-
 export function canDeleteRole(role: {
   isSystem: boolean;
   userCount: number;
 }): boolean {
   return !role.isSystem && role.userCount === 0;
+}
+
+export function roleUserCountText(count: number): string {
+  if (count === 0) return 'Nenhum usuário';
+  return count === 1 ? '1 usuário' : `${count} usuários`;
+}
+
+export type RoleFormResult =
+  | { ok: true; name: string }
+  | { ok: false; nameError?: string; message?: string };
+
+/** Places a refused save on the name field, or on the whole form. */
+export function roleFormRefusal(result: {
+  reason: string;
+  message: string;
+}): RoleFormResult {
+  if (result.reason === 'invalid_name' || result.reason === 'taken') {
+    return { ok: false, nameError: result.message };
+  }
+  return { ok: false, message: result.message };
 }

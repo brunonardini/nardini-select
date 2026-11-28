@@ -278,6 +278,8 @@ test('admin management pages and dialogs have no detectable violations', async (
     expect(await scan(page)).toEqual([]);
     await page.goto(`/admin/papeis/${ATENDIMENTO_ROLE_ID}`);
     expect(await scan(page)).toEqual([]);
+    await page.goto('/admin/papeis/novo');
+    expect(await scan(page)).toEqual([]);
     await page.goto('/admin/auditoria');
     expect(await scan(page)).toEqual([]);
   } finally {

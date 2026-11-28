@@ -1,20 +1,29 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { withAction } from '@/lib/auth/io/guard';
 import { createRole, deleteRole, renameRole } from '@/lib/roles/io/roles';
+import {
+  roleFormRefusal,
+  roleName,
+  type RoleFormResult,
+} from '@/lib/roles/logic/rules';
 import { isUuid, type MutationResult } from '@/lib/users/logic/rules';
+
+const LISTING = '/admin/papeis';
+const MISSING = 'Papel não encontrado.';
 
 function text(value: FormDataEntryValue | null): string {
   return typeof value === 'string' ? value : '';
 }
 
+/** Creates a role from the form and reports where the problem is. */
 export async function saveNewRole(
-  _previous: MutationResult | null,
+  _previous: RoleFormResult | null,
   formData: FormData,
-): Promise<MutationResult> {
+): Promise<RoleFormResult> {
   const result = await withAction(
     'saveNewRole',
     { allow: ['active'], adminOnly: true },
@@ -22,18 +31,19 @@ export async function saveNewRole(
     async (ctx, input, trx) =>
       createRole(ctx, trx, { name: input.name, now: new Date() }),
   )({ name: text(formData.get('name')) });
-  if (!result.ok || !result.id) return result;
-  redirect(`/admin/papeis/${result.id}`);
+  if (!result.ok) return roleFormRefusal(result);
+  revalidatePath(LISTING);
+  return { ok: true, name: roleName(text(formData.get('name'))) ?? '' };
 }
 
+/** Renames a role from the form and reports where the problem is. */
 export async function saveRoleName(
-  _previous: MutationResult | null,
+  _previous: RoleFormResult | null,
   formData: FormData,
-): Promise<MutationResult> {
+): Promise<RoleFormResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id))
-    return { ok: false, reason: 'missing', message: 'Papel não encontrado.' };
-  return withAction(
+  if (!isUuid(id)) return { ok: false, message: MISSING };
+  const result = await withAction(
     'saveRoleName',
     { allow: ['active'], adminOnly: true },
     z.object({ id: z.string(), name: z.string() }),
@@ -44,17 +54,24 @@ export async function saveRoleName(
         now: new Date(),
       }),
   )({ id, name: text(formData.get('name')) });
+  if (!result.ok) return roleFormRefusal(result);
+  revalidatePath(LISTING);
+  revalidatePath(`${LISTING}/${id}`);
+  return { ok: true, name: roleName(text(formData.get('name'))) ?? '' };
 }
 
-export async function removeRole(formData: FormData): Promise<void> {
+/** Deletes from the listing and reports the result without leaving the page. */
+export async function removeListedRole(
+  formData: FormData,
+): Promise<MutationResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/papeis');
+  if (!isUuid(id)) return { ok: false, reason: 'missing', message: MISSING };
   const result = await withAction(
-    'removeRole',
+    'removeListedRole',
     { allow: ['active'], adminOnly: true },
     z.object({ id: z.string() }),
     async (ctx, input, trx) => deleteRole(ctx, trx, { id: input.id }),
   )({ id });
-  if (!result.ok) redirect(`/admin/papeis/${id}?erro=${result.reason}`);
-  redirect('/admin/papeis');
+  if (result.ok) revalidatePath(LISTING);
+  return result;
 }

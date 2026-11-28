@@ -20,7 +20,7 @@ Fixed requirements:
 - "Desabilitar" is not on this page (it lives in the listing card's action menu).
 - Actions sit at the end of the form on every viewport; nothing is fixed to the screen.
 
-Non-goals: unsaved-change prompts on Cancel, client-side dirty tracking, migrating other Admin forms (profile, roles) in this change, new user fields.
+Non-goals: unsaved-change prompts on Cancel, client-side dirty tracking, migrating the profile form in this change, new user fields.
 
 ## Form layout
 
@@ -97,3 +97,12 @@ No new personal data. The page already shows name, display name, email, role, st
 3. Page integration, then E2E: edit name and role, save, land on `/admin/usuarios` with the toast; Cancel returns with no change; empty name shows the error and summary; own account shows Papel disabled with its reason; an anonymized account shows only "Voltar à listagem". Unit tests cover the validation and mapping rules; server refusals reuse `decideUserChange`, which already has full unit coverage, so a forged post is refused by the same tested rule. No database tests exist in `lib/`, so `updateUser` is covered by E2E.
 4. Update DESIGN.md (Admin forms section) and `docs/designs/admin-users.md` where it mentions the detail page.
 5. Run typecheck, lint, format, Knip, unit tests with coverage, Storybook tests and E2E.
+
+## Roles
+
+The role pages follow the same standard.
+
+- `/admin/papeis` is a card listing like the user listing: `PageHeader` "Papéis" with a "Novo papel" link, then one `Card` per role (name, "Papel do sistema" for admin, user count). The card menu holds "Excluir"; it is disabled for a role with users and absent for the admin role. Deleting confirms, shows "Papel excluído" and refreshes the list.
+- `/admin/papeis/novo` and `/admin/papeis/[id]` use `FormPage` with one "Identificação" section: "Nome" (span 6) and, when editing, a read-only "Usuários" count (span 6). Saving ("Criar papel" or "Salvar alterações") returns to the listing with a toast; "Cancelar" returns without changes. The admin role shows the name disabled with "O papel admin não pode ser alterado." and only "Voltar à listagem".
+- An invalid or duplicate name stays on the form as a field error. The duplicate check runs without letting a unique violation abort the transaction: creation uses `ON CONFLICT DO NOTHING`, and renaming looks the name up first.
+

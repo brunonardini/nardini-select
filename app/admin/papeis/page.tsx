@@ -1,36 +1,41 @@
-import Link from 'next/link';
-
+import { Button } from '@/components/button/button';
+import { Icon } from '@/components/icon/icon';
+import { PageHeader } from '@/components/page-header/page-header';
 import { requirePage } from '@/lib/auth/io/guard';
 import { listRoles } from '@/lib/roles/io/roles';
+import { canDeleteRole } from '@/lib/roles/logic/rules';
 
-import { RoleCreateForm } from './role-form';
+import { RolesList } from './roles-list';
+import styles from './roles.module.css';
 
 export default async function RolesPage() {
   const ctx = await requirePage({ allow: ['active'], adminOnly: true });
   const roles = await listRoles(ctx);
 
   return (
-    <section className="admin-panel">
-      <h1>Papéis</h1>
-      <RoleCreateForm />
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>Usuários</th>
-          </tr>
-        </thead>
-        <tbody>
-          {roles.map((role) => (
-            <tr key={role.id}>
-              <td>
-                <Link href={`/admin/papeis/${role.id}`}>{role.name}</Link>
-              </td>
-              <td>{role.userCount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <div className={styles.page}>
+      <div className={styles.body}>
+        <PageHeader
+          title="Papéis"
+          action={
+            <Button
+              href="/admin/papeis/novo"
+              leadingIcon={<Icon name="roles" />}
+            >
+              Novo papel
+            </Button>
+          }
+        />
+        <RolesList
+          roles={roles.map((role) => ({
+            id: role.id,
+            name: role.name,
+            userCount: role.userCount,
+            isSystem: role.isSystem,
+            canDelete: canDeleteRole(role),
+          }))}
+        />
+      </div>
+    </div>
   );
 }
