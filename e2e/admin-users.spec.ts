@@ -8,6 +8,7 @@ import {
   restoreDisabledUser,
   sessionCookie,
   setDisplayName,
+  setFullName,
   setPhoto,
   setRole,
   setTerms,
@@ -51,8 +52,11 @@ test('assigning a role lets the pending user into the home', async ({
     await page.goto(`/admin/usuarios/${pendingId}`);
     await page.getByRole('combobox', { name: 'Papel' }).click();
     await page.getByRole('option', { name: 'atendimento' }).click();
-    await page.getByRole('button', { name: 'Salvar papel' }).click();
-    await expect(page.getByText('Ativo', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page).toHaveURL(/\/admin\/usuarios(\?.*)?$/);
+    await expect(
+      page.getByRole('heading', { name: 'Alterações salvas' }),
+    ).toBeVisible();
     await admin.close();
 
     const member = await browser.newContext();
@@ -87,14 +91,21 @@ test('disabling a user ends the session in another browser', async ({
     await watched.goto('/admin');
     await admin.addCookies([await sessionCookie(adminId)]);
     const page = await admin.newPage();
-    await page.goto(`/admin/usuarios/${targetId}`);
-    await page.getByRole('button', { name: /^Ações de / }).click();
+    await page.goto('/admin/usuarios');
+    await page
+      .getByRole('searchbox', { name: 'Buscar por nome ou e-mail' })
+      .fill(`worker-${slot}-no-role@seed.invalid`);
+    const card = page
+      .getByRole('region', { name: 'Resultados' })
+      .getByRole('listitem');
+    await expect(card).toHaveCount(1);
+    await card.getByRole('button', { name: /^Ações de / }).click();
     await page.getByRole('menuitem', { name: 'Desabilitar' }).click();
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Desabilitar' })
       .click();
-    await expect(page.getByText('Desabilitado', { exact: true })).toBeVisible();
+    await expect(card.getByText('Desabilitado', { exact: true })).toBeVisible();
     await watched.goto('/admin');
     await expect(watched).toHaveURL(/\/admin\/entrar$/);
   } finally {
@@ -103,6 +114,93 @@ test('disabling a user ends the session in another browser', async ({
     await other.close();
     await admin.close();
   }
+});
+
+test.describe('user edit form', () => {
+  test('saves the name and role together and returns to the list', async ({
+    page,
+  }, testInfo) => {
+    const slot = testInfo.parallelIndex;
+    const adminId = slotUser(slot, 'approved');
+    const targetId = slotUser(slot, 'no-role');
+    await setTerms(adminId, 'current');
+    await setRole(adminId, ADMIN_ROLE_ID);
+    await setRole(targetId, null);
+    await page.context().addCookies([await sessionCookie(adminId)]);
+    const fullName = `worker-${slot} edited`;
+    try {
+      await page.goto(`/admin/usuarios/${targetId}`);
+      await page.getByRole('textbox', { name: 'Nome completo' }).fill(fullName);
+      await page.getByRole('combobox', { name: 'Papel' }).click();
+      await page.getByRole('option', { name: 'atendimento' }).click();
+      await page.getByRole('button', { name: 'Salvar alterações' }).click();
+      await expect(page).toHaveURL(/\/admin\/usuarios(\?.*)?$/);
+      await expect(
+        page.getByRole('heading', { name: 'Alterações salvas' }),
+      ).toBeVisible();
+      await page.goto(`/admin/usuarios/${targetId}`);
+      await expect(
+        page.getByRole('textbox', { name: 'Nome completo' }),
+      ).toHaveValue(fullName);
+      await expect(page.getByRole('combobox', { name: 'Papel' })).toHaveText(
+        /atendimento/,
+      );
+    } finally {
+      await setFullName(targetId, `worker-${slot} no role`);
+      await setRole(targetId, null);
+      await setRole(adminId, ATENDIMENTO_ROLE_ID);
+    }
+  });
+
+  test('keeps an empty name on the page with the error', async ({
+    page,
+  }, testInfo) => {
+    const slot = testInfo.parallelIndex;
+    const adminId = slotUser(slot, 'approved');
+    const targetId = slotUser(slot, 'no-role');
+    await setTerms(adminId, 'current');
+    await setRole(adminId, ADMIN_ROLE_ID);
+    await page.context().addCookies([await sessionCookie(adminId)]);
+    try {
+      await page.goto(`/admin/usuarios/${targetId}`);
+      const name = page.getByRole('textbox', { name: 'Nome completo' });
+      await name.fill('   ');
+      await page.getByRole('button', { name: 'Salvar alterações' }).click();
+      const summary = page
+        .getByRole('alert')
+        .filter({ hasText: 'Revise os campos' });
+      await expect(summary).toContainText('Revise os campos antes de salvar.');
+      await expect(name).toHaveAttribute('aria-invalid', 'true');
+      await expect(name).toHaveAccessibleDescription(
+        'Informe o nome completo.',
+      );
+      await page.getByRole('link', { name: 'Nome completo' }).click();
+      await expect(name).toBeFocused();
+      await expect(page).toHaveURL(new RegExp(`/admin/usuarios/${targetId}`));
+    } finally {
+      await setRole(adminId, ATENDIMENTO_ROLE_ID);
+    }
+  });
+
+  test('explains why the own role is locked and cancels to the list', async ({
+    page,
+  }, testInfo) => {
+    const slot = testInfo.parallelIndex;
+    const adminId = slotUser(slot, 'approved');
+    await setTerms(adminId, 'current');
+    await setRole(adminId, ADMIN_ROLE_ID);
+    await page.context().addCookies([await sessionCookie(adminId)]);
+    try {
+      await page.goto(`/admin/usuarios/${adminId}`);
+      await expect(
+        page.getByRole('combobox', { name: 'Papel' }),
+      ).toHaveAccessibleDescription('Você não pode alterar o próprio acesso.');
+      await page.getByRole('link', { name: 'Cancelar' }).click();
+      await expect(page).toHaveURL(/\/admin\/usuarios(\?.*)?$/);
+    } finally {
+      await setRole(adminId, ATENDIMENTO_ROLE_ID);
+    }
+  });
 });
 
 test('the profile saves a display name', async ({ page }, testInfo) => {
@@ -171,6 +269,12 @@ test('anonymizing asks for the full name and clears the person', async ({
       page.getByRole('heading', { name: 'Usuário removido' }),
     ).toBeVisible();
     await expect(page.getByText('Anonimizado', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Voltar à listagem' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Salvar alterações' }),
+    ).toHaveCount(0);
   } finally {
     await restoreDisabledUser(targetId, slot);
     await setRole(adminId, ATENDIMENTO_ROLE_ID);

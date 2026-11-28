@@ -1,8 +1,10 @@
 'use client';
 
+import { Field } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
 
 import { Icon } from '@/components/icon/icon';
+import { FieldMessages } from '@/components/text-field/field-messages';
 
 type Option = { value: string; label: string };
 
@@ -20,6 +22,13 @@ type Props = {
   defaultValue: string;
   options: Option[];
   placeholder?: string;
+  /** Lets the summary of form errors link to the trigger. */
+  id?: string;
+  error?: string;
+  description?: string;
+  disabled?: boolean;
+  /** Why the field is disabled. Shown only while `disabled` is set. */
+  disabledReason?: string;
   /** Called with the chosen value, for choices that apply at once. */
   onValueChange?: (value: string) => void;
 };
@@ -31,39 +40,62 @@ export function SelectField({
   defaultValue,
   options,
   placeholder = 'Selecione',
+  id,
+  error,
+  description,
+  disabled = false,
+  disabledReason,
   onValueChange,
 }: Props) {
   return (
-    <BaseSelect.Root
-      name={name}
-      defaultValue={defaultValue}
-      items={options}
-      onValueChange={(value) => {
-        publishSelectedValue(value, onValueChange);
-      }}
+    <Field.Root
+      className="text-field"
+      invalid={Boolean(error)}
+      disabled={disabled}
     >
-      <BaseSelect.Label className="text-field-label">{label}</BaseSelect.Label>
-      <BaseSelect.Trigger className="select-trigger">
-        <BaseSelect.Value placeholder={placeholder} />
-        <Icon name="chevron" className="select-chevron" />
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner className="select-positioner" sideOffset={4}>
-          <BaseSelect.Popup className="select-popup">
-            <BaseSelect.List>
-              {options.map((option) => (
-                <BaseSelect.Item
-                  key={option.value}
-                  value={option.value}
-                  className="select-item"
-                >
-                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+      <BaseSelect.Root
+        name={name}
+        defaultValue={defaultValue}
+        items={options}
+        disabled={disabled}
+        onValueChange={(value) => {
+          publishSelectedValue(value, onValueChange);
+        }}
+      >
+        <BaseSelect.Label className="text-field-label">
+          {label}
+        </BaseSelect.Label>
+        <BaseSelect.Trigger
+          className="select-trigger"
+          id={id}
+          aria-invalid={error ? true : undefined}
+        >
+          <BaseSelect.Value placeholder={placeholder} />
+          <Icon name="chevron" className="select-chevron" />
+        </BaseSelect.Trigger>
+        <BaseSelect.Portal>
+          <BaseSelect.Positioner className="select-positioner" sideOffset={4}>
+            <BaseSelect.Popup className="select-popup">
+              <BaseSelect.List>
+                {options.map((option) => (
+                  <BaseSelect.Item
+                    key={option.value}
+                    value={option.value}
+                    className="select-item"
+                  >
+                    <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+                  </BaseSelect.Item>
+                ))}
+              </BaseSelect.List>
+            </BaseSelect.Popup>
+          </BaseSelect.Positioner>
+        </BaseSelect.Portal>
+      </BaseSelect.Root>
+      <FieldMessages
+        description={description}
+        disabledReason={disabled ? disabledReason : undefined}
+        error={error}
+      />
+    </Field.Root>
   );
 }

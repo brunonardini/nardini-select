@@ -45,8 +45,7 @@ describe('ConfirmDialog', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Anonimizar' }));
     const confirm = screen.getByRole('button', { name: 'Anonimizar' });
-    const phrase = screen.getByText('Digite “Ana Silva” para confirmar');
-    expect(phrase).toHaveClass('text-field-label-sentence');
+    expect(screen.getByText('Digite “Ana Silva” para confirmar')).toBeVisible();
     expect(confirm).toBeDisabled();
     await userEvent.type(screen.getByRole('textbox'), 'ana silva');
     expect(confirm).toBeEnabled();

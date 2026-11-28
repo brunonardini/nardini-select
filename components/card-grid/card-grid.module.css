@@ -86,6 +86,11 @@
   align-items: center;
   gap: 8px;
 }
+.pageSize :global(.text-field) {
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+}
 .pageSize :global(.select-trigger) {
   min-height: 44px;
   width: 5rem;
@@ -94,8 +99,6 @@
 .pageSize :global(.text-field-label) {
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .pageNav {
   display: flex;

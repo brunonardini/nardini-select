@@ -79,7 +79,7 @@ All widths below refer to the width of the main content area (the column next to
 - Each action asks for confirmation and then runs without leaving `/admin/usuarios`. Anonimizar stays disabled until the typed text matches the full name, ignoring case. The prompt shows that name in its stored case. The address bar keeps the current filters, sort, page and page size.
 - Success publishes a success toast and reloads the current page in place. The titles are “Usuário desabilitado”, “Usuário habilitado”, “Usuário excluído” and “Usuário anonimizado”. The visible cards stay up while that request runs.
 - A refusal publishes a danger toast titled “Não foi possível …” with the server’s fixed message. A failed request uses “Tente novamente.” The list does not reload.
-- The toast never includes the person’s name or email. Desabilitar on the detail page still confirms and reloads that page. The detail page no longer offers Habilitar, Excluir or Anonimizar.
+- The toast never includes the person’s name or email. The detail page is an edit form with a single save (see [Admin forms](admin-forms.md)); every account action, including Desabilitar, lives in the card's action menu.
 
 ### Loading, errors and focus
 

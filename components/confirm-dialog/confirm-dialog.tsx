@@ -75,7 +75,6 @@ export function ConfirmDialog({
         {expectedText ? (
           <TextField
             label={`Digite “${expectedText}” para confirmar`}
-            sentenceLabel
             name="confirmacao"
             value={typed}
             onChange={(event) => setTyped(event.target.value)}

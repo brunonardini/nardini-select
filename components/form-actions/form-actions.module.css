@@ -1,0 +1,15 @@
+.frame {
+  container-type: inline-size;
+  padding-top: 24px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+@container (max-width: 559px) {
+  .actions > * {
+    flex: 1;
+  }
+}

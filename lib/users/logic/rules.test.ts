@@ -15,10 +15,13 @@ import {
   knownUserChange,
   LAST_ADMIN_MESSAGE,
   mutationErrorText,
+  NO_ROLE,
   personName,
   profileChanges,
   profilePhotoChoice,
+  readUserForm,
   userChangeMessage,
+  userFormRefusal,
   userStateLabel,
   type AccountSnapshot,
 } from './rules';
@@ -248,5 +251,57 @@ describe('profile and labels', () => {
     );
     expect(userStateLabel({ ...base, roleId: null })).toBe('Pendente');
     expect(userStateLabel(base)).toBe('Ativo');
+  });
+});
+
+describe('readUserForm', () => {
+  const role = '6f1c1c3e-2a8b-4c7d-9e0f-1a2b3c4d5e6f';
+
+  it('treats absent fields as no change', () => {
+    expect(readUserForm({ fullName: undefined, roleId: undefined })).toEqual({
+      ok: true,
+    });
+  });
+
+  it('normalizes the name and reads the role', () => {
+    expect(readUserForm({ fullName: '  Ana   Silva ', roleId: role })).toEqual({
+      ok: true,
+      fullName: 'Ana Silva',
+      roleId: role,
+    });
+    expect(readUserForm({ fullName: undefined, roleId: NO_ROLE })).toEqual({
+      ok: true,
+      roleId: null,
+    });
+  });
+
+  it('reports every invalid field', () => {
+    expect(readUserForm({ fullName: '  ', roleId: '' })).toEqual({
+      ok: false,
+      fields: {
+        full_name: 'Informe o nome completo.',
+        role_id: 'Escolha um papel para a pessoa.',
+      },
+    });
+  });
+});
+
+describe('userFormRefusal', () => {
+  it('places field refusals on their field', () => {
+    expect(
+      userFormRefusal({ reason: 'invalid_name', message: 'Informe o nome.' }),
+    ).toEqual({ ok: false, fields: { full_name: 'Informe o nome.' } });
+    expect(
+      userFormRefusal({
+        reason: 'role_missing',
+        message: 'Papel não encontrado.',
+      }),
+    ).toEqual({ ok: false, fields: { role_id: 'Papel não encontrado.' } });
+  });
+
+  it('keeps other refusals on the form', () => {
+    expect(
+      userFormRefusal({ reason: 'last_admin', message: LAST_ADMIN_MESSAGE }),
+    ).toEqual({ ok: false, fields: {}, message: LAST_ADMIN_MESSAGE });
   });
 });

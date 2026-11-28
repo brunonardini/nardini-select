@@ -1,21 +1,23 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { withAction } from '@/lib/auth/io/guard';
 import {
   anonymizeUser,
-  changeRole,
   deleteUser,
   disableUser,
   enableUser,
-  updateFullName,
+  updateUser,
 } from '@/lib/users/io/users';
 import {
   isUuid,
+  readUserForm,
   userChangeMessage,
+  userFormRefusal,
   type MutationResult,
+  type UserFormResult,
 } from '@/lib/users/logic/rules';
 
 const idSchema = z.object({
@@ -27,6 +29,10 @@ const idSchema = z.object({
 
 function text(value: FormDataEntryValue | null): string {
   return typeof value === 'string' ? value : '';
+}
+
+function optional(value: FormDataEntryValue | null): string | undefined {
+  return typeof value === 'string' ? value : undefined;
 }
 
 async function run(
@@ -46,55 +52,35 @@ async function run(
   )(input);
 }
 
-function finish(
-  id: string,
-  result: MutationResult,
-  next = `/admin/usuarios/${id}`,
-): never {
-  if (!result.ok) redirect(`/admin/usuarios/${id}?erro=${result.reason}`);
-  redirect(next);
-}
-
-export async function saveFullName(formData: FormData): Promise<void> {
+/** Saves the user form at once: full name and role, or nothing. */
+export async function saveUser(
+  _previous: UserFormResult | null,
+  formData: FormData,
+): Promise<UserFormResult> {
   const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
+  if (!isUuid(id)) {
+    return { ok: false, fields: {}, message: userChangeMessage('missing') };
+  }
+  const read = readUserForm({
+    fullName: optional(formData.get('full_name')),
+    roleId: optional(formData.get('role_id')),
+  });
+  if (!read.ok) return read;
   const result = await run(
-    'saveFullName',
-    { id, fullName: text(formData.get('full_name')) },
+    'saveUser',
+    { id, fullName: read.fullName, roleId: read.roleId ?? undefined },
     (ctx, input, trx) =>
-      updateFullName(ctx, trx, {
+      updateUser(ctx, trx, {
         id: input.id,
-        fullName: input.fullName ?? '',
+        ...(read.fullName !== undefined ? { fullName: read.fullName } : {}),
+        ...(read.roleId !== undefined ? { roleId: read.roleId } : {}),
         now: new Date(),
       }),
   );
-  finish(id, result);
-}
-
-export async function saveRole(formData: FormData): Promise<void> {
-  const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
-  const role = text(formData.get('role_id'));
-  const result = await run(
-    'saveRole',
-    { id, roleId: role },
-    (ctx, input, trx) =>
-      changeRole(ctx, trx, {
-        id: input.id,
-        roleId: !input.roleId || input.roleId === 'none' ? null : input.roleId,
-        now: new Date(),
-      }),
-  );
-  finish(id, result);
-}
-
-export async function disableAccount(formData: FormData): Promise<void> {
-  const id = text(formData.get('id'));
-  if (!isUuid(id)) redirect('/admin/usuarios');
-  const result = await run('disableAccount', { id }, (ctx, input, trx) =>
-    disableUser(ctx, trx, { id: input.id, now: new Date() }),
-  );
-  finish(id, result);
+  if (!result.ok) return userFormRefusal(result);
+  revalidatePath('/admin/usuarios');
+  revalidatePath(`/admin/usuarios/${id}`);
+  return { ok: true };
 }
 
 /** Disables from the listing and reports the result without leaving the page. */

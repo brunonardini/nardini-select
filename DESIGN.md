@@ -370,6 +370,19 @@ The shared pieces are `PageHeader` (the heading, with an optional action on the 
 
 `StatusText` (`components/status-text/`) writes an account state next to a decorative 8px dot: a filled Café dot for Ativo, filled Terracota for Pendente, a Terracota ring for Termos desatualizados, an Argila ring for Desabilitado and a filled Argila dot for Anonimizado. The text always carries the meaning. A counted disclosure (Areia surface, mail icon, Off-white count pill and a chevron that turns down when open) holds secondary lists such as pending invitations; it fades its content in without animating height. See [Admin user listing](docs/designs/admin-users.md).
 
+### Admin Forms
+
+Admin forms share one layout so screens line up. `FormSection` groups fields under a Karvest h2 at 21px and closes with a 1px Argila rule. `FormGrid` sizes from its own width with a container query: one column below 560px, twelve columns from there, with 20px row and 24px column gaps. `FormField` places a field with `span` 12, 6 or 4. Inputs fill their cell; only the grid limits width.
+
+- **Labels:** sentence case, Montserrat 14px weight 700, Café. Never uppercase and never smaller than 14px.
+- **Editable fields:** `TextField` and `SelectField` keep the 48px control with a 1.5px Café border and 8px corners.
+- **Read-only values:** `ReadOnlyField` shows data the form never edits, with the same label, 48px minimum height and padding as a control, on Areia at 55% with a small lock icon at the right. It is a one-item description list, not a control, so it stays out of the tab order. Long values wrap; empty values show "—".
+- **Disabled:** dashed Argila border, transparent fill, text at 60% Café. A disabled field always explains why with a lock line (`disabledReason`).
+- **Error:** the server owns the message. The control turns invalid with a 2px error-rule border on error-surface, the label turns error-text, and the message sits below with the error icon at 13px. A danger `Alert` above the form summarizes the problem, takes focus after a failed save, and is followed by links to each invalid field.
+- **Actions:** `FormActions` closes the form on every viewport, right-aligned: "Cancelar" (secondary link back to the list) then the primary save. Below 560px the two share the row. Never fix actions to the screen. One save button submits the whole form; there are no per-field saves.
+
+The user edit page applies this pattern. See [Admin forms](docs/designs/admin-forms.md).
+
 ### Brand Marks
 
 Use the files exported from the official artwork; never rebuild, redraw, recolor, crop or distort them. The dots of the “i” in Nardini are part of the drawing and must not be redrawn or rounded.

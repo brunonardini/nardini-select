@@ -24,6 +24,13 @@ export const Empty: Story = {
 
 export const WithError: Story = {
   args: { error: 'Informe o nome completo.', defaultValue: '' },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Nome completo',
+    });
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription('Informe o nome completo.');
+  },
 };
 
 export const Disabled: Story = {
@@ -44,5 +51,20 @@ export const LeadingIcon: Story = {
     });
     await userEvent.type(input, 'Ana');
     await expect(input).toHaveValue('Ana');
+  },
+};
+
+export const DisabledWithReason: Story = {
+  args: {
+    disabled: true,
+    defaultValue: 'Ana Silva',
+    disabledReason: 'Um usuário anonimizado não pode ser alterado.',
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('textbox', { name: 'Nome completo' }),
+    ).toHaveAccessibleDescription(
+      'Um usuário anonimizado não pode ser alterado.',
+    );
   },
 };

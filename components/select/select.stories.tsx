@@ -67,3 +67,27 @@ export const AppliesOnChange: Story = {
     await expect(args.onValueChange).toHaveBeenCalledWith('12');
   },
 };
+
+export const WithError: Story = {
+  args: {
+    defaultValue: '',
+    error: 'Escolha um papel para a pessoa.',
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('combobox', { name: 'Papel' }),
+    ).toHaveAccessibleDescription('Escolha um papel para a pessoa.');
+  },
+};
+
+export const DisabledWithReason: Story = {
+  args: {
+    disabled: true,
+    disabledReason: 'Você não pode alterar o próprio acesso.',
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('combobox', { name: 'Papel' }),
+    ).toHaveAccessibleDescription('Você não pode alterar o próprio acesso.');
+  },
+};

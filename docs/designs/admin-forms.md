@@ -31,14 +31,14 @@ Non-goals: unsaved-change prompts on Cancel, client-side dirty tracking, migrati
 
 User page sections and spans:
 
-| Section | Field | Kind | Span |
-| --- | --- | --- | --- |
-| Identificação | Nome completo | TextField | 12 |
-| Identificação | Nome de exibição | ReadOnlyField | 6 |
-| Identificação | E-mail | ReadOnlyField | 6 |
-| Acesso | Papel | SelectField | 6 |
-| Acesso | Estado | ReadOnlyField (StatusText) | 6 |
-| Histórico | Convidado em, Cadastro, Último acesso | ReadOnlyField (LocalDateTime) | 4 each |
+| Section       | Field                                 | Kind                          | Span   |
+| ------------- | ------------------------------------- | ----------------------------- | ------ |
+| Identificação | Nome completo                         | TextField                     | 12     |
+| Identificação | Nome de exibição                      | ReadOnlyField                 | 6      |
+| Identificação | E-mail                                | ReadOnlyField                 | 6      |
+| Acesso        | Papel                                 | SelectField                   | 6      |
+| Acesso        | Estado                                | ReadOnlyField (StatusText)    | 6      |
+| Histórico     | Convidado em, Cadastro, Último acesso | ReadOnlyField (LocalDateTime) | 4 each |
 
 ## Field states
 
@@ -46,7 +46,7 @@ User page sections and spans:
 - **Editable.** Unchanged 48px control, 1.5px Café border, 8px radius, now `width: 100%`.
 - **ReadOnlyField.** Same label and 48px minimum height and padding as a control. Areia at 55% fill, no border, a 16px decorative lock icon at the right in a muted Café. Not a form control and not focusable: each ReadOnlyField is its own one-item `dl` (`dt` label, `dd` value), so read-only and editable cells share one grid. Screen readers reach it in browse mode like the current `dl`. Long values wrap and the box grows. Empty values show "—". The value slot accepts rich content (StatusText, LocalDateTime).
 - **Read-only vs disabled.** Read-only is data never edited on this page. Disabled is an editable field blocked for this viewer or this account; it always shows a reason line (lock icon, 13px) linked with `aria-describedby`. Disabled control: dashed Argila border, transparent fill, text at 60% Café, `cursor: not-allowed`.
-- **Error.** Server-owned message. Base UI `Field.Root invalid` sets `aria-invalid`; the control gets a 2px error-rule border and error-surface fill; the label turns error-text; the message (alert icon, 13px weight 650, error-text) sits below and is linked through Base UI `Field.Error` (no `role="alert"` on the field message; the summary is the only announcement). Above the form, an `Alert` danger titled "Revise os campos antes de salvar." lists a link per invalid field and receives focus after a failed save. `TextField` and `SelectField` accept an `id`; the summary links target `#<id>`. When a field has both an error and a disabled reason, only the error shows (a disabled field is never validated, so this cannot happen on this page).
+- **Error.** Server-owned message. Base UI `Field.Root invalid` sets `aria-invalid`; the control gets a 2px error-rule border and error-surface fill; the label turns error-text; the message (alert icon, 13px weight 650, error-text) sits below and is linked through Base UI `Field.Error` (no `role="alert"` on the field message; the summary is the only announcement). Above the form, an `Alert` danger titled "Revise os campos antes de salvar." names the invalid fields (or the form-level refusal) and receives focus after a failed save; a row of links to each invalid field follows it. `TextField` and `SelectField` accept an `id`; the summary links target `#<id>`. When a field has both an error and a disabled reason, only the error shows (a disabled field is never validated, so this cannot happen on this page).
 - **Saving.** "Salvar alterações" uses `loading` with "Salvando…"; controls are disabled through a `fieldset disabled`; "Cancelar" stays a link.
 
 Disabled reasons on this page come from the existing refusal messages (`userChangeMessage`), computed with `decideUserChange` for each field: for example "Você não pode alterar o próprio acesso.", the last-admin message and "Um usuário anonimizado não pode ser alterado.". When no field is editable (own account role plus a blocked name, or an anonymized account), "Salvar alterações" is not rendered and "Cancelar" reads "Voltar à listagem". A disabled account follows whatever `decideUserChange` allows; no extra rule is added.
@@ -60,7 +60,7 @@ Disabled reasons on this page come from the existing refusal messages (`userChan
 5. A new I/O function `updateUser` in `lib/users/io/users.ts` locks the active-admin count and loads the target once, then calls `decideUserChange` for every posted change that differs from the stored value. The server, not the client, decides permission: a forged post for a blocked field is refused. If any decision refuses, nothing is written and the refusal is returned. Only when all decisions pass does it write both columns and their audit events. No exception is used for control flow.
 6. Mapping: `invalid_name` → field error on `full_name` ("Informe o nome completo."); `role_missing` → field error on `role_id` ("Papel não encontrado."); every other refusal (`self`, `last_admin`, `anonymized`, `missing`) → form-level `message` shown in the summary Alert.
 7. On success the action calls `revalidatePath('/admin/usuarios')` and the detail path. The client queues the notice "Alterações salvas" / "Os dados de {nome} foram atualizados." through `useNotice`, whose `ToastProvider` lives in `app/admin/layout.tsx` and stays mounted across Admin navigations, then calls `router.push('/admin/usuarios')`.
-6. "Cancelar" and the back link are plain links to `/admin/usuarios`.
+8. "Cancelar" and the back link are plain links to `/admin/usuarios`.
 
 The result type is `{ ok: true } | { ok: false, fields: Partial<Record<'full_name' | 'role_id', string>>, message?: string }`. Values the viewer typed are kept after a failed save.
 

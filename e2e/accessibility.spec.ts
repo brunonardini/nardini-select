@@ -307,3 +307,26 @@ test('the user listing has no violations on a portrait tablet', async ({
     await setRole(admin, ATENDIMENTO_ROLE_ID);
   }
 });
+
+test('the user edit form has no detectable violations', async ({
+  page,
+}, testInfo) => {
+  const slot = testInfo.parallelIndex;
+  const admin = slotUser(slot, 'approved');
+  const target = slotUser(slot, 'no-role');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    await page.goto(`/admin/usuarios/${target}`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('textbox', { name: 'Nome completo' }).fill('');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Revise os campos' }),
+    ).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});

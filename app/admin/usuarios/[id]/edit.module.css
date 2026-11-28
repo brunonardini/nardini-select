@@ -1,0 +1,67 @@
+/* The form sizes itself from the main column, not the viewport. */
+:global(.admin-main):has(> .page) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.page {
+  container-type: inline-size;
+  min-width: 0;
+}
+.body {
+  max-width: calc(920px + 2 * 32px);
+  margin-inline: auto;
+  padding: 24px 16px 56px;
+}
+@media (max-width: 359px) {
+  .body {
+    padding-inline: 12px;
+  }
+}
+@container (min-width: 460px) {
+  .body {
+    padding: 32px 24px 64px;
+  }
+}
+@container (min-width: 760px) {
+  .body {
+    padding: 40px 32px 72px;
+  }
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+.title {
+  margin: 4px 0 0;
+  font-size: 1.6875rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 460px) {
+  .title {
+    font-size: 1.875rem;
+  }
+}
+@container (min-width: 760px) {
+  .title {
+    font-size: 2.125rem;
+  }
+}
+@container (min-width: 1000px) {
+  .title {
+    font-size: 2.25rem;
+  }
+}
+.lede {
+  margin: 8px 0 0;
+}
