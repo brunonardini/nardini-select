@@ -11,7 +11,14 @@ const push = vi.fn();
 const router = { push };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-const user = {
+const user: {
+  id: string;
+  name: string;
+  fullName: string | null;
+  displayName: string | null;
+  email: string;
+  roleId: string | null;
+} = {
   id: '6f1c1c3e-2a8b-4c7d-9e0f-1a2b3c4d5e6f',
   name: 'Mariana Costa',
   fullName: 'Mariana Costa Ribeiro',
@@ -29,12 +36,13 @@ function renderForm(
     fullName: string | null;
     role: string | null;
   },
+  fields: Partial<typeof user> = {},
 ) {
   render(
     <ToastProvider>
       <UserForm
         action={action}
-        user={user}
+        user={{ ...user, ...fields }}
         roles={[{ id: 'r1', name: 'Estoque' }]}
         blocked={blocked}
         status="Ativo"
@@ -131,6 +139,13 @@ describe('UserForm', () => {
       ),
     );
     expect(screen.queryByRole('link', { name: 'Nome completo' })).toBeNull();
+  });
+
+  it('starts from an empty name when the account has none', () => {
+    renderForm(vi.fn(), { fullName: null, role: null }, { fullName: null });
+    expect(screen.getByRole('textbox', { name: 'Nome completo' })).toHaveValue(
+      '',
+    );
   });
 
   it('offers only the way back when nothing can be edited', () => {

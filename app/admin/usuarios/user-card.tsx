@@ -80,37 +80,8 @@ export function UserCard({
   onChanged: () => void;
 }) {
   const [pending, setPending] = useState<Pending | null>(null);
-  const notice = useNotice();
-  const operation = pending ? operations[pending] : null;
   const fullName = user.fullName;
-
-  async function confirm(formData: FormData) {
-    if (!pending) return;
-    const current = operations[pending];
-    let result: MutationResult;
-    try {
-      result = await current.run(formData);
-    } catch {
-      setPending(null);
-      notice({
-        variant: 'danger',
-        title: current.failure,
-        description: 'Tente novamente.',
-      });
-      return;
-    }
-    setPending(null);
-    if (!result.ok) {
-      notice({
-        variant: 'danger',
-        title: current.failure,
-        description: result.message,
-      });
-      return;
-    }
-    notice(current.success);
-    onChanged();
-  }
+  const anonymizePhrase = fullName ?? undefined;
 
   return (
     <Card
@@ -141,25 +112,76 @@ export function UserCard({
       ]}
       actions={accountActions(user, setPending)}
     >
-      {operation && (pending !== 'anonymize' || fullName) ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setPending(null);
-          }}
-          label={operation.confirmLabel}
-          title={operation.title}
-          description={operation.description}
-          confirmLabel={operation.confirmLabel}
-          intent={pending === 'remove' ? 'delete' : undefined}
-          expectedText={
-            pending === 'anonymize' ? (fullName ?? undefined) : undefined
-          }
-          fields={{ id: user.id }}
-          action={confirm}
+      {pending && (pending !== 'anonymize' || fullName) ? (
+        <AccountConfirmation
+          userId={user.id}
+          kind={pending}
+          anonymizePhrase={anonymizePhrase}
+          onDismiss={() => setPending(null)}
+          onChanged={onChanged}
         />
       ) : null}
     </Card>
+  );
+}
+
+function AccountConfirmation({
+  userId,
+  kind,
+  anonymizePhrase,
+  onDismiss,
+  onChanged,
+}: {
+  userId: string;
+  kind: Pending;
+  anonymizePhrase: string | undefined;
+  onDismiss: () => void;
+  onChanged: () => void;
+}) {
+  const notice = useNotice();
+  const operation = operations[kind];
+
+  async function confirm(formData: FormData) {
+    let result: MutationResult;
+    try {
+      result = await operation.run(formData);
+    } catch {
+      onDismiss();
+      notice({
+        variant: 'danger',
+        title: operation.failure,
+        description: 'Tente novamente.',
+      });
+      return;
+    }
+    onDismiss();
+    if (!result.ok) {
+      notice({
+        variant: 'danger',
+        title: operation.failure,
+        description: result.message,
+      });
+      return;
+    }
+    notice(operation.success);
+    onChanged();
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onDismiss();
+      }}
+      label={operation.confirmLabel}
+      title={operation.title}
+      description={operation.description}
+      confirmLabel={operation.confirmLabel}
+      intent={kind === 'remove' ? 'delete' : undefined}
+      expectedText={kind === 'anonymize' ? anonymizePhrase : undefined}
+      fields={{ id: userId }}
+      action={confirm}
+    />
   );
 }
 
@@ -202,9 +224,7 @@ function accountActions(
       label: 'Desabilitar',
       icon: 'lock',
       disabled: !user.canDisable,
-      onClick: () => {
-        if (user.canDisable) open('disable');
-      },
+      onClick: () => open('disable'),
     },
   ];
 }

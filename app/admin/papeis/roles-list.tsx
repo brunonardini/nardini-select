@@ -100,7 +100,7 @@ function RoleCard({ role }: { role: ListedRole }) {
         <ConfirmDialog
           open
           onOpenChange={(open) => {
-            if (!open) setDeleting(false);
+            setDeleting(open);
           }}
           intent="delete"
           label="Excluir papel definitivamente"

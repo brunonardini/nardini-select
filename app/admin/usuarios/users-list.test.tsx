@@ -10,7 +10,11 @@ import {
   type UserPage,
 } from '@/lib/users/logic/list-query';
 
-import { disableListedAccount, enableListedAccount } from './actions';
+import {
+  disableListedAccount,
+  enableListedAccount,
+  removeListedAccount,
+} from './actions';
 import { statusText, UsersList } from './users-list';
 
 vi.mock('./actions', () => ({
@@ -351,6 +355,40 @@ describe('UsersList', () => {
     expect(
       screen.queryByRole('menuitem', { name: 'Anonimizar' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('deletes a disabled account that cannot be enabled again', async () => {
+    const user = userEvent.setup();
+    vi.mocked(removeListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: false,
+          canRemove: true,
+          fullName: 'Pessoa 1',
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    expect(
+      screen.queryByRole('menuitem', { name: 'Habilitar' }),
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }));
+    const dialog = screen.getByRole('dialog', { name: 'Excluir usuário' });
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Excluir usuário definitivamente',
+      }),
+    );
+    expect(await screen.findByText('Usuário excluído')).toBeVisible();
+    expect(screen.getByText('A conta foi apagada.')).toBeVisible();
   });
 
   it('stays on the list and reports a successful enable', async () => {
