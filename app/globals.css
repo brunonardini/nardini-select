@@ -245,6 +245,9 @@ button.button {
     background-color 150ms ease,
     transform 150ms var(--ease-out);
 }
+.icon-button-secondary {
+  border: 0;
+}
 .icon-button-small {
   --icon-button-size: var(--control-size-small);
   --icon-button-icon-size: 18px;
@@ -1273,24 +1276,18 @@ button.button {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.admin-person {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.text-field,
-.select-trigger {
+.text-field {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
-  width: min(100%, 28rem);
+  width: 100%;
+  min-width: 0;
 }
 .text-field-label {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .text-field-control,
 .select-trigger {
@@ -1327,11 +1324,43 @@ button.button {
 .text-field-input:has(.text-field-leading-icon) .text-field-control {
   padding-inline-start: 42px;
 }
+.text-field-description,
+.text-field-error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
 .text-field-description {
   color: var(--cafe);
 }
 .text-field-error {
   color: var(--error-text);
+  font-weight: 650;
+}
+.text-field-message-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+}
+.text-field[data-invalid] .text-field-label {
+  color: var(--error-text);
+}
+.text-field[data-invalid] .text-field-control,
+.text-field[data-invalid] .select-trigger {
+  border: 2px solid var(--error-rule);
+  background: var(--error-surface);
+}
+.text-field[data-disabled] .text-field-control,
+.text-field[data-disabled] .select-trigger {
+  border-style: dashed;
+  border-color: var(--argila);
+  background: transparent;
+  color: rgb(82 46 36 / 60%);
+  cursor: not-allowed;
 }
 .select-trigger {
   display: flex;
@@ -1634,4 +1663,35 @@ button.button {
   .dialog-popup-viewport > .dialog-popup {
     transform: none;
   }
+}
+.form-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-error-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.photo-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice label {
+  min-height: 44px;
 }

@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ToastProvider } from '@/components/toast/toast';
 import * as listQuery from '@/lib/users/logic/list-query';
 import {
   DEFAULT_QUERY,
@@ -9,7 +10,19 @@ import {
   type UserPage,
 } from '@/lib/users/logic/list-query';
 
+import {
+  disableListedAccount,
+  enableListedAccount,
+  removeListedAccount,
+} from './actions';
 import { statusText, UsersList } from './users-list';
+
+vi.mock('./actions', () => ({
+  disableListedAccount: vi.fn(),
+  enableListedAccount: vi.fn(),
+  removeListedAccount: vi.fn(),
+  anonymizeListedAccount: vi.fn(),
+}));
 
 const ROLE = '11111111-1111-4111-8111-111111111111';
 
@@ -22,6 +35,11 @@ function card(index: number, fields: Partial<UserCard> = {}): UserCard {
     state: 'Ativo',
     lastLoginAt: '2026-11-20T12:00:00.000Z',
     photo: false,
+    fullName: `Pessoa ${index}`,
+    canDisable: false,
+    canEnable: false,
+    canRemove: false,
+    canAnonymize: false,
     ...fields,
   };
 }
@@ -45,11 +63,13 @@ function lastBody() {
 
 function renderList() {
   return render(
-    <UsersList
-      roles={[{ id: ROLE, name: 'Estoque' }]}
-      initialQuery={DEFAULT_QUERY}
-      pageSizeInAddress={false}
-    />,
+    <ToastProvider>
+      <UsersList
+        roles={[{ id: ROLE, name: 'Estoque' }]}
+        initialQuery={DEFAULT_QUERY}
+        pageSizeInAddress={false}
+      />
+    </ToastProvider>,
   );
 }
 
@@ -114,6 +134,9 @@ describe('UsersList', () => {
       .getByRole('link', { name: 'Usuário removido' })
       .closest('li') as HTMLElement;
     expect(within(removed).queryByRole('presentation')).not.toBeInTheDocument();
+    expect(
+      within(removed).queryByRole('button', { name: /Ações de/ }),
+    ).not.toBeInTheDocument();
     expect(within(removed).getByText('Sem papel')).toBeVisible();
     expect(within(removed).getByText('Sem registro')).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -121,6 +144,294 @@ describe('UsersList', () => {
     );
     expect(screen.getByText('1–2 de 2')).toBeVisible();
     expect(screen.getByText('Página 1 de 1')).toBeVisible();
+    expect(
+      within(first).getByRole('button', { name: 'Ações de Pessoa 1' }),
+    ).toBeVisible();
+  });
+
+  it('disables the card action when the viewer cannot disable that person', async () => {
+    const user = userEvent.setup();
+    respondWith({
+      items: [
+        card(1, { canDisable: true }),
+        card(2, { name: 'Ana', canDisable: false }),
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Ana' }),
+    );
+    const refused = await screen.findByRole('menuitem', {
+      name: 'Desabilitar',
+    });
+    expect(refused).toHaveAttribute('aria-disabled', 'true');
+    await user.click(refused);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Ações de Pessoa 1' }));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Desabilitar usuário' }),
+    ).toBeVisible();
+  });
+
+  it('stays on the list and reports a successful disable', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [card(1, { canDisable: true })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(await screen.findByText('Usuário desabilitado')).toBeVisible();
+    expect(
+      screen.getByText('O acesso foi encerrado em todos os aparelhos.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(window.location.pathname).toBe('/admin/usuarios');
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(calls),
+    );
+  });
+
+  it('reports a refused disable without reloading the list', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockResolvedValue({
+      ok: false,
+      reason: 'last_admin',
+      message: 'O sistema precisa de pelo menos um admin ativo.',
+    });
+    respondWith({
+      items: [card(1, { canDisable: true })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(
+      await screen.findByText('Não foi possível desabilitar'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('O sistema precisa de pelo menos um admin ativo.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(fetchMock.mock.calls.length).toBe(calls);
+    expect(window.location.pathname).toBe('/admin/usuarios');
+  });
+
+  it('reports a failed disable request without reloading the list', async () => {
+    const user = userEvent.setup();
+    vi.mocked(disableListedAccount).mockRejectedValue(new Error('offline'));
+    respondWith({
+      items: [card(1, { canDisable: true })],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desabilitar',
+      }),
+    );
+    expect(await screen.findByText('Tente novamente.')).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Desabilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(fetchMock.mock.calls.length).toBe(calls);
+  });
+
+  it('offers enable, delete and anonymize only while the person is disabled', async () => {
+    const user = userEvent.setup();
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: true,
+          canRemove: true,
+          canAnonymize: true,
+          fullName: 'Pessoa Completa',
+        }),
+        card(2, { name: 'Ana', canDisable: true }),
+        card(3, {
+          name: 'Sem nome',
+          state: 'Desabilitado',
+          canEnable: true,
+          canRemove: false,
+          canAnonymize: true,
+          fullName: null,
+        }),
+      ],
+      total: 3,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    expect(
+      screen.queryByRole('menuitem', { name: 'Desabilitar' }),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    ).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: 'Excluir' })).toBeVisible();
+    await user.click(screen.getByRole('menuitem', { name: 'Anonimizar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Anonimizar usuário' });
+    const confirm = within(dialog).getByRole('button', { name: 'Anonimizar' });
+    expect(confirm).toBeDisabled();
+    await user.type(
+      within(dialog).getByRole('textbox', { name: /Pessoa Completa/ }),
+      'Pessoa Completa',
+    );
+    expect(confirm).toBeEnabled();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Ações de Ana' }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Desabilitar' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Habilitar' }),
+    ).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Ações de Sem nome' }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Excluir' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Anonimizar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('deletes a disabled account that cannot be enabled again', async () => {
+    const user = userEvent.setup();
+    vi.mocked(removeListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: false,
+          canRemove: true,
+          fullName: 'Pessoa 1',
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    expect(
+      screen.queryByRole('menuitem', { name: 'Habilitar' }),
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('menuitem', { name: 'Excluir' }));
+    const dialog = screen.getByRole('dialog', { name: 'Excluir usuário' });
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Excluir usuário definitivamente',
+      }),
+    );
+    expect(await screen.findByText('Usuário excluído')).toBeVisible();
+    expect(screen.getByText('A conta foi apagada.')).toBeVisible();
+  });
+
+  it('stays on the list and reports a successful enable', async () => {
+    const user = userEvent.setup();
+    vi.mocked(enableListedAccount).mockResolvedValue({ ok: true });
+    respondWith({
+      items: [
+        card(1, {
+          state: 'Desabilitado',
+          canEnable: true,
+          fullName: 'Pessoa 1',
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 6,
+    });
+    renderList();
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações de Pessoa 1' }),
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Habilitar' }),
+    );
+    const calls = fetchMock.mock.calls.length;
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Habilitar usuário' }),
+      ).getByRole('button', { name: 'Habilitar' }),
+    );
+    expect(await screen.findByText('Usuário habilitado')).toBeVisible();
+    expect(
+      screen.getByText('A pessoa volta a poder entrar com a conta Google.'),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Habilitar usuário' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(window.location.pathname).toBe('/admin/usuarios');
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.length).toBeGreaterThan(calls),
+    );
   });
 
   it('announces a single result', async () => {

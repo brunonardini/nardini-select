@@ -53,21 +53,38 @@ export type ListedUser = {
   roleName: string | null;
   state: string;
   lastLoginAt: string | null;
+  disabledAt: string | null;
   anonymizedAt: string | null;
   /** A trusted Google photo the avatar route can serve. */
   photo: boolean;
+};
+
+export type CardAccess = {
+  canDisable: boolean;
+  canEnable: boolean;
+  canRemove: boolean;
+  canAnonymize: boolean;
+};
+
+const NO_ACCESS: CardAccess = {
+  canDisable: false,
+  canEnable: false,
+  canRemove: false,
+  canAnonymize: false,
 };
 
 export type UserCard = {
   id: string;
   name: string;
   email: string | null;
+  /** Stored name for the typed anonymize confirmation. Null once anonymized. */
+  fullName: string | null;
   roleName: string | null;
   state: string;
   lastLoginAt: string | null;
   /** A trusted Google photo the avatar route can serve. */
   photo: boolean;
-};
+} & CardAccess;
 
 export type UserPage = {
   items: UserCard[];
@@ -227,6 +244,7 @@ function compareRows(a: Row, b: Row, query: UserListQuery): number {
 export function selectUserPage(
   users: readonly ListedUser[],
   query: UserListQuery,
+  access: (user: ListedUser) => CardAccess = () => NO_ACCESS,
 ): UserPage {
   const rows = users
     .filter((user) => inFilters(user, query) && matches(user, query.search))
@@ -240,10 +258,12 @@ export function selectUserPage(
       id: user.id,
       name,
       email: user.anonymizedAt ? null : user.email,
+      fullName: user.anonymizedAt ? null : user.fullName,
       roleName: user.roleName,
       state: user.state,
       lastLoginAt: user.lastLoginAt,
       photo: user.anonymizedAt ? false : user.photo,
+      ...access(user),
     })),
     total: rows.length,
     page,

@@ -1,22 +1,9 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Icon } from './icon';
+import { Icon, iconNames } from './icon';
 
 describe('Icon', () => {
-  it.each([
-    'down',
-    'pin',
-    'whatsapp',
-    'instagram',
-    'lock',
-    'google',
-    'left',
-    'right',
-    'search',
-    'filter',
-    'sort',
-    'mail',
-  ] as const)(
+  it.each(iconNames)(
     'renders the %s icon hidden from assistive technology',
     (name) => {
       const { container } = render(<Icon name={name} />);

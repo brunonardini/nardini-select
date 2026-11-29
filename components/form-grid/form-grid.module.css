@@ -1,0 +1,35 @@
+.section {
+  padding-block: 28px;
+  border-bottom: 1px solid var(--argila);
+}
+.title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  line-height: 1.15;
+}
+.frame {
+  container-type: inline-size;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 24px;
+}
+.field {
+  min-width: 0;
+}
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .field[data-span='12'] {
+    grid-column: span 12;
+  }
+  .field[data-span='6'] {
+    grid-column: span 6;
+  }
+  .field[data-span='4'] {
+    grid-column: span 4;
+  }
+}

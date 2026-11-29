@@ -58,4 +58,38 @@ describe('SelectField', () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('12');
   });
+
+  it('links the error and the disabled reason to the trigger', () => {
+    const { rerender } = render(
+      <SelectField
+        id="role"
+        label="Papel"
+        name="role_id"
+        defaultValue=""
+        options={options}
+        error="Escolha um papel para a pessoa."
+      />,
+    );
+    const trigger = screen.getByRole('combobox', { name: 'Papel' });
+    expect(trigger).toHaveAttribute('id', 'role');
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger).toHaveAccessibleDescription(
+      'Escolha um papel para a pessoa.',
+    );
+    rerender(
+      <SelectField
+        label="Papel"
+        name="role_id"
+        defaultValue="none"
+        options={options}
+        disabled
+        disabledReason="Você não pode alterar o próprio acesso."
+      />,
+    );
+    const disabled = screen.getByRole('combobox', { name: 'Papel' });
+    expect(disabled).toHaveAttribute('data-disabled');
+    expect(disabled).toHaveAccessibleDescription(
+      'Você não pode alterar o próprio acesso.',
+    );
+  });
 });

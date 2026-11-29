@@ -16,7 +16,10 @@ describe('TextField', () => {
     expect(
       screen.getByRole('textbox', { name: 'Nome completo' }),
     ).toBeVisible();
-    expect(screen.getByRole('alert')).toHaveTextContent('Informe o nome.');
+    const input = screen.getByRole('textbox', { name: 'Nome completo' });
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Informe o nome.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the description and stays disabled', () => {
@@ -46,5 +49,27 @@ describe('TextField', () => {
       'aria-hidden',
       'true',
     );
+  });
+
+  it('explains why it is disabled and hides the reason when enabled', () => {
+    const { rerender } = render(
+      <TextField
+        label="Nome completo"
+        disabled
+        disabledReason="Um usuário anonimizado não pode ser alterado."
+      />,
+    );
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(
+      'Um usuário anonimizado não pode ser alterado.',
+    );
+    rerender(
+      <TextField
+        label="Nome completo"
+        disabledReason="Um usuário anonimizado não pode ser alterado."
+      />,
+    );
+    expect(
+      screen.queryByText('Um usuário anonimizado não pode ser alterado.'),
+    ).not.toBeInTheDocument();
   });
 });

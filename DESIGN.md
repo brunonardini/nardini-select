@@ -277,7 +277,7 @@ Pill with a Montserrat label at 14px and weight 800. Minimum heights are 44px fo
 
 ### Button icons, surface context and loading
 
-IconButton is a native action with a required accessible name and a decorative icon. Normal is the default and measures 44×44px with a 21px icon. Small measures 36×36px with an 18px icon. Use small for the admin mobile menu trigger and icon-only dismiss controls. The default treatment uses 8px corners and a quiet border. Use visible labels for dangerous actions or ambiguous icons.
+IconButton is a native action with a required accessible name and a decorative icon. Normal is the default and measures 44×44px with a 21px icon. Small measures 36×36px with an 18px icon. Use small for the admin mobile menu trigger and icon-only dismiss controls. The default `outline` variant uses 8px corners and a quiet border. The `secondary` variant removes the border while keeping the same sizing, hover, press, disabled treatment and focus ring; use it for the Card action-menu trigger. Use visible labels for dangerous actions or ambiguous icons.
 
 `leadingIcon` places a decorative icon to the left of the label; `trailingIcon` places one to the right. Both work for native links and actions, and both can be supplied together. Use the existing Icon family or another accessible decorative SVG. The login uses the monochrome Google G on the left. The home's down arrows remain on the right via `trailingIcon`. Never encode either position as part of a button variant or hard-code Google into the shared Button.
 
@@ -369,6 +369,19 @@ The toolbar is full width: `Toolbar.Content` takes the remaining space, the 44px
 The shared pieces are `PageHeader` (the heading, with an optional action on the right), `Card` (one record, with an optional selection checkbox), `CardGrid` (the responsive list, an optional page-selection bar and the paginator), `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` (commit or clear a set of fields) and `OrderByAction` (apply a sort). Storybook documents them under **Page Header**, **Card**, **Card Grid**, **Toolbar**, **Search**, **Filters Action** and **Order By Action**. The user listing uses the title with the invite action, the person card, the grid and the paginator, and the toolbar. It leaves the selection bar off: account changes stay on the detail page.
 
 `StatusText` (`components/status-text/`) writes an account state next to a decorative 8px dot: a filled Café dot for Ativo, filled Terracota for Pendente, a Terracota ring for Termos desatualizados, an Argila ring for Desabilitado and a filled Argila dot for Anonimizado. The text always carries the meaning. A counted disclosure (Areia surface, mail icon, Off-white count pill and a chevron that turns down when open) holds secondary lists such as pending invitations; it fades its content in without animating height. See [Admin user listing](docs/designs/admin-users.md).
+
+### Admin Forms
+
+Admin forms share one layout so screens line up. `FormSection` groups fields under a Karvest h2 at 21px and closes with a 1px Argila rule. `FormGrid` sizes from its own width with a container query: one column below 560px, twelve columns from there, with 20px row and 24px column gaps. `FormField` places a field with `span` 12, 6 or 4. Inputs fill their cell; only the grid limits width.
+
+- **Labels:** sentence case, Montserrat 14px weight 700, Café. Never uppercase and never smaller than 14px.
+- **Editable fields:** `TextField` and `SelectField` keep the 48px control with a 1.5px Café border and 8px corners.
+- **Read-only values:** `ReadOnlyField` shows data the form never edits, with the same label, 48px minimum height and padding as a control, on Areia at 55% with a small lock icon at the right. It is a one-item description list, not a control, so it stays out of the tab order. Long values wrap; empty values show "—".
+- **Disabled:** dashed Argila border, transparent fill, text at 60% Café. A disabled field always explains why with a lock line (`disabledReason`).
+- **Error:** the server owns the message. The control turns invalid with a 2px error-rule border on error-surface, the label turns error-text, and the message sits below with the error icon at 13px. A danger `Alert` above the form summarizes the problem, takes focus after a failed save, and is followed by links to each invalid field.
+- **Actions:** `FormActions` closes the form on every viewport, right-aligned: "Cancelar" (secondary link back to the list) then the primary save. Below 560px the two share the row. Never fix actions to the screen. One save button submits the whole form; there are no per-field saves.
+
+`FormPage` frames every form page: a back link to the listing, the Karvest heading and a one-line lede above a column of at most 920px. The back link is named "Voltar para …" for assistive technology so it never repeats a navigation link's name. The user edit page, the role pages (Novo papel and editing a role) and Perfil apply this pattern; Perfil has no listing, so it returns to Início after saving. Listings own the record actions: the role listing uses the same `Card` grid as users, and deleting an unused role lives in its card menu. The audit log uses the same listing frame: `PageHeader`, a `Toolbar` whose `FiltersAction` dialog lays its fields on a `FormGrid`, one `Card` per event (actor and action as the title, date as the description, record type as a fact), and "Mais recentes" and "Próximos" links for cursor pages. See [Admin forms](docs/designs/admin-forms.md).
 
 ### Brand Marks
 

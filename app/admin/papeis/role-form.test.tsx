@@ -1,128 +1,114 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { saveNewRole, saveRoleName } from './actions';
-import { RoleCreateForm, RoleRenameForm } from './role-form';
+import { ToastProvider } from '@/components/toast/toast';
+import type { RoleFormResult } from '@/lib/roles/logic/rules';
 
-vi.mock('./actions', () => ({
-  saveNewRole: vi.fn(),
-  saveRoleName: vi.fn(),
-  removeRole: vi.fn(),
-}));
+import { RoleForm } from './role-form';
+
+const push = vi.fn();
+const router = { push };
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
+
+type Action = (
+  previous: RoleFormResult | null,
+  data: FormData,
+) => Promise<RoleFormResult>;
+
+function renderForm(props: Parameters<typeof RoleForm>[0]) {
+  render(
+    <ToastProvider>
+      <RoleForm {...props} />
+    </ToastProvider>,
+  );
+}
+
+const role = { id: 'r1', name: 'estoque', userCount: 2 };
 
 describe('RoleForm', () => {
-  it('creates a role from a name', () => {
-    render(<RoleCreateForm />);
-    expect(screen.getByRole('textbox', { name: 'Nome' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Criar papel' })).toBeVisible();
+  beforeEach(() => push.mockReset());
+
+  it('creates a role and returns to the listing', async () => {
+    const action = vi.fn<Action>(async () => ({ ok: true, name: 'caixa' }));
+    renderForm({ action });
+    expect(screen.queryByText('Usuários')).toBeNull();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Nome' }),
+      'caixa',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Criar papel' }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/papeis'));
+    expect(action.mock.calls[0][1].get('name')).toBe('caixa');
+    expect(await screen.findByText('Papel criado')).toBeVisible();
   });
 
-  it('renames from the current name', () => {
-    render(<RoleRenameForm id="role" name="estoque" />);
+  it('edits a role with its user count and saves', async () => {
+    const action = vi.fn<Action>(async () => ({ ok: true, name: 'loja' }));
+    renderForm({ action, role });
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue(
       'estoque',
     );
+    expect(screen.getByRole('definition')).toHaveTextContent('2 usuários');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    );
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/papeis'));
+    expect(action.mock.calls[0][1].get('id')).toBe('r1');
+    expect(await screen.findByText('Alterações salvas')).toBeVisible();
   });
 
-  it('shows why a role was not created', async () => {
-    vi.mocked(saveNewRole).mockResolvedValue({
-      ok: false,
-      reason: 'invalid_name',
-      message: 'Informe o nome.',
+  it('marks the name and focuses the summary', async () => {
+    renderForm({
+      action: async () => ({
+        ok: false,
+        nameError: 'Já existe um papel com esse nome.',
+      }),
+      role,
     });
-    const user = userEvent.setup();
-    render(<RoleCreateForm />);
-    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Caixa');
-    await user.click(screen.getByRole('button', { name: 'Criar papel' }));
-    expect(await screen.findByText('Informe o nome.')).toBeVisible();
-    expect(screen.getByRole('alert')).toHaveClass('alert-warning');
-  });
-
-  it('explains that the role name is already in use', async () => {
-    vi.mocked(saveNewRole).mockResolvedValue({
-      ok: false,
-      reason: 'taken',
-      message: 'Já existe um papel com esse nome.',
-    });
-    const user = userEvent.setup();
-    render(<RoleCreateForm />);
-    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Caixa');
-    await user.click(screen.getByRole('button', { name: 'Criar papel' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    );
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Corrija o campo Nome.');
+    expect(alert.parentElement).toHaveFocus();
     expect(
-      await screen.findByText(
-        'Já existe um papel com esse nome. Escolha outro.',
-      ),
+      screen.getByRole('textbox', { name: 'Nome' }),
+    ).toHaveAccessibleDescription('Já existe um papel com esse nome.');
+    expect(screen.getByRole('link', { name: 'Nome' })).toHaveAttribute(
+      'href',
+      '#role-name',
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('shows a form refusal without a field link', async () => {
+    renderForm({
+      action: async () => ({ ok: false, message: 'Papel não encontrado.' }),
+      role,
+    });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Papel não encontrado.',
+    );
+    expect(screen.queryByRole('link', { name: 'Nome' })).toBeNull();
+  });
+
+  it('locks the system role and offers only the way back', () => {
+    renderForm({
+      action: vi.fn<Action>(),
+      role: { id: 'admin', name: 'admin', userCount: 1 },
+      blocked: 'O papel admin não pode ser alterado.',
+    });
+    expect(screen.getByRole('textbox', { name: 'Nome' })).toBeDisabled();
+    expect(
+      screen.getByRole('textbox', { name: 'Nome' }),
+    ).toHaveAccessibleDescription('O papel admin não pode ser alterado.');
+    expect(
+      screen.getByRole('link', { name: 'Voltar à listagem' }),
     ).toBeVisible();
-  });
-
-  it('keeps the form when the role is created', async () => {
-    vi.mocked(saveNewRole).mockResolvedValue({ ok: true });
-    const user = userEvent.setup();
-    render(<RoleCreateForm />);
-    await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Caixa');
-    await user.click(screen.getByRole('button', { name: 'Criar papel' }));
-    expect(
-      await screen.findByRole('button', { name: 'Criar papel' }),
-    ).toBeEnabled();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('shows why a role was not renamed', async () => {
-    vi.mocked(saveRoleName).mockResolvedValue({
-      ok: false,
-      reason: 'taken',
-      message: 'Já existe um papel com esse nome.',
-    });
-    const user = userEvent.setup();
-    render(<RoleRenameForm id="role" name="estoque" />);
-    await user.click(screen.getByRole('button', { name: 'Salvar' }));
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveClass('alert-warning');
-    expect(alert).toHaveTextContent(
-      'Já existe um papel com esse nome. Escolha outro.',
-    );
-  });
-
-  it('shows an operational failure when the role cannot be renamed', async () => {
-    vi.mocked(saveRoleName).mockResolvedValue({
-      ok: false,
-      reason: 'missing',
-      message: 'Papel não encontrado.',
-    });
-    const user = userEvent.setup();
-    render(<RoleRenameForm id="role" name="estoque" />);
-    await user.click(screen.getByRole('button', { name: 'Salvar' }));
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveClass('alert-danger');
-    expect(alert).toHaveTextContent('Papel não renomeado');
-    expect(alert).toHaveTextContent('Papel não encontrado.');
-    expect(alert.querySelector('svg circle')).toBeInTheDocument();
-  });
-
-  it('keeps the access icon when a system role cannot be renamed', async () => {
-    vi.mocked(saveRoleName).mockResolvedValue({
-      ok: false,
-      reason: 'system',
-      message: 'O papel admin não pode ser alterado.',
-    });
-    const user = userEvent.setup();
-    render(<RoleRenameForm id="role" name="admin" />);
-    await user.click(screen.getByRole('button', { name: 'Salvar' }));
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveClass('alert-danger');
-    expect(alert).toHaveTextContent('O papel admin não pode ser alterado.');
-    expect(alert.querySelector('svg rect')).toBeInTheDocument();
-    expect(alert.querySelector('svg circle')).not.toBeInTheDocument();
-  });
-
-  it('confirms a saved name', async () => {
-    vi.mocked(saveRoleName).mockResolvedValue({ ok: true });
-    const user = userEvent.setup();
-    render(<RoleRenameForm id="role" name="estoque" />);
-    await user.click(screen.getByRole('button', { name: 'Salvar' }));
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'O novo nome foi salvo.',
-    );
+    expect(screen.queryByRole('button', { name: /Salvar/ })).toBeNull();
   });
 });

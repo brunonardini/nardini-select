@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   canDeleteRole,
   canRenameRole,
-  roleErrorText,
+  roleFormRefusal,
+  ROLE_IN_USE_MESSAGE,
   roleName,
   ROLE_NAME_MAX,
+  roleUserCountText,
   sameRoleName,
 } from './rules';
 
@@ -24,12 +26,30 @@ describe('role rules', () => {
     expect(canDeleteRole({ isSystem: false, userCount: 0 })).toBe(true);
     expect(canDeleteRole({ isSystem: false, userCount: 1 })).toBe(false);
     expect(canDeleteRole({ isSystem: true, userCount: 0 })).toBe(false);
-    expect(roleErrorText('invalid_name')).toContain('40');
-    expect(roleErrorText('system')).toContain('admin');
-    expect(roleErrorText('in_use')).toContain('usuários');
-    expect(roleErrorText('taken')).toContain('nome');
-    expect(roleErrorText('missing')).toBe('Papel não encontrado.');
-    expect(roleErrorText(undefined)).toBeNull();
-    expect(roleErrorText('nope')).toBeNull();
+  });
+});
+
+describe('roleUserCountText', () => {
+  it('counts users in Portuguese', () => {
+    expect(roleUserCountText(0)).toBe('Nenhum usuário');
+    expect(roleUserCountText(1)).toBe('1 usuário');
+    expect(roleUserCountText(3)).toBe('3 usuários');
+  });
+});
+
+describe('roleFormRefusal', () => {
+  it('puts name problems on the field', () => {
+    expect(roleFormRefusal({ reason: 'taken', message: 'Já existe.' })).toEqual(
+      { ok: false, nameError: 'Já existe.' },
+    );
+    expect(
+      roleFormRefusal({ reason: 'invalid_name', message: 'Informe.' }),
+    ).toEqual({ ok: false, nameError: 'Informe.' });
+  });
+
+  it('keeps other refusals on the form', () => {
+    expect(
+      roleFormRefusal({ reason: 'in_use', message: ROLE_IN_USE_MESSAGE }),
+    ).toEqual({ ok: false, message: ROLE_IN_USE_MESSAGE });
   });
 });

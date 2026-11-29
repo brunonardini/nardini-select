@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 
+import { confirmationMatches } from '@/lib/users/logic/rules';
+
 import { Button } from '../button/button';
 import { Icon } from '../icon/icon';
 import { TextField } from '../text-field/text-field';
@@ -13,12 +15,15 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
-  /** When set, the confirm button stays disabled until the field matches. */
+  /** When set, the confirm button stays disabled until the field matches, ignoring case. */
   expectedText?: string;
   fields: Record<string, string>;
   action: (formData: FormData) => void | Promise<void>;
   intent?: 'delete';
   variant?: 'primary' | 'secondary' | 'outline';
+  /** Controlled visibility. When set, the dialog renders no trigger button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 /** Confirmation dialog. A typed phrase is required only for irreversible erasure. */
@@ -32,11 +37,13 @@ export function ConfirmDialog({
   action,
   intent,
   variant = 'outline',
+  open,
+  onOpenChange,
 }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const deleting = intent === 'delete';
   const [typed, setTyped] = useState('');
-  const ready = !expectedText || typed === expectedText;
+  const ready = !expectedText || confirmationMatches(typed, expectedText);
 
   return (
     <Dialog
@@ -44,6 +51,8 @@ export function ConfirmDialog({
       title={title}
       description={description}
       variant={variant}
+      open={open}
+      onOpenChange={onOpenChange}
       trigger={
         deleting ? (
           <Button

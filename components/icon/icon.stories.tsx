@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
 
-import { Icon } from './icon';
+import { Icon, iconNames } from './icon';
 
 const feedbackIcons = ['info', 'check', 'warning', 'error'] as const;
 type IconProps = ComponentProps<typeof Icon>;
@@ -36,17 +36,7 @@ const meta = {
   argTypes: {
     name: {
       control: 'inline-radio',
-      options: [
-        'down',
-        'pin',
-        'whatsapp',
-        'instagram',
-        'lock',
-        'google',
-        'left',
-        'trash',
-        ...feedbackIcons,
-      ],
+      options: [...iconNames],
     },
   },
   parameters: {
@@ -61,6 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Sections and controls of the admin navigation. */
 export const AdminNavigationIcons: Story = {
   args: { width: 24, height: 24 },
   argTypes: { name: { control: false } },
@@ -95,7 +86,15 @@ export const ListIcons: Story = {
   render: (args) => (
     <IconGallery
       {...args}
-      names={['search', 'filter', 'sort', 'mail', 'left', 'right']}
+      names={[
+        'search',
+        'filter',
+        'sort',
+        'mail',
+        'left',
+        'right',
+        'more-vertical',
+      ]}
     />
   ),
 };
@@ -114,10 +113,31 @@ export const Social: Story = {
   ),
 };
 
+/** Permanent deletion. The control text carries the meaning. */
 export const Trash: Story = { args: { name: 'trash' } };
 
+/** An eye with a slash. Used to anonymize an account. */
+export const VisibilityOff: Story = { args: { name: 'visibility-off' } };
+
+/** Three vertical dots for an action menu. The trigger supplies the accessible name. */
+export const MoreVertical: Story = { args: { name: 'more-vertical' } };
+
+/** A place marker for the address. */
 export const Pin: Story = { args: { name: 'pin' } };
+
+/** A closed lock, for blocked access and disabling an account. */
 export const Lock: Story = { args: { name: 'lock' } };
+
+/** Disable, enable, delete and anonymize. */
+export const AccountActions: Story = {
+  argTypes: { name: { control: false } },
+  render: (args) => (
+    <IconGallery
+      {...args}
+      names={['lock', 'check', 'trash', 'visibility-off']}
+    />
+  ),
+};
 
 /** Terracota icons and Off-white labels on the Cafe surface. */
 export const OnCafe: Story = {

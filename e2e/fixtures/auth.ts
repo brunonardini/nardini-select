@@ -106,6 +106,18 @@ export async function setDisplayName(
   });
 }
 
+export async function setFullName(
+  userId: string,
+  fullName: string,
+): Promise<void> {
+  await withUserDb(async (client) => {
+    await client.query('update users set full_name = $2 where id = $1', [
+      userId,
+      fullName,
+    ]);
+  });
+}
+
 export async function setPhoto(
   userId: string,
   photoUrl: string | null,

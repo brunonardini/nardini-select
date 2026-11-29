@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import { Icon } from '@/components/icon/icon';
+
+import styles from './form-page.module.css';
+
+/**
+ * Admin form page: a link back to the listing, the heading and a short
+ * lede above a centered form column. Sizes from the main column.
+ */
+export function FormPage({
+  backHref,
+  backLabel,
+  title,
+  lede,
+  children,
+}: {
+  backHref: string;
+  backLabel: string;
+  title: string;
+  lede: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.page}>
+      <div className={styles.body}>
+        <Link
+          className={styles.back}
+          href={backHref}
+          aria-label={`Voltar para ${backLabel}`}
+        >
+          <Icon name="left" />
+          {backLabel}
+        </Link>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.lede}>{lede}</p>
+        {children}
+      </div>
+    </div>
+  );
+}

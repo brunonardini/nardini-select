@@ -22,7 +22,9 @@ The published notice is `/admin/privacidade` and the terms are `/admin/termos`, 
 
 ## Account administration
 
-`/admin/usuarios` shows name, email, role, state, and last access to administrators. Those fields are already held for account administration. The listing adds no purpose and no storage. A search term travels only in the request body. It is not stored in the URL, browser storage, audit metadata, or logs.
+`/admin/usuarios` shows name, email, role, state, and last access to administrators. Those fields are already held for account administration. The listing adds no purpose and no storage. A disabled person's card also receives the stored full name, only so the anonymize confirmation can ask the administrator to type it. Anonymized people are sent without it. A search term travels only in the request body. It is not stored in the URL, browser storage, audit metadata, or logs.
+
+`/admin/usuarios/[id]` shows the same fields plus display name and invitation, sign-up and last-access dates, and lets an administrator edit the full name and role together in one save. It adds no purpose and no storage; the existing audit events record each change.
 
 Anonymization is irreversible. An administrator types the disabled user's full name. The action clears full name, display name, photo, and the linked Google account, replaces the email with `anonymized+<id>@invalid`, deletes sessions, clears the full name on an invitation that user consumed, and sets `anonymized_at`. The UUID and the audit rows stay. The interface shows "Usuário removido". A user who already acted in the audit log is not deleted.
 

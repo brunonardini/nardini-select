@@ -45,8 +45,9 @@ describe('ConfirmDialog', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Anonimizar' }));
     const confirm = screen.getByRole('button', { name: 'Anonimizar' });
+    expect(screen.getByText('Digite “Ana Silva” para confirmar')).toBeVisible();
     expect(confirm).toBeDisabled();
-    await userEvent.type(screen.getByRole('textbox'), 'Ana Silva');
+    await userEvent.type(screen.getByRole('textbox'), 'ana silva');
     expect(confirm).toBeEnabled();
   });
   it('focuses cancel, clears the typed phrase on dismissal and submits only after confirmation', async () => {

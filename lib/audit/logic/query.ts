@@ -123,3 +123,8 @@ export function auditHref(
   const query = params.toString();
   return query ? `/admin/auditoria?${query}` : '/admin/auditoria';
 }
+
+/** How many filters narrow the list. */
+export function auditFilterCount(filters: AuditFilters): number {
+  return Object.values(filters).filter((value) => value !== null).length;
+}

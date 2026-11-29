@@ -65,7 +65,7 @@ export const TypedConfirmation: Story = {
     await expect(confirm).toBeDisabled();
     await userEvent.type(
       within(document.body).getByRole('textbox'),
-      'Ana Silva',
+      'ana silva',
     );
     await expect(confirm).toBeEnabled();
   },

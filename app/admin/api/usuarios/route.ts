@@ -1,9 +1,17 @@
 import { withRoute, type AuthorizedContext } from '@/lib/auth/io/guard';
-import { listUsers } from '@/lib/users/io/users';
+import {
+  actedUserIds,
+  countActiveAdmins,
+  listUsers,
+  viewerCanChange,
+} from '@/lib/users/io/users';
 import {
   parseUserListQuery,
   selectUserPage,
+  type CardAccess,
+  type ListedUser,
 } from '@/lib/users/logic/list-query';
+import type { UserChange } from '@/lib/users/logic/rules';
 
 export const runtime = 'nodejs';
 
@@ -18,8 +26,32 @@ async function readPage(
   } catch {
     return Response.json({ message: 'Bad request' }, { status: 400 });
   }
-  const page = selectUserPage(await listUsers(ctx), parseUserListQuery(body));
+  const [users, activeAdmins, acted] = await Promise.all([
+    listUsers(ctx),
+    countActiveAdmins(ctx),
+    actedUserIds(ctx),
+  ]);
+  const page = selectUserPage(users, parseUserListQuery(body), (user) =>
+    accessFor(ctx.viewer.id, user, activeAdmins, acted),
+  );
   return Response.json(page, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+function accessFor(
+  viewerId: string,
+  user: ListedUser,
+  activeAdmins: number,
+  acted: ReadonlySet<string>,
+): CardAccess {
+  const actedInAudit = acted.has(user.id);
+  const allowed = (change: UserChange) =>
+    viewerCanChange(viewerId, user, change, activeAdmins, actedInAudit);
+  return {
+    canDisable: allowed({ kind: 'disable' }),
+    canEnable: allowed({ kind: 'enable' }),
+    canRemove: allowed({ kind: 'delete' }),
+    canAnonymize: allowed({ kind: 'anonymize' }),
+  };
 }
 
 export const POST = withRoute(

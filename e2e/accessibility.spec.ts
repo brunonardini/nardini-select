@@ -189,7 +189,6 @@ test('admin management pages and dialogs have no detectable violations', async (
 }, testInfo) => {
   const slot = testInfo.parallelIndex;
   const admin = slotUser(slot, 'approved');
-  const disabled = slotUser(slot, 'disabled');
   await setTerms(admin, 'current');
   await setRole(admin, ADMIN_ROLE_ID);
   try {
@@ -251,24 +250,35 @@ test('admin management pages and dialogs have no detectable violations', async (
       await expect(page.getByRole('dialog', { name: title })).toHaveCount(0);
     }
 
-    await page.goto(`/admin/usuarios/${disabled}`);
+    await page.goto('/admin/usuarios');
+    await page
+      .getByRole('searchbox', { name: 'Buscar por nome ou e-mail' })
+      .fill(`worker-${slot}-disabled@seed.invalid`);
+    const card = page
+      .getByRole('region', { name: 'Resultados' })
+      .getByRole('listitem');
+    await expect(card).toHaveCount(1);
+    const menu = card.getByRole('button', { name: /^Ações de / });
     for (const [name, title] of [
       ['Habilitar', 'Habilitar usuário'],
       ['Excluir', 'Excluir usuário'],
       ['Anonimizar', 'Anonimizar usuário'],
     ]) {
-      const opener = page.getByRole('button', { name, exact: true });
-      await opener.click();
+      await menu.click();
+      await page.getByRole('menuitem', { name, exact: true }).click();
       const dialog = page.getByRole('dialog', { name: title });
       await expect(dialog).toHaveCSS('opacity', '1');
       expect(await scan(page)).toEqual([]);
       await page.keyboard.press('Escape');
-      await expect(opener).toBeFocused();
+      await expect(dialog).toHaveCount(0);
+      await expect(menu).toBeFocused();
     }
 
     await page.goto('/admin/papeis');
     expect(await scan(page)).toEqual([]);
     await page.goto(`/admin/papeis/${ATENDIMENTO_ROLE_ID}`);
+    expect(await scan(page)).toEqual([]);
+    await page.goto('/admin/papeis/novo');
     expect(await scan(page)).toEqual([]);
     await page.goto('/admin/auditoria');
     expect(await scan(page)).toEqual([]);
@@ -293,6 +303,29 @@ test('the user listing has no violations on a portrait tablet', async ({
         .getByRole('region', { name: 'Resultados' })
         .getByRole('link')
         .first(),
+    ).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the user edit form has no detectable violations', async ({
+  page,
+}, testInfo) => {
+  const slot = testInfo.parallelIndex;
+  const admin = slotUser(slot, 'approved');
+  const target = slotUser(slot, 'no-role');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    await page.goto(`/admin/usuarios/${target}`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('textbox', { name: 'Nome completo' }).fill('');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Revise os campos' }),
     ).toBeVisible();
     expect(await scan(page)).toEqual([]);
   } finally {

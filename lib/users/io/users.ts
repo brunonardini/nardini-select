@@ -21,7 +21,7 @@ import {
   userStateLabel,
   isUuid,
   DISPLAY_NAME_MAX,
-  FULL_NAME_MAX,
+  type AccountSnapshot,
   type MutationResult,
   type UserChange,
 } from '@/lib/users/logic/rules';
@@ -246,40 +246,29 @@ async function deleteSessions(trx: Transaction<DB>, id: string): Promise<void> {
   await trx.deleteFrom('sessions').where('user_id', '=', id).execute();
 }
 
-export async function updateFullName(
+/**
+ * Saves the user form in one step. Every posted change that differs from
+ * the stored value is decided before anything is written, so a refusal
+ * leaves the account unchanged.
+ */
+export async function updateUser(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
-  input: { id: string; fullName: string; now: Date },
+  input: {
+    id: string;
+    fullName?: string;
+    roleId?: string | null;
+    now: Date;
+  },
 ): Promise<MutationResult> {
-  const fullName = personName(input.fullName, FULL_NAME_MAX);
-  if (!fullName) {
-    return {
-      ok: false,
-      reason: 'invalid_name',
-      message: 'Informe o nome completo.',
-    };
-  }
-  const applied = await applyChange(ctx, trx, input.id, {
-    kind: 'update_full_name',
-  });
-  if (!applied.ok || !('target' in applied)) return applied;
-  if (applied.target.full_name === fullName) return { ok: true };
-  const now = input.now.toISOString();
-  await trx
-    .updateTable('users')
-    .set({ full_name: fullName, updated_at: now })
-    .where('id', '=', input.id)
-    .execute();
-  await ctx.audit('user.full_name_updated', input.id, {});
-  return { ok: true };
-}
-
-export async function changeRole(
-  ctx: AuthorizedContext,
-  trx: Transaction<DB>,
-  input: { id: string; roleId: string | null; now: Date },
-): Promise<MutationResult> {
-  if (input.roleId) {
+  const activeAdminCount = await lockActiveAdmins(trx);
+  const target = await loadTarget(trx, input.id);
+  if (!target) return refusal('missing');
+  const nameChanged =
+    input.fullName !== undefined && input.fullName !== target.full_name;
+  const roleChanged =
+    input.roleId !== undefined && input.roleId !== target.role_id;
+  if (roleChanged && input.roleId) {
     const role = await trx
       .selectFrom('roles')
       .select('id')
@@ -293,27 +282,53 @@ export async function changeRole(
       };
     }
   }
-  const applied = await applyChange(ctx, trx, input.id, {
-    kind: 'change_role',
-    roleId: input.roleId,
-  });
-  if (!applied.ok || !('target' in applied)) return applied;
-  if (applied.target.role_id === input.roleId) return { ok: true };
-  const names = await roleNames(trx, [applied.target.role_id, input.roleId]);
+  const changes: UserChange[] = [];
+  if (nameChanged) changes.push({ kind: 'update_full_name' });
+  if (roleChanged) {
+    changes.push({ kind: 'change_role', roleId: input.roleId ?? null });
+  }
+  for (const change of changes) {
+    const decision = decideUserChange({
+      actorId: ctx.viewer.id,
+      target: {
+        id: target.id,
+        roleId: target.role_id,
+        disabledAt: target.disabled_at,
+        anonymizedAt: target.anonymized_at,
+      },
+      change,
+      adminRoleId: ADMIN_ROLE_ID,
+      activeAdminCount,
+      actedInAudit: false,
+    });
+    if (!decision.ok) return refusal(decision.reason);
+  }
   const now = input.now.toISOString();
-  await trx
-    .updateTable('users')
-    .set({ role_id: input.roleId, updated_at: now })
-    .where('id', '=', input.id)
-    .execute();
-  await ctx.audit('user.role_changed', input.id, {
-    from_role_id: applied.target.role_id,
-    to_role_id: input.roleId,
-    from_role_name: applied.target.role_id
-      ? (names.get(applied.target.role_id) ?? null)
-      : null,
-    to_role_name: input.roleId ? (names.get(input.roleId) ?? null) : null,
-  });
+  if (nameChanged) {
+    await trx
+      .updateTable('users')
+      .set({ full_name: input.fullName, updated_at: now })
+      .where('id', '=', input.id)
+      .execute();
+    await ctx.audit('user.full_name_updated', input.id, {});
+  }
+  if (roleChanged) {
+    const roleId = input.roleId ?? null;
+    const names = await roleNames(trx, [target.role_id, roleId]);
+    await trx
+      .updateTable('users')
+      .set({ role_id: roleId, updated_at: now })
+      .where('id', '=', input.id)
+      .execute();
+    await ctx.audit('user.role_changed', input.id, {
+      from_role_id: target.role_id,
+      to_role_id: roleId,
+      from_role_name: target.role_id
+        ? (names.get(target.role_id) ?? null)
+        : null,
+      to_role_name: roleId ? (names.get(roleId) ?? null) : null,
+    });
+  }
   return { ok: true };
 }
 
@@ -469,7 +484,7 @@ export async function updateProfile(
 
 export function viewerCanChange(
   actorId: string,
-  target: UserDetail,
+  target: AccountSnapshot,
   change: UserChange,
   activeAdminCount: number,
   actedInAudit: boolean,
@@ -504,18 +519,18 @@ export async function countActiveAdmins(
   return rows.length;
 }
 
-export async function userHasActed(
-  _ctx: AuthorizedContext,
-  id: string,
-): Promise<boolean> {
+/** Users who appear as the actor of at least one audit event. */
+export async function actedUserIds(
+  ctx: AuthorizedContext,
+): Promise<ReadonlySet<string>> {
+  requireViewer(ctx);
   const db = await getDatabase();
-  const row = await db
+  const rows = await db
     .selectFrom('audit.events')
-    .select('id')
-    .where('actor_id', '=', id)
-    .limit(1)
-    .executeTakeFirst();
-  return Boolean(row);
+    .select('actor_id')
+    .distinct()
+    .execute();
+  return new Set(rows.map((row) => row.actor_id));
 }
 
 export function hasStoredGooglePhoto(url: string | null): boolean {
@@ -537,4 +552,27 @@ export async function avatarSource(
     .executeTakeFirst();
   if (user?.photo_source !== 'provider') return null;
   return avatarFetchUrl(user.photo_url);
+}
+
+/** Why the viewer may not make this change, or null when allowed. */
+export function viewerChangeRefusal(
+  actorId: string,
+  target: AccountSnapshot,
+  change: UserChange,
+  activeAdminCount: number,
+): string | null {
+  const decision = decideUserChange({
+    actorId,
+    target: {
+      id: target.id,
+      roleId: target.roleId,
+      disabledAt: target.disabledAt,
+      anonymizedAt: target.anonymizedAt,
+    },
+    change,
+    adminRoleId: ADMIN_ROLE_ID,
+    activeAdminCount,
+    actedInAudit: false,
+  });
+  return decision.ok ? null : userChangeMessage(decision.reason);
 }

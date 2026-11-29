@@ -204,7 +204,10 @@ export function anonymizedEmail(id: string): string {
 }
 
 export function confirmationMatches(typed: string, expected: string): boolean {
-  return expected.length > 0 && typed === expected;
+  return (
+    expected.length > 0 &&
+    typed.toLocaleLowerCase('pt-BR') === expected.toLocaleLowerCase('pt-BR')
+  );
 }
 
 export function userStateLabel(user: {
@@ -224,4 +227,83 @@ export function userStateLabel(user: {
   }
   if (!user.roleId) return 'Pendente';
   return 'Ativo';
+}
+
+export type UserFormField = 'full_name' | 'role_id';
+
+export type UserFormResult =
+  | { ok: true }
+  | {
+      ok: false;
+      fields: Partial<Record<UserFormField, string>>;
+      message?: string;
+    };
+
+export const NO_ROLE = 'none';
+
+/**
+ * Reads the posted user form. An absent field means "no change"; the
+ * role `none` clears the role.
+ */
+export function readUserForm(input: {
+  fullName: string | undefined;
+  roleId: string | undefined;
+}):
+  | { ok: true; fullName?: string; roleId?: string | null }
+  | { ok: false; fields: Partial<Record<UserFormField, string>> } {
+  const fields: Partial<Record<UserFormField, string>> = {};
+  let fullName: string | undefined;
+  let roleId: string | null | undefined;
+  if (input.fullName !== undefined) {
+    const name = personName(input.fullName, FULL_NAME_MAX);
+    if (name) fullName = name;
+    else fields.full_name = 'Informe o nome completo.';
+  }
+  if (input.roleId !== undefined) {
+    if (input.roleId === NO_ROLE) roleId = null;
+    else if (isUuid(input.roleId)) roleId = input.roleId;
+    else fields.role_id = 'Escolha um papel para a pessoa.';
+  }
+  if (Object.keys(fields).length > 0) return { ok: false, fields };
+  return {
+    ok: true,
+    ...(fullName !== undefined ? { fullName } : {}),
+    ...(roleId !== undefined ? { roleId } : {}),
+  };
+}
+
+/** Places a refused save on its field, or on the whole form. */
+export function userFormRefusal(result: {
+  reason: string;
+  message: string;
+}): UserFormResult {
+  if (result.reason === 'invalid_name') {
+    return { ok: false, fields: { full_name: result.message } };
+  }
+  if (result.reason === 'role_missing') {
+    return { ok: false, fields: { role_id: result.message } };
+  }
+  return { ok: false, fields: {}, message: result.message };
+}
+
+export type ProfileFormResult =
+  | { ok: true }
+  | {
+      ok: false;
+      fields: Partial<Record<'display_name' | 'foto', string>>;
+      message?: string;
+    };
+
+/** Places a refused profile save on its field, or on the whole form. */
+export function profileFormRefusal(result: {
+  reason: string;
+  message: string;
+}): ProfileFormResult {
+  if (result.reason === 'display_name') {
+    return { ok: false, fields: { display_name: result.message } };
+  }
+  if (result.reason === 'photo') {
+    return { ok: false, fields: { foto: result.message } };
+  }
+  return { ok: false, fields: {}, message: result.message };
 }

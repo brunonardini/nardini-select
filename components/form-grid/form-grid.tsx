@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+
+import styles from './form-grid.module.css';
+
+/** Titled group of fields, separated from the next group by a rule. */
+export function FormSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.title}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Field grid that sizes from its own width: one column below 560px,
+ * twelve columns from there. Fields fill their cell.
+ */
+export function FormGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.frame}>
+      <div className={styles.grid}>{children}</div>
+    </div>
+  );
+}
+
+/** One grid cell. `span` applies at twelve columns; one column always spans all. */
+export function FormField({
+  span = 12,
+  children,
+}: {
+  span?: 4 | 6 | 12;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.field} data-span={span}>
+      {children}
+    </div>
+  );
+}

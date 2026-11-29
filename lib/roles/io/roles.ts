@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { Transaction } from 'kysely';
+import { sql, type Transaction } from 'kysely';
 
 import type { DB } from '@/db/schema';
 import type { AuthorizedContext } from '@/lib/auth/io/guard';
@@ -24,13 +24,6 @@ export type RoleListItem = {
   isSystem: boolean;
   userCount: number;
 };
-
-function uniqueViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false;
-  if ('code' in error && error.code === '23505') return true;
-  if ('cause' in error) return uniqueViolation(error.cause);
-  return false;
-}
 
 function requireViewer(ctx: AuthorizedContext): void {
   if (ctx.viewer.id.length === 0) throw new Error('Missing viewer.');
@@ -92,22 +85,20 @@ export async function createRole(
   if (!name)
     return { ok: false, reason: 'invalid_name', message: ROLE_NAME_MESSAGE };
   const id = await newId(trx);
-  try {
-    await trx
-      .insertInto('roles')
-      .values({
-        id,
-        name,
-        is_system: false,
-        created_at: input.now.toISOString(),
-        updated_at: input.now.toISOString(),
-      })
-      .execute();
-  } catch (error) {
-    if (uniqueViolation(error)) {
-      return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
-    }
-    throw error;
+  // DO NOTHING keeps the transaction usable when the name is taken.
+  const inserted = await trx
+    .insertInto('roles')
+    .values({
+      id,
+      name,
+      is_system: false,
+      created_at: input.now.toISOString(),
+      updated_at: input.now.toISOString(),
+    })
+    .onConflict((conflict) => conflict.doNothing())
+    .executeTakeFirst();
+  if (Number(inserted.numInsertedOrUpdatedRows ?? 0) === 0) {
+    return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
   }
   await ctx.audit('role.created', id, { name });
   return { ok: true, id };
@@ -128,18 +119,21 @@ export async function renameRole(
     return { ok: false, reason: 'system', message: ROLE_SYSTEM_MESSAGE };
   }
   if (sameRoleName(role.name, name)) return { ok: true };
-  try {
-    await trx
-      .updateTable('roles')
-      .set({ name, updated_at: input.now.toISOString() })
-      .where('id', '=', input.id)
-      .execute();
-  } catch (error) {
-    if (uniqueViolation(error)) {
-      return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
-    }
-    throw error;
+  // Checked first: a unique violation would abort the whole transaction.
+  const taken = await trx
+    .selectFrom('roles')
+    .select('id')
+    .where(sql<string>`lower(name)`, '=', name.toLowerCase())
+    .where('id', '<>', input.id)
+    .executeTakeFirst();
+  if (taken) {
+    return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
   }
+  await trx
+    .updateTable('roles')
+    .set({ name, updated_at: input.now.toISOString() })
+    .where('id', '=', input.id)
+    .execute();
   await ctx.audit('role.renamed', input.id, {
     name,
     previous_name: role.name,

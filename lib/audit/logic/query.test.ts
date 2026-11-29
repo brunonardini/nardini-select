@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  auditFilterCount,
   auditHref,
   decodeAuditCursor,
   encodeAuditCursor,
@@ -96,5 +97,20 @@ describe('audit query', () => {
         { occurredAt: '2026-06-01T12:00:00.000Z', id: ID },
       ),
     ).toContain('acao=role.created');
+  });
+});
+
+describe('auditFilterCount', () => {
+  it('counts only the filters in use', () => {
+    expect(
+      auditFilterCount({
+        actorId: null,
+        action: 'user.disabled',
+        entityType: null,
+        entityId: null,
+        from: '2026-01-01',
+        to: null,
+      }),
+    ).toBe(2);
   });
 });
