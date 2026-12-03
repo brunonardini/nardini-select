@@ -12,32 +12,33 @@ Next.js 16 (App Router), React 19, TypeScript 6, npm. Base UI (`@base-ui/react`)
 
 Run `nvm use` at the start of every terminal session, before any `node`, `npm`, or `npx` command, so the shell uses the version in `.nvmrc` (`nvm install` if it's missing). If your shell doesn't keep state between commands, chain it: `nvm use && npm test`. Changing the Node version means updating `.nvmrc`, `engines` in `package.json`, and the `cimg/node` image in `.circleci/config.yml` together; Netlify reads `.nvmrc`.
 
-| Task | Command |
-| --- | --- |
-| Install | `npm ci` |
-| Dev server | `npm run dev` |
-| Build | `npm run build` |
-| Typecheck | `npm run typecheck` (`next typegen`, then `tsc`; `next-env.d.ts` is generated and gitignored) |
-| Format | `npm run format:check` / `npm run format` |
-| Lint | `npm run lint` (ESLint with `eslint-config-next`) |
-| Unused code | `npm run knip` (Knip: unused files, dependencies, and exports) |
-| Unit tests | `npm test` (`npm run test:watch` while working, `npm run test:coverage` for coverage) |
-| E2E tests | `npm run test:e2e` |
-| Storybook | `npm run storybook` (http://localhost:6006) / `npm run build-storybook` (static build in `storybook-static/`) |
-| Story tests | `npm run test:storybook` (every story in Chromium, with its play function and axe checks) |
-| Database up | `npm run db:up` (Docker Postgres 18 on 127.0.0.1:5432) |
-| Database down | `npm run db:down` (stops and removes the container; keeps the data volume and the image) |
-| Database clean | `npm run db:clean` (also removes the Postgres image; the data volume stays) |
-| Provision | `npm run db:provision` |
-| Migrate | `npm run db:migrate` |
-| Seed | `npm run db:seed` |
-| Reset | `npm run db:reset` |
-| Schema types | `npm run db:codegen` |
-| SQL lint | `npm run db:lint` |
-| Grants | `npm run db:grants` |
-| Retention | `npm run db:retain` (deletes expired audit events and invitations as `audit_maintainer`) |
+| Task           | Command                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Install        | `npm ci`                                                                                                      |
+| Dev server     | `npm run dev`                                                                                                 |
+| Build          | `npm run build`                                                                                               |
+| Typecheck      | `npm run typecheck` (`next typegen`, then `tsc`; `next-env.d.ts` is generated and gitignored)                 |
+| Format         | `npm run format:check` / `npm run format`                                                                     |
+| Lint           | `npm run lint` (ESLint with `eslint-config-next`)                                                             |
+| Unused code    | `npm run knip` (Knip: unused files, dependencies, and exports)                                                |
+| Unit tests     | `npm test` (`npm run test:watch` while working, `npm run test:coverage` for coverage)                         |
+| E2E tests      | `npm run test:e2e`                                                                                            |
+| Storybook      | `npm run storybook` (http://localhost:6006) / `npm run build-storybook` (static build in `storybook-static/`) |
+| Story tests    | `npm run test:storybook` (every story in Chromium, with its play function and axe checks)                     |
+| Database up    | `npm run db:up` (Docker Postgres 18 on 127.0.0.1:5432)                                                        |
+| Database down  | `npm run db:down` (stops and removes the container; keeps the data volume and the image)                      |
+| Database clean | `npm run db:clean` (also removes the Postgres image; the data volume stays)                                   |
+| Provision      | `npm run db:provision`                                                                                        |
+| Migrate        | `npm run db:migrate`                                                                                          |
+| Seed           | `npm run db:seed`                                                                                             |
+| Reset          | `npm run db:reset`                                                                                            |
+| Schema types   | `npm run db:codegen`                                                                                          |
+| SQL lint       | `npm run db:lint`                                                                                             |
+| Grants         | `npm run db:grants`                                                                                           |
+| Retention      | `npm run db:retain` (deletes expired audit events and invitations as `audit_maintainer`)                      |
 
 Testing:
+
 - Unit and component tests: Vitest + React Testing Library, next to the code as `app/**/*.test.ts(x)`, `components/**/*.test.ts(x)`, `lib/**/*.test.ts(x)`, and `db/**/*.test.ts(x)` (the `unit` project in `vitest.config.mts`, jsdom). Query by role and accessible name. Async Server Components can't be unit tested; cover them with E2E.
 - Story tests: `@storybook/addon-vitest` runs each story as a test (the `storybook` project, Chromium through Playwright). First run: `npx playwright install chromium`. Stories render in the viewports set in `.storybook/preview.tsx`, which match the E2E projects.
 - E2E: Playwright in `e2e/`, desktop (1440×900) and mobile (Pixel 7) projects, at most 4 workers. `npm run test:e2e` builds the app, then Playwright starts that build on port 3200 with a fake `WHATSAPP_NUMBER` (`npx playwright test` alone needs an existing build). Locally, global setup provisions, resets, migrates, and seeds `nardini_test` on the Docker database. CI provisions, migrates, and seeds a fresh database in the job. E2E never connects to Neon or to a deployed URL. First run: `npx playwright install chromium`.
@@ -50,6 +51,7 @@ Testing:
 `scripts/check-page.cjs` is an older manual browser check. It needs Edge, Playwright, and a server on port 3100. Set `PLAYWRIGHT_MODULE` if Playwright is installed outside the project. The script checks five viewports and saves screenshots to `.impeccable/review/`.
 
 Knip:
+
 - `knip.json` keeps the defaults and the auto-detected plugins (Storybook included: stories are entry files). It only declares `scripts/*.cjs` as entry files (manual scripts run with `node`), adds `.mdx` to the project files for Storybook docs, and leaves the installed skills (`.agents/`, `.claude/`, `.cursor/`) out of the project. `storybook-static/` is gitignored, which Knip, Prettier, and ESLint (`globalIgnores`) skip too.
 - The Knip MCP server (`@knip/mcp`, a dev dependency) is declared in `.mcp.json` (Claude Code), `.cursor/mcp.json`, and `.codex/config.toml`, next to the Storybook one. To configure Knip or resolve its findings, use its `knip-run` tool and read the doc topics it returns with `knip-docs`, instead of guessing.
 - Fix findings by removing dead code or listing the dependency; prefer targeted `entry`, `project`, or `ignoreDependencies` changes over the broad `ignore` option.
@@ -97,11 +99,11 @@ See the [deployment guide](docs/deployment.md) for environment variables and rol
 
 Versions follow SemVer and are cut by semantic-release (`.releaserc.json`) from the Conventional Commits on `main`. With squash merges, the PR title decides the release.
 
-| Bump | Meaning here | Commit |
-| --- | --- | --- |
+| Bump  | Meaning here                                      | Commit                                                   |
+| ----- | ------------------------------------------------- | -------------------------------------------------------- |
 | MAJOR | Breaks something for customers or for stored data | `!` after the type/scope, or a `BREAKING CHANGE:` footer |
-| MINOR | New feature or visible, compatible change | `feat` |
-| PATCH | Fix | `fix` or `perf` |
+| MINOR | New feature or visible, compatible change         | `feat`                                                   |
+| PATCH | Fix                                               | `fix` or `perf`                                          |
 
 Other types (`docs`, `chore`, `ci`, `build`, `refactor`, `style`, `test`, `revert`) don't release: no tag and no production deploy.
 
@@ -147,6 +149,7 @@ in the page bundle.
 ## Product rules
 
 Animation:
+
 - CSS transitions, the Web Animations API, and the View Transitions API by default.
 - Motion (`motion/react`) only for springs, gestures, and interruptible motion that CSS can't handle. Load it on demand, never in the shared bundle.
 - Animate `transform` and `opacity`. `clip-path`, `filter`, and measured height (accordions) need a reason; keep animated `blur()` under 20px. Never animate layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`).
@@ -154,34 +157,41 @@ Animation:
 - `prefers-reduced-motion`: drop movement, keep opacity and color fades. Gate hover animations behind `@media (hover: hover) and (pointer: fine)`.
 
 Performance:
+
 - Server Components by default; add `"use client"` only where there is interactivity.
 - Images through `next/image`; fonts through `next/font`.
 
 Security:
+
 - Validate all input on the server.
 - Check authorization in every Server Action and Route Handler.
 - No secrets in client code or in the repository.
 - Card data never passes through our server.
 
 Database:
+
 - Primary keys are UUIDs. Table names are plural snake_case. Timestamp columns end in `_at` and leave Postgres as UTC ISO 8601 strings.
 - Migrations are forward-only SQL, run inside a transaction, and must work with the previous release (expand/contract).
 - The database enforces structure and grants, not business rules.
 - Ask before using a feature that only Neon provides.
 
 Code:
+
 - Business rules live in `lib/**/logic/` as pure functions with 100% unit coverage. Inputs are passed in: no I/O, clock, or randomness.
 - Code that touches Postgres, Better Auth, Google, Sentry, cookies, or the clock lives in `lib/**/io/`.
 - Route every application use of `localStorage` through [the browser storage module](lib/browser-storage/README.md). It falls back to memory for the current browser document when persistent storage is unavailable.
 
 Access:
+
 - Every private entry point is listed in the guard route table. The guard reads the role on each request.
 - Do not cache role or permission data in the session or the cookie.
 
 Privacy:
+
 - A change that stores or reads personal data updates `docs/privacy/backoffice-data-inventory.md` with its purpose, legal basis, and retention.
 
 Security scanning (CodeQL) and disclosure — the repository is public, so vulnerabilities stay private until fixed:
+
 - `.github/workflows/codeql.yml` scans JavaScript/TypeScript and the GitHub workflows (`security-extended` queries) on pushes to `main`, weekly, and on demand. Alerts appear only in the Security tab, which only the owner can see.
 - Never add a `pull_request` trigger to it (PR alerts become annotations anyone can read), debug logging, or SARIF/database artifact uploads, and keep GitHub's CodeQL default setup disabled.
 - Don't describe a vulnerability in public places: issues, PR titles and descriptions, commit messages, code comments, or release notes. PR titles become public release notes, so a security fix gets a neutral title (for example `fix(contact): validate the redirect target`), with no alert links or exploit details.
@@ -211,26 +221,42 @@ See [docs/designs/README.md](docs/designs/README.md).
 - After changing code or config, run `GRAPHIFY_VIZ_NODE_LIMIT=0 graphify update .` so the graph stays current. Use `--force` after deleting or moving code, since `update` refuses to write a graph with fewer nodes.
 - Don't run the full `/graphify` pipeline (semantic extraction with subagents, HTML, Obsidian, or wiki exports), and don't install Graphify's Git hooks or its `claude install` (it writes a `CLAUDE.md`, which hides this file from Claude Code).
 
+## Diagrams (Archify)
+
+[Archify](https://github.com/tt-a1i/archify) turns requirements, Mermaid, or repository evidence into validated, standalone HTML diagrams (architecture, workflow, sequence, data flow, lifecycle/state, ERD, class, tree, timeline, waterfall) and one-page explainers. Two skills are installed: `archify` (diagrams and explainers) and `archify-pr` (visual walkthroughs of a branch, diff, or PR; needs `archify`).
+
+[archify explainer: offer]
+
+- Use it when a picture explains better than text: a flow that crosses several modules (auth and the access guard, Server Actions, the deploy pipeline), the database schema or a migration (ERD), a state machine (invitations, sessions), or a design doc whose decision depends on structure or ordering. Don't use it for short answers, routine edits, or status updates.
+- The line above keeps explainer pages at `offer`: for a complex answer, the agent may offer a page in one sentence and builds it only when asked. Change it to `[archify explainer: on-demand]` to stop the offers. Never set it to `proactive` or `always-on` in this file.
+- For code-backed diagrams, find the facts first with Graphify (see Code graph), then let Archify cite the source files (`--repo-root .`). Diagrams show what the code does, never what it should do.
+- PRs: offer `archify-pr` only when a PR changes architecture, a flow, the schema, or async state. Never attach a diagram to a PR, issue, or release note that describes a vulnerability (see Security scanning).
+- Output goes to `.archify/<type>-<slug>-<timestamp>/` (gitignored). Don't commit generated diagrams unless the user asks; a diagram worth keeping is copied next to its design doc as `docs/designs/<feature>.<type>.html`.
+- Diagram text follows the language rule: English for architecture and code, pt-BR only when the diagram is business content for the shop.
+- Check the install with `node .agents/skills/archify/bin/archify.mjs doctor`.
+
 ## Skills
 
-| Area | Skill |
-| --- | --- |
-| Temporary responsive design proposals | `nardini-mockup-create` (writes only under `tmp/mockups/`; requires a proposal count) |
-| Selected proposal implementation | `nardini-mockup-implement` (explicit selection; shared components and Storybook first) |
-| Design, layout, visual polish | `impeccable` (base of the current design; reads PRODUCT.md, DESIGN.md, `.impeccable/`) |
-| Animation | `emil-design-eng`, `animation-performance`; `review-animations` on request |
-| React/Next.js performance | `vercel-react-best-practices` |
-| Next.js APIs | bundled docs in `node_modules/next/dist/docs/` (block below) |
-| Interface audit (a11y, UX) | `web-design-guidelines` |
-| Unused files, dependencies, exports | Knip MCP server (`knip-run`, `knip-docs`) |
-| Code structure and relationships | Graphify CLI (`graphify query`, `path`, `explain`; see Code graph) |
-| Existing components, their props and stories | Storybook MCP server (`docs-list`, `docs-show`, `test-run`; see Components and Storybook) |
-| Interactive components | Base UI docs for agents (https://base-ui.com/llms.txt) |
-| Design docs | `design-doc` (draft, one fresh-context review, approval; drift check on request) |
+| Area                                                                | Skill                                                                                     |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Temporary responsive design proposals                               | `nardini-mockup-create` (writes only under `tmp/mockups/`; requires a proposal count)     |
+| Selected proposal implementation                                    | `nardini-mockup-implement` (explicit selection; shared components and Storybook first)    |
+| Design, layout, visual polish                                       | `impeccable` (base of the current design; reads PRODUCT.md, DESIGN.md, `.impeccable/`)    |
+| Animation                                                           | `emil-design-eng`, `animation-performance`; `review-animations` on request                |
+| React/Next.js performance                                           | `vercel-react-best-practices`                                                             |
+| Next.js APIs                                                        | bundled docs in `node_modules/next/dist/docs/` (block below)                              |
+| Interface audit (a11y, UX)                                          | `web-design-guidelines`                                                                   |
+| Unused files, dependencies, exports                                 | Knip MCP server (`knip-run`, `knip-docs`)                                                 |
+| Code structure and relationships                                    | Graphify CLI (`graphify query`, `path`, `explain`; see Code graph)                        |
+| Architecture, flow, schema, and state diagrams; one-page explainers | `archify` (see Diagrams)                                                                  |
+| Visual walkthrough of a branch, diff, or PR                         | `archify-pr` (on request, or offered for structural changes)                              |
+| Existing components, their props and stories                        | Storybook MCP server (`docs-list`, `docs-show`, `test-run`; see Components and Storybook) |
+| Interactive components                                              | Base UI docs for agents (https://base-ui.com/llms.txt)                                    |
+| Design docs                                                         | `design-doc` (draft, one fresh-context review, approval; drift check on request)          |
 
 Project rules win over skills. Known exception: `web-design-guidelines` fetches its rules from GitHub at run time, so findings that contradict this file don't apply.
 
-Skills live in `.agents/skills/` (Codex, Cursor) with symlinks or copies in `.claude/skills/` and `.cursor/skills/`. `skills-lock.json` pins the Emil and Vercel skills; update them with `npx skills update -p`. Update Impeccable with `.claude/skills/impeccable/scripts/impeccable update --project`, then move any hooks it writes to `.claude/settings.local.json` into `.claude/settings.json`.
+Skills live in `.agents/skills/` (Codex, Cursor) with symlinks or copies in `.claude/skills/` and `.cursor/skills/`. `skills-lock.json` pins the Emil, Vercel, and Archify skills; update them with `npx skills update -p`. Archify comes from `https://archify.si` and was installed per project, symlinked into `.claude/skills/` (Codex and Cursor read `.agents/skills/` directly); run its `doctor` after an update. Update Impeccable with `.claude/skills/impeccable/scripts/impeccable update --project`, then move any hooks it writes to `.claude/settings.local.json` into `.claude/settings.json`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

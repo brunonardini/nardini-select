@@ -41,3 +41,6 @@ tmp/
 
 # Graphify: knowledge graph for AI agents, rebuilt locally (graphify update .)
 graphify-out/
+
+# Archify: generated diagrams and explainers (one folder per request)
+.archify/

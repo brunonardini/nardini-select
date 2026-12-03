@@ -1,1 +1,4 @@
 db/schema.d.ts
+
+# Archify diagrams kept next to design docs (generated)
+docs/designs/*.html
