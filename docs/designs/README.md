@@ -6,6 +6,8 @@ Approved design docs live here, one file per feature (`<feature>.md`).
 2. One fresh-context reviewer checks the draft; the findings are resolved with the author.
 3. Commit the approved doc here. Code starts only after that.
 
+When structure or ordering drives the decision, draw it with the `archify` skill (see the Diagrams section in [AGENTS.md](../../AGENTS.md)). Keep a diagram the doc depends on next to it as `<feature>.<type>.html` (for example `checkout.erd.html`) and link it from the doc; other Archify output stays in `.archify/` (gitignored).
+
 Small changes (copy tweaks, one-off fixes) don't need a doc. Ask the `design-doc` skill for a drift check from time to time to catch differences between these docs and the code.
 
 The current home page predates these docs; its approved spec is [design/home-content-v3.md](../../design/home-content-v3.md).
