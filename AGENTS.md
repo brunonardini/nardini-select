@@ -206,7 +206,7 @@ Design and architecture decisions go through a reviewed design doc before any co
 
 1. Use the `design-doc` skill to frame the decision and write the draft in `.dev/docs/<feature>/design.md` (gitignored).
 2. The skill sends the draft to one fresh-context reviewer on Sonnet, records the findings in `.dev/docs/<feature>/review.md`, and resolves them with the user.
-3. Implementation starts only after the doc is approved and committed to `docs/designs/`.
+3. Implementation starts only after the doc is approved and committed to `docs/designs/<timestamp>-<feature>/design.md`, with every companion file of that design (roadmap, diagrams) in the same folder.
 
 See [docs/designs/README.md](docs/designs/README.md).
 
@@ -231,7 +231,7 @@ See [docs/designs/README.md](docs/designs/README.md).
 - The line above keeps explainer pages at `offer`: for a complex answer, the agent may offer a page in one sentence and builds it only when asked. Change it to `[archify explainer: on-demand]` to stop the offers. Never set it to `proactive` or `always-on` in this file.
 - For code-backed diagrams, find the facts first with Graphify (see Code graph), then let Archify cite the source files (`--repo-root .`). Diagrams show what the code does, never what it should do.
 - PRs: offer `archify-pr` only when a PR changes architecture, a flow, the schema, or async state. Never attach a diagram to a PR, issue, or release note that describes a vulnerability (see Security scanning).
-- Output goes to `.archify/<type>-<slug>-<timestamp>/` (gitignored). Don't commit generated diagrams unless the user asks; a diagram worth keeping is copied next to its design doc as `docs/designs/<feature>.<type>.html`.
+- Output goes to `.archify/<type>-<slug>-<timestamp>/` (gitignored). Don't commit generated diagrams unless the user asks; a diagram worth keeping is copied into its design's folder as `docs/designs/<timestamp>-<feature>/<type>.html`.
 - Diagram text follows the language rule: English for architecture and code, pt-BR only when the diagram is business content for the shop.
 - Check the install with `node .agents/skills/archify/bin/archify.mjs doctor`.
 

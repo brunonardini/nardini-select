@@ -1,6 +1,6 @@
 # Product catalog roadmap
 
-How the [product catalog design](product-catalog.md) ships, one pull request at a time. Each PR passes the full validation suite on its own, leaves `main` releasable, and ships the migrations, logic and tests that its own pages use, so Knip and the coverage thresholds hold at every step. Step numbers refer to Integration and verification in the design.
+How the [product catalog design](design.md) ships, one pull request at a time. Each PR passes the full validation suite on its own, leaves `main` releasable, and ships the migrations, logic and tests that its own pages use, so Knip and the coverage thresholds hold at every step. Step numbers refer to Integration and verification in the design.
 
 ## Pull requests
 

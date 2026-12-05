@@ -22,7 +22,7 @@ Goals:
 - Products with variants, each variant a sellable unit with its own SKU, optional GTIN/EAN and price in BRL.
 - Every kind of dog product the shop sells: natural food, treats and chews, supplements and florais, toys, harnesses, leashes, collars and clothing, beds, bowls and ceramics, hygiene, training materials and personalized pieces. The shop sells no kibble (ração) and only items for dogs.
 - Dog-specific data as first-class, filterable facts: size (porte), life stage, use, chew strength, food type and manufacturer indications, plus label data, the dog weight each size fits, and body measurements for wearables.
-- A curator's note, “Por que escolhemos”, required before a product goes live, because curation is the brand (see [PRODUCT.md](../../PRODUCT.md)).
+- A curator's note, “Por que escolhemos”, required before a product goes live, because curation is the brand (see [PRODUCT.md](../../../PRODUCT.md)).
 - A publication checklist computed by a pure function, so a product cannot be activated, or stay active, with missing data.
 - Made-to-order data (lead time, returns) for personalized items, as the Consumer Defense Code and Decreto 7.962/2013 expect.
 - Kits: a product with its own price made of other variants.
@@ -56,7 +56,7 @@ The base price lives on the variant in `catalog`. `pricing` will compute the fin
 
 ## Data model
 
-All tables follow AGENTS.md: UUID keys, plural snake_case, `_at` timestamps. The database enforces structure (keys, `NOT NULL`, uniqueness, foreign keys) plus one check, `price_cents > 0`, as a guard on money; every other rule lives in `lib/catalog/logic/` with 100% unit coverage. Money is an integer number of centavos (`price_cents`); the currency is always BRL. Diagrams: [ERD](product-catalog.erd.html), [production architecture](product-catalog.architecture.html) and [project changes](product-catalog.tree.html).
+All tables follow AGENTS.md: UUID keys, plural snake_case, `_at` timestamps. The database enforces structure (keys, `NOT NULL`, uniqueness, foreign keys) plus one check, `price_cents > 0`, as a guard on money; every other rule lives in `lib/catalog/logic/` with 100% unit coverage. Money is an integer number of centavos (`price_cents`); the currency is always BRL. Diagrams: [ERD](erd.html), [production architecture](architecture.html) and [project changes](tree.html).
 
 - `categories`: name, slug (unique), parent (nullable, one level deep), position, `is_active`. A migration inserts eight categories with fixed UUIDs, duplicated in `db/seeds/ids.ts` like the admin role: Materiais de adestramento, Petiscos naturais, Alimentação natural, Brinquedos, Higiene e cuidados, Comedouros e acessórios, Passeio, Suplementos e bem-estar. Staff can rename, reorder and add categories (for example for beds or clothing).
 - `brands`: name (unique, case-insensitive), slug (unique).
@@ -111,7 +111,7 @@ Made-to-order: a product with personalization fields must set `made_to_order`, a
 
 ## Backoffice
 
-Navigation gains “Catálogo” for viewers with `catalog.view`. Pages follow [Admin forms](admin-forms.md) and the [Admin user listing](admin-users.md) patterns.
+Navigation gains “Catálogo” for viewers with `catalog.view`. Pages follow [Admin forms](../20261129113313-admin-forms/design.md) and the [Admin user listing](../20261120194937-admin-users/design.md) patterns.
 
 - `/admin/catalogo`: product cards (main photo, name, brand, category, status, price range, variant count). Search by name, brand or SKU; filters by status, category, type and brand; sort by name, last change or status; pagination as in the user listing. The address bar holds search, filters, sort and page (no personal data here). Empty state: “Nenhum produto cadastrado” with “Novo produto”.
 - `/admin/catalogo/novo`: name, type, category and brand only. Saving creates a draft and opens its edit page, because images and variants need a product id.
@@ -155,7 +155,7 @@ Product rules (pure, in `lib/catalog/logic/`):
    - `catalog.image_added`, `catalog.image_removed`: `{ image_id }`.
    - `catalog.category_saved`, `catalog.category_deleted`, `catalog.brand_saved`, `catalog.brand_deleted`: `{}` (entity is the category or brand).
    - `role.permissions_changed` (entity: the role): `{ added: [keys], removed: [keys] }`.
-7. Success shows a toast ([Admin toast feedback](admin-toast.md)); validation errors show under each field. A missing permission takes the existing `forbidden` path of `withAction` and `requirePage`, the same as `adminOnly` today; the interface hides or disables controls the viewer cannot use, so this only happens when grants change while a page is open. The image routes return 401 or 403, and the uploader reloads the page on either.
+7. Success shows a toast ([Admin toast feedback](../20261121235615-admin-toast/design.md)); validation errors show under each field. A missing permission takes the existing `forbidden` path of `withAction` and `requirePage`, the same as `adminOnly` today; the interface hides or disables controls the viewer cannot use, so this only happens when grants change while a page is open. The image routes return 401 or 403, and the uploader reloads the page on either.
 
 Permission keys: `catalog.view`; `catalog.edit` (create and change products, variants, images, kit components, categories, brands; duplicate); `catalog.publish` (activate, archive, restore, delete drafts). The role form saves the closure: granting `edit` or `publish` also grants `view`, and removing `view` removes the other two (pure function `normalizeGrants`). The role form gains a “Permissões” section with one checkbox per key; the system `admin` role stays read-only.
 
@@ -195,7 +195,7 @@ Page-local in `app/admin/catalogo/`: product form, variant, image and kit compon
 
 ## Privacy
 
-The catalog does not collect personal data about customers. It does process staff data: audit events record the acting user's UUID, and free-text fields (curator note, alt text) are written by staff. The [personal-data inventory](../privacy/backoffice-data-inventory.md) gains a “Catálogo” section listing the new audit actions under the existing audit entry (purpose, legal basis IX and VI, 6-month retention through `db:retain`), the free-text fields with a hint not to write people's names, and the upload rule that strips all photo metadata. The permissions PR adds `role.permissions_changed` to the same entry.
+The catalog does not collect personal data about customers. It does process staff data: audit events record the acting user's UUID, and free-text fields (curator note, alt text) are written by staff. The [personal-data inventory](../../privacy/backoffice-data-inventory.md) gains a “Catálogo” section listing the new audit actions under the existing audit entry (purpose, legal basis IX and VI, 6-month retention through `db:retain`), the free-text fields with a hint not to write people's names, and the upload rule that strips all photo metadata. The permissions PR adds `role.permissions_changed` to the same entry.
 
 ## Integration and verification
 

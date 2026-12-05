@@ -103,7 +103,7 @@ Locally, `npm run db:retain` uses `AUDIT_MAINTAINER_URL` from `.env` and deletes
 
 ## M0 findings (2026-11-16)
 
-Recorded from branch `spike/m0-better-auth-fit`, which is not merged. The findings themselves are on `main`. The Better Auth result is in [the design's M0 findings](designs/backoffice-access.md#m0-findings): version 1.7.15 fits, and the Arctic fallback is not required.
+Recorded from branch `spike/m0-better-auth-fit`, which is not merged. The findings themselves are on `main`. The Better Auth result is in [the design's M0 findings](designs/20261115223650-backoffice-access/design.md#m0-findings): version 1.7.15 fits, and the Arctic fallback is not required.
 
 **Postgres image.** Docker and new clusters use `postgres:18`. The image pulled for the probe is PostgreSQL 18.6. Pin the major only. This environment could not read an existing Neon project. Read `pg_version` before the first production migration, as described above.
 

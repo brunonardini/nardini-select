@@ -11,17 +11,17 @@ Produce one self-contained design doc per feature, reviewed once by a fresh read
 
 - Draft: `.dev/docs/<feature>/design.md` (gitignored). `<feature>` is a short kebab-case slug.
 - Review findings: `.dev/docs/<feature>/review.md`.
-- Approved doc: `docs/designs/<feature>.md`. Commit only when the user asks.
+- Approved doc: `docs/designs/<timestamp>-<feature>/design.md`. `<timestamp>` is the local approval time as `YYYYMMDDHHMMSS` (`date +%Y%m%d%H%M%S`), chosen once at approval and never changed. Companion files of the same design (a `roadmap.md`, diagrams as `<type>.html`, image specs) live in the same folder. Commit only when the user asks.
 
 ## 1. Frame
 
-- Read only what the decision needs: AGENTS.md is already loaded; open PRODUCT.md, DESIGN.md, related docs in `docs/designs/` and the code the feature touches. Search large files for the relevant section instead of reading them whole.
+- Read only what the decision needs: AGENTS.md is already loaded; open PRODUCT.md, DESIGN.md, related docs in `docs/designs/*/design.md` and the code the feature touches. Search large files for the relevant section instead of reading them whole.
 - Collect the user's fixed requirements verbatim. They are not up for debate in review.
 - Ask at most three blocking questions, in one message, each with a recommended answer. Decide everything else with sensible defaults and record those defaults in the doc.
 
 ## 2. Draft
 
-Write the draft in English (quoted interface text stays pt-BR), in the house style of the approved docs in `docs/designs/`: short sections, full sentences, no filler. Aim for about 60–150 lines. Use only the sections the feature needs, in this order:
+Write the draft in English (quoted interface text stays pt-BR), in the house style of the approved docs in `docs/designs/*/design.md`: short sections, full sentences, no filler. Aim for about 60–150 lines. Use only the sections the feature needs, in this order:
 
 ```markdown
 # <Feature name>
@@ -95,7 +95,7 @@ Report to the user in at most ten lines: the draft path, what changed after the 
 
 ## 6. Approve
 
-When the user approves, copy the draft to `docs/designs/<feature>.md` with `Status: Approved` and no reference to drafts, reviews or this process. Implementation starts after the approved doc is committed; commit only when the user asks.
+When the user approves, create `docs/designs/<timestamp>-<feature>/`, copy the draft to `design.md` in it with `Status: Approved` and no reference to drafts, reviews or this process, and copy any diagram the doc links into the same folder as `<type>.html`. Links to other designs point at their folder's `design.md` (for example `../20261129113313-admin-forms/design.md`). Later changes to an approved design edit the files in its existing folder; the timestamp stays. Implementation starts after the approved doc is committed; commit only when the user asks.
 
 ## Drift check (on request)
 
