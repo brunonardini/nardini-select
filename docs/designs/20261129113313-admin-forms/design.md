@@ -95,7 +95,7 @@ No new personal data. The page already shows name, display name, email, role, st
 1. Components with stories: TextField (FullWidth, Error, Disabled with reason), SelectField (Error, Disabled), ReadOnlyField (Default, Empty, Long, Status), FormGrid (spans at mobile/tablet/desktop), FormActions (Default, Saving, Mobile). Storybook tests with axe.
 2. Unit tests: validation rules in `lib/users/logic/` at 100%; component tests for labels, `aria-invalid`, `aria-describedby`, read-only not focusable; `UserForm` field errors and pending state.
 3. Page integration, then E2E: edit name and role, save, land on `/admin/usuarios` with the toast; Cancel returns with no change; empty name shows the error and summary; own account shows Papel disabled with its reason; an anonymized account shows only "Voltar à listagem". Unit tests cover the validation and mapping rules; server refusals reuse `decideUserChange`, which already has full unit coverage, so a forged post is refused by the same tested rule. No database tests exist in `lib/`, so `updateUser` is covered by E2E.
-4. Update DESIGN.md (Admin forms section) and `docs/designs/admin-users.md` where it mentions the detail page.
+4. Update DESIGN.md (Admin forms section) and `docs/designs/20261120194937-admin-users/design.md` where it mentions the detail page.
 5. Run typecheck, lint, format, Knip, unit tests with coverage, Storybook tests and E2E.
 
 ## Roles

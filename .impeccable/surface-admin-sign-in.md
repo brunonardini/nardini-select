@@ -30,7 +30,7 @@ Pending uses three 14x16px paw icons with infinite staggered opacity/scale pulse
 
 Original PNG: 2,340,372 bytes. Approved WebP sources: public/images/admin-sign-in-mobile.webp (768x1152, 88,590 bytes) and admin-sign-in-desktop.webp (1024x1536, 136,450 bytes). Next getImageProps chooses a single responsive source; use eager/high priority, without preloading both. The scene is decorative to assistive technology. Photograph generated as an illustration, not documentary store photography.
 
-The owner approved the composition, copy, two-color normal Admin, infinite paw loading and pink alert in the review chat on 2026-11-19. DESIGN.md records the lasting rules; docs/designs/admin-sign-in.md records implementation approval. Validate page states through E2E/axe and shared primitive states through Storybook play/axe tests. Preserve the already-approved visual result during extraction.
+The owner approved the composition, copy, two-color normal Admin, infinite paw loading and pink alert in the review chat on 2026-11-19. DESIGN.md records the lasting rules; docs/designs/20261119195810-admin-sign-in/design.md records implementation approval. Validate page states through E2E/axe and shared primitive states through Storybook play/axe tests. Preserve the already-approved visual result during extraction.
 
 The owner clarified that primary is shared between login and other primary actions; there is no sign-in variant. Icon position uses leadingIcon/trailingIcon, including the unchanged right-hand arrows on the home. Every action variant uses the same disabled/busy three-paw loading. Surrounding surface tokens provide light/dark contrast without changing the variant.
 

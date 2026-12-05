@@ -1,6 +1,6 @@
 # Backoffice personal-data inventory
 
-Inventory for the backoffice described in [the access design](../designs/backoffice-access.md). Update this file in the same change as any new or changed personal data.
+Inventory for the backoffice described in [the access design](../designs/20261115223650-backoffice-access/design.md). Update this file in the same change as any new or changed personal data.
 
 The controller is Nardini Select, the shop in Resende, RJ, Brazil. The legal bases below refer to LGPD art. 7 (Lei 13.709/2018): II, compliance with a legal obligation; V, performance of a contract, or preliminary steps, to which the data subject is party (the terms of use); VI, exercise of rights in legal proceedings; IX, legitimate interest.
 

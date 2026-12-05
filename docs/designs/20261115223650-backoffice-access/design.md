@@ -742,8 +742,8 @@ Accepted risks, legal status, and external prerequisites are tracked in an inter
 
 ## Additional Resources
 
-*   [AGENTS.md](../../AGENTS.md): stack, CI, release, and security rules.
-*   [docs/deployment.md](../../docs/deployment.md): environment variables and rollback.
+*   [AGENTS.md](../../../AGENTS.md): stack, CI, release, and security rules.
+*   [docs/deployment.md](../../deployment.md): environment variables and rollback.
 *   Next.js 16 bundled docs: `node_modules/next/dist/docs/01-app/02-guides/authentication.md` and `data-security.md`.
 *   [Better Auth documentation](https://www.better-auth.com/docs).
 *   [LGPD, Lei 13.709/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm); ANPD Resolution CD/ANPD 19/2024 (international transfers).

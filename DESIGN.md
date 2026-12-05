@@ -250,7 +250,7 @@ At widths up to 700px, the photo fills the screen and a Café fade protects the 
 
 Use the approved WebP sources through Next's `getImageProps` art direction: mobile 768×1152 and desktop 1024×1536, with eager loading and high fetch priority for the visible photograph. Do not preload both sources. Images remain illustrative and never replace the documentary storefront photograph.
 
-The route's copy, exact spacing and image framing are recorded in [.impeccable/surface-admin-sign-in.md](.impeccable/surface-admin-sign-in.md). The implementation decision record is [docs/designs/admin-sign-in.md](docs/designs/admin-sign-in.md).
+The route's copy, exact spacing and image framing are recorded in [.impeccable/surface-admin-sign-in.md](.impeccable/surface-admin-sign-in.md). The implementation decision record is [docs/designs/20261119195810-admin-sign-in/design.md](docs/designs/20261119195810-admin-sign-in/design.md).
 
 ## Elevation & Depth
 
@@ -271,7 +271,7 @@ Pill with a Montserrat label at 14px and weight 800. Minimum heights are 44px fo
 - **Primary:** Café fill, Off-white text. Hover adds an inset 2px Terracota ring and a 2px lift.
 - **Secondary:** transparent, Café text, and a 1px Argila border. Hover adds a quiet Areia fill. On Café, use Off-white text and a warm border and hover tint.
 - **Outline:** transparent, Café text. Hover fills with Café and turns the text Off-white.
-- **Danger:** reserved for permanent record deletion. The subdued opener pairs the trash icon with visible text. The solid confirmation uses deletion red (#CB241C), a deeper hover (#A91B15), and pale text (#FFF7F2). See the [approved palette and confirmation behavior](docs/designs/button.md).
+- **Danger:** reserved for permanent record deletion. The subdued opener pairs the trash icon with visible text. The solid confirmation uses deletion red (#CB241C), a deeper hover (#A91B15), and pale text (#FFF7F2). See the [approved palette and confirmation behavior](docs/designs/20261121235615-button/design.md).
 - All enabled text buttons lift 2px on hover within 150ms. Press scales to 0.98 and takes precedence. A 2px focus ring sits 3px from the boundary and adapts to the surface and variant. Reduced motion keeps color transitions.
 - Hover effects are gated behind `(hover: hover) and (pointer: fine)`.
 
@@ -332,7 +332,7 @@ padding. These scoped sizes define the approved mobile-first composition.
 
 Storybook documents full-screen, constrained, mobile, pending, keyboard focus,
 and custom-description states under **Components / Error 500**. The approved
-decision and integration details live in [docs/designs/error-500.md](docs/designs/error-500.md).
+decision and integration details live in [docs/designs/20261120194937-error-500/design.md](docs/designs/20261120194937-error-500/design.md).
 
 ### Error 404
 
@@ -346,7 +346,7 @@ optimized transparent WebP through `next/image` and keep the image decorative.
 The root `app/not-found.tsx` renders this component for unmatched URLs and
 `notFound()` cases, with "Voltar ao início" and "Voltar". Next.js owns status
 and noindex behavior. Storybook documents the component under **Error 404**;
-[the approved design](docs/designs/error-404.md) records the route behavior.
+[the approved design](docs/designs/20261120194937-error-404/design.md) records the route behavior.
 
 ### Navigation
 
@@ -358,7 +358,7 @@ The Admin signature combines the official dog-and-N symbol with “Admin” in K
 
 Below 700px, the signature is centered between the menu and account buttons. The bordered menu button matches the 36px avatar circle. The account's touch target is 44px. The menu opens a Café modal drawer from the left with a named icon-only close button. From 700px, the Café sidebar is 190–270px wide and collapses to 72px. The sidebar toggle has a keyboard-accessible tooltip. The compact sidebar shows the destination icons with accessible names. Off-white fill and Café text mark the current section. The browser remembers the sidebar width as a display preference.
 
-The account popover groups the viewer’s name and access state with the actions available to the viewer. “Perfil” and “Sair” are matching full-width rows with 14px Montserrat at weight 650, 21px outline icons and no underline. See [Admin navigation and browser preferences](docs/designs/admin-navigation.md).
+The account popover groups the viewer’s name and access state with the actions available to the viewer. “Perfil” and “Sair” are matching full-width rows with 14px Montserrat at weight 650, 21px outline icons and no underline. See [Admin navigation and browser preferences](docs/designs/20261120194937-admin-navigation/design.md).
 
 ### Admin Listings
 
@@ -368,7 +368,7 @@ The toolbar is full width: `Toolbar.Content` takes the remaining space, the 44px
 
 The shared pieces are `PageHeader` (the heading, with an optional action on the right), `Card` (one record, with an optional selection checkbox), `CardGrid` (the responsive list, an optional page-selection bar and the paginator), `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` (commit or clear a set of fields) and `OrderByAction` (apply a sort). Storybook documents them under **Page Header**, **Card**, **Card Grid**, **Toolbar**, **Search**, **Filters Action** and **Order By Action**. The user listing uses the title with the invite action, the person card, the grid and the paginator, and the toolbar. It leaves the selection bar off: account changes stay on the detail page.
 
-`StatusText` (`components/status-text/`) writes an account state next to a decorative 8px dot: a filled Café dot for Ativo, filled Terracota for Pendente, a Terracota ring for Termos desatualizados, an Argila ring for Desabilitado and a filled Argila dot for Anonimizado. The text always carries the meaning. A counted disclosure (Areia surface, mail icon, Off-white count pill and a chevron that turns down when open) holds secondary lists such as pending invitations; it fades its content in without animating height. See [Admin user listing](docs/designs/admin-users.md).
+`StatusText` (`components/status-text/`) writes an account state next to a decorative 8px dot: a filled Café dot for Ativo, filled Terracota for Pendente, a Terracota ring for Termos desatualizados, an Argila ring for Desabilitado and a filled Argila dot for Anonimizado. The text always carries the meaning. A counted disclosure (Areia surface, mail icon, Off-white count pill and a chevron that turns down when open) holds secondary lists such as pending invitations; it fades its content in without animating height. See [Admin user listing](docs/designs/20261120194937-admin-users/design.md).
 
 ### Admin Forms
 
@@ -381,7 +381,7 @@ Admin forms share one layout so screens line up. `FormSection` groups fields und
 - **Error:** the server owns the message. The control turns invalid with a 2px error-rule border on error-surface, the label turns error-text, and the message sits below with the error icon at 13px. A danger `Alert` above the form summarizes the problem, takes focus after a failed save, and is followed by links to each invalid field.
 - **Actions:** `FormActions` closes the form on every viewport, right-aligned: "Cancelar" (secondary link back to the list) then the primary save. Below 560px the two share the row. Never fix actions to the screen. One save button submits the whole form; there are no per-field saves.
 
-`FormPage` frames every form page: a back link to the listing, the Karvest heading and a one-line lede above a column of at most 920px. The back link is named "Voltar para …" for assistive technology so it never repeats a navigation link's name. The user edit page, the role pages (Novo papel and editing a role) and Perfil apply this pattern; Perfil has no listing, so it returns to Início after saving. Listings own the record actions: the role listing uses the same `Card` grid as users, and deleting an unused role lives in its card menu. The audit log uses the same listing frame: `PageHeader`, a `Toolbar` whose `FiltersAction` dialog lays its fields on a `FormGrid`, one `Card` per event (actor and action as the title, date as the description, record type as a fact), and "Mais recentes" and "Próximos" links for cursor pages. See [Admin forms](docs/designs/admin-forms.md).
+`FormPage` frames every form page: a back link to the listing, the Karvest heading and a one-line lede above a column of at most 920px. The back link is named "Voltar para …" for assistive technology so it never repeats a navigation link's name. The user edit page, the role pages (Novo papel and editing a role) and Perfil apply this pattern; Perfil has no listing, so it returns to Início after saving. Listings own the record actions: the role listing uses the same `Card` grid as users, and deleting an unused role lives in its card menu. The audit log uses the same listing frame: `PageHeader`, a `Toolbar` whose `FiltersAction` dialog lays its fields on a `FormGrid`, one `Card` per event (actor and action as the title, date as the description, record type as a fact), and "Mais recentes" and "Próximos" links for cursor pages. See [Admin forms](docs/designs/20261129113313-admin-forms/design.md).
 
 ### Brand Marks
 

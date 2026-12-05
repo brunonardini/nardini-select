@@ -47,7 +47,7 @@ All widths below refer to the width of the main content area (the column next to
 - Opening the disclosure shows the pending invitations in place, above the team. Each invitation shows the name, “Expira em” followed by the local time, and the existing “Gerar novo link” and “Cancelar convite” actions. Cancelling asks for confirmation.
 - The disclosure is shown even when there are no pending invitations. Its count is 0, and when opened it reads “Nenhum convite pendente.”
 - The disclosure opens and closes without a height animation. Its content fades in, and the fade is skipped under `prefers-reduced-motion`.
-- Copying a generated or renewed link publishes the same success toast. A clipboard failure stays visible as a danger toast and explains how to copy manually. See [Admin toast feedback](admin-toast.md).
+- Copying a generated or renewed link publishes the same success toast. A clipboard failure stays visible as a danger toast and explains how to copy manually. See [Admin toast feedback](../20261121235615-admin-toast/design.md).
 
 ### Search, filters and sorting
 
@@ -79,7 +79,7 @@ All widths below refer to the width of the main content area (the column next to
 - Each action asks for confirmation and then runs without leaving `/admin/usuarios`. Anonimizar stays disabled until the typed text matches the full name, ignoring case. The prompt shows that name in its stored case. The address bar keeps the current filters, sort, page and page size.
 - Success publishes a success toast and reloads the current page in place. The titles are “Usuário desabilitado”, “Usuário habilitado”, “Usuário excluído” and “Usuário anonimizado”. The visible cards stay up while that request runs.
 - A refusal publishes a danger toast titled “Não foi possível …” with the server’s fixed message. A failed request uses “Tente novamente.” The list does not reload.
-- The toast never includes the person’s name or email. The detail page is an edit form with a single save (see [Admin forms](admin-forms.md)); every account action, including Desabilitar, lives in the card's action menu.
+- The toast never includes the person’s name or email. The detail page is an edit form with a single save (see [Admin forms](../20261129113313-admin-forms/design.md)); every account action, including Desabilitar, lives in the card's action menu.
 
 ### Loading, errors and focus
 
@@ -91,7 +91,7 @@ All widths below refer to the width of the main content area (the column next to
 
 ## Data flow
 
-1. The page component checks access with `requirePage({ allow: ['active'], adminOnly: true })` ([backoffice access](backoffice-access.md)). It renders the shell, streams the invitations and passes the role options from `listRoles` to the list.
+1. The page component checks access with `requirePage({ allow: ['active'], adminOnly: true })` ([backoffice access](../20261115223650-backoffice-access/design.md)). It renders the shell, streams the invitations and passes the role options from `listRoles` to the list.
 2. The list client sends `POST /admin/api/usuarios` with a JSON body: `busca`, `estado`, `papel`, `ordem`, `direcao`, `pagina` and `por_pagina`.
 3. The route handler is wrapped in `withRoute` for active administrators and listed in the guard route table (`lib/auth/logic/routes.ts`). `withRoute` already rejects cross-origin POST requests.
 4. `parseUserListQuery` (`lib/users/logic/`) validates the body and fills in defaults:
