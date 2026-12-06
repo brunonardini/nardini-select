@@ -183,6 +183,13 @@ Code:
 - Each module in `lib/<module>/` owns its tables. Another module may hold a foreign key to them but reads them only through functions the owner exports for it, never with its own queries. ESLint keeps other `lib` modules out of `lib/catalog/io` and keeps the catalog out of other modules' `io` (the database client and the access guard are shared).
 - Route every application use of `localStorage` through [the browser storage module](lib/browser-storage/README.md). It falls back to memory for the current browser document when persistent storage is unavailable.
 
+Backoffice forms (see [Admin forms](docs/designs/20261129113313-admin-forms/design.md)):
+
+- Every create or edit page ends with "Cancelar" and the save button. A successful save shows a toast and returns to the listing; a refused save keeps the form open with its errors. When nothing is editable, "Cancelar" reads "Voltar à listagem" and the save button is not rendered.
+- Dialogs that save their own rows (for example product variants) stay on the page and refresh it.
+- Listings put their create button on the right of the page header, like "Novo produto".
+- Destructive or record-creating shortcuts in a card menu (delete, duplicate) open a confirmation dialog first.
+
 Access:
 
 - Every private entry point is listed in the guard route table, as admin-only or with one permission key, never both. The guard reads the role and its permissions on each request.
