@@ -1271,7 +1271,8 @@ button.button {
   cursor: not-allowed;
 }
 .text-area-control {
-  min-height: 112px;
+  /* Three lines of text plus the padding and borders. */
+  min-height: calc(3lh + 27px);
   resize: vertical;
   field-sizing: content;
   font: inherit;

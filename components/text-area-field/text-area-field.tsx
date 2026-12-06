@@ -13,14 +13,17 @@ type Props = Omit<ComponentProps<'textarea'>, 'className'> & {
   disabledReason?: string;
 };
 
-/** Labeled multi-line text. It fills its container and grows with the text. */
+/**
+ * Labeled multi-line text. It starts at three lines, fills its container
+ * and grows with the text.
+ */
 export function TextAreaField({
   label,
   error,
   description,
   disabledReason,
   disabled,
-  rows = 4,
+  rows = 3,
   ...props
 }: Props) {
   return (
