@@ -1270,6 +1270,62 @@ button.button {
 .multi-checkbox-field[data-disabled] .multi-checkbox-label {
   cursor: not-allowed;
 }
+.price-field-input {
+  font-variant-numeric: tabular-nums;
+}
+.price-field-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.checklist-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1.5px solid var(--argila);
+  border-radius: 8px;
+  background: var(--off-white);
+  color: var(--cafe);
+}
+.checklist-panel[data-pending] {
+  border-color: var(--terracota);
+}
+.checklist-panel-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.checklist-panel-title svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.checklist-panel-description,
+.checklist-panel-done {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.checklist-panel-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.checklist-panel-list a {
+  color: var(--cafe);
+  text-underline-offset: 3px;
+}
+.checklist-panel-list a:focus-visible {
+  outline: 2px solid var(--cafe);
+  outline-offset: 2px;
+}
 .empty-state {
   display: flex;
   flex-direction: column;
