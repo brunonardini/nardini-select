@@ -1,3 +1,4 @@
+import { formatPrice } from '@/lib/catalog/logic/numbers';
 import { permissionLabel } from '@/lib/permissions/logic/check';
 
 import { auditCatalog, type AuditAction } from './actions';
@@ -31,6 +32,10 @@ function permissionChanges(metadata: Record<string, unknown>): string {
   return parts.length > 0
     ? `alterou as permissões de um papel: ${parts.join('; ')}`
     : 'alterou as permissões de um papel';
+}
+
+function cents(value: unknown): string {
+  return typeof value === 'number' ? formatPrice(value) : '';
 }
 
 function roleLabel(value: unknown): string {
@@ -77,6 +82,28 @@ export function renderAudit(
       return permissionChanges(metadata);
     case 'role.deleted':
       return `excluiu o papel '${label(metadata.name)}'`;
+    case 'catalog.product_created':
+      return 'criou um produto';
+    case 'catalog.product_duplicated':
+      return 'duplicou um produto';
+    case 'catalog.product_updated':
+      return 'alterou um produto';
+    case 'catalog.variant_saved':
+      return 'salvou uma variante de um produto';
+    case 'catalog.variant_price_changed':
+      return `mudou o preço de uma variante de ${cents(metadata.from_cents)} para ${cents(metadata.to_cents)}`;
+    case 'catalog.variant_deactivated':
+      return 'desativou uma variante de um produto';
+    case 'catalog.variant_removed':
+      return 'excluiu uma variante de um produto';
+    case 'catalog.category_saved':
+      return 'salvou uma categoria';
+    case 'catalog.category_deleted':
+      return 'excluiu uma categoria';
+    case 'catalog.brand_saved':
+      return 'salvou uma marca';
+    case 'catalog.brand_deleted':
+      return 'excluiu uma marca';
   }
 }
 

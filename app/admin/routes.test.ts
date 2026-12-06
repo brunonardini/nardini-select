@@ -19,6 +19,9 @@ describe('admin routes', () => {
       .map((file) => path.relative(process.cwd(), file))
       .filter((file) => /\/(?:page\.tsx|actions\.ts|route\.ts)$/.test(file));
     const guarded = new Set(guardedRoutes.map((route) => route.file));
+    const permissions = new Map(
+      guardedRoutes.map((route) => [route.file, route.permission]),
+    );
     const pub = new Set<string>(publicAdminFiles);
 
     expect(files.length).toBeGreaterThan(0);
@@ -30,6 +33,8 @@ describe('admin routes', () => {
       }
       expect(guarded.has(file), file).toBe(true);
       expect(source, file).toMatch(/requirePage|withAction|withRoute/);
+      const permission = permissions.get(file);
+      if (permission) expect(source, file).toContain(`'${permission}'`);
     }
   });
 });

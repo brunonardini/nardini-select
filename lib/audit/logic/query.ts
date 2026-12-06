@@ -6,7 +6,14 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export const AUDIT_ENTITY_TYPES = ['user', 'invitation', 'role'] as const;
+export const AUDIT_ENTITY_TYPES = [
+  'user',
+  'invitation',
+  'role',
+  'product',
+  'category',
+  'brand',
+] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 

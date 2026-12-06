@@ -1288,6 +1288,49 @@ button.button {
   opacity: 0.6;
   cursor: not-allowed;
 }
+.catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+}
+.catalog-row > .text-field {
+  flex: 1 1 12rem;
+}
+.catalog-group {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1.5px solid var(--argila);
+  border-radius: 8px;
+}
+.catalog-group > legend {
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.catalog-subtitle {
+  margin: 24px 0 12px;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.catalog-variants {
+  margin-top: 32px;
+}
+.catalog-variants > section {
+  display: grid;
+  gap: 16px;
+}
+.dialog-fields {
+  display: grid;
+  gap: 16px;
+}
+.dialog-popup:has(.variant-form) {
+  width: min(48rem, calc(100vw - 2rem));
+}
 .checklist-panel {
   display: flex;
   flex-direction: column;

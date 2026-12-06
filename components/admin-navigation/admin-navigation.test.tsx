@@ -135,3 +135,42 @@ it('offers only sign-out while terms are outdated', async () => {
   expect(within(account).getByRole('button', { name: 'Sair' })).toBeVisible();
   expect(within(account).queryByText('Perfil')).not.toBeInTheDocument();
 });
+
+it('shows Catálogo only to people who may open it', () => {
+  const { rerender } = render(
+    <AdminNavigation
+      pathname="/admin/catalogo/novo"
+      access="staff"
+      catalog
+      name="Ana Martins"
+      collapsed={false}
+      onToggle={vi.fn()}
+      signOutAction={vi.fn()}
+    >
+      <h1>Novo produto</h1>
+    </AdminNavigation>,
+  );
+  const nav = screen.getByRole('navigation', { name: 'Administração' });
+  expect(within(nav).getByRole('link', { name: 'Catálogo' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(
+    within(nav).queryByRole('link', { name: 'Usuários' }),
+  ).not.toBeInTheDocument();
+  rerender(
+    <AdminNavigation
+      pathname="/admin"
+      access="staff"
+      name="Ana Martins"
+      collapsed={false}
+      onToggle={vi.fn()}
+      signOutAction={vi.fn()}
+    >
+      <h1>Início</h1>
+    </AdminNavigation>,
+  );
+  expect(
+    screen.queryByRole('link', { name: 'Catálogo' }),
+  ).not.toBeInTheDocument();
+});

@@ -15,15 +15,28 @@ import { IconButton } from '@/components/icon-button/icon-button';
 import styles from './admin-navigation.module.css';
 
 const destinations = [
-  { href: '/admin', label: 'Início', icon: 'home' },
-  { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
-  { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
-  { href: '/admin/auditoria', label: 'Auditoria', icon: 'history' },
+  { href: '/admin', label: 'Início', icon: 'home', show: 'all' },
+  {
+    href: '/admin/catalogo',
+    label: 'Catálogo',
+    icon: 'catalog',
+    show: 'catalog',
+  },
+  { href: '/admin/usuarios', label: 'Usuários', icon: 'users', show: 'admin' },
+  { href: '/admin/papeis', label: 'Papéis', icon: 'roles', show: 'admin' },
+  {
+    href: '/admin/auditoria',
+    label: 'Auditoria',
+    icon: 'history',
+    show: 'admin',
+  },
 ] as const;
 
 type Props = {
   pathname: string;
   access: 'administrator' | 'staff' | 'pending' | 'terms';
+  /** Whether the person may open the catalog (`catalog.view`). */
+  catalog?: boolean;
   name: string | null;
   /** Same-origin avatar route. Omitted when the person has no photo. */
   photoSrc?: string | null;
@@ -36,16 +49,22 @@ type Props = {
 function Links({
   pathname,
   access,
+  catalog = false,
   compact,
   onSelect,
 }: {
   pathname: string;
   access: Props['access'];
+  catalog?: boolean;
   compact?: boolean;
   onSelect?: () => void;
 }) {
-  const links =
-    access === 'administrator' ? destinations : destinations.slice(0, 1);
+  const links = destinations.filter(
+    ({ show }) =>
+      show === 'all' ||
+      (show === 'catalog' && catalog) ||
+      (show === 'admin' && access === 'administrator'),
+  );
   return links.map(({ href, label, icon }) => {
     const current =
       pathname === href ||
@@ -70,7 +89,8 @@ function Links({
 function MobileDrawer({
   pathname,
   access,
-}: Pick<Props, 'pathname' | 'access'>) {
+  catalog,
+}: Pick<Props, 'pathname' | 'access' | 'catalog'>) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 700px)');
@@ -112,6 +132,7 @@ function MobileDrawer({
             <Links
               pathname={pathname}
               access={access}
+              catalog={catalog}
               onSelect={() => setOpen(false)}
             />
           </nav>
@@ -131,6 +152,7 @@ const accessLabels = {
 export function AdminNavigation({
   pathname,
   access,
+  catalog = false,
   name,
   photoSrc = null,
   collapsed,
@@ -158,6 +180,7 @@ export function AdminNavigation({
             key={`drawer:${pathname}`}
             pathname={pathname}
             access={access}
+            catalog={catalog}
           />
         )}
         <Link
@@ -264,7 +287,12 @@ export function AdminNavigation({
             </Tooltip.Root>
           </div>
           <div id={linksId}>
-            <Links pathname={pathname} access={access} compact={collapsed} />
+            <Links
+              pathname={pathname}
+              access={access}
+              catalog={catalog}
+              compact={collapsed}
+            />
           </div>
         </nav>
       )}

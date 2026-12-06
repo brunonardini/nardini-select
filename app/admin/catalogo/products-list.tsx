@@ -1,0 +1,328 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+import { Button } from '@/components/button/button';
+import { Card } from '@/components/card/card';
+import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
+import { EmptyState } from '@/components/empty-state/empty-state';
+import { SelectField } from '@/components/select/select';
+import { StatusText } from '@/components/status-text/status-text';
+import { useNotice } from '@/components/toast/toast';
+import { Toolbar } from '@/components/toolbar';
+import { FiltersAction } from '@/components/toolbar/FiltersAction';
+import { OrderByAction } from '@/components/toolbar/OrderByAction';
+import { Search } from '@/components/toolbar/Search';
+import type { ProductCard } from '@/lib/catalog/io/products';
+import {
+  clearedQuery,
+  parseProductQuery,
+  PRODUCT_PAGE_SIZES,
+  PRODUCT_SORTS,
+  productFilterCount,
+  productListHref,
+  STATUS_SLUGS,
+  type ProductListQuery,
+} from '@/lib/catalog/logic/list-query';
+import { priceRange, variantCountText } from '@/lib/catalog/logic/numbers';
+import {
+  PRODUCT_TYPES,
+  statusLabel,
+  typeLabel,
+} from '@/lib/catalog/logic/types';
+
+import { duplicateProductAction } from './actions';
+import styles from './catalog.module.css';
+
+const ANY = 'todos';
+
+type Option = { id: string; name: string };
+
+type Props = {
+  query: ProductListQuery;
+  result: { items: ProductCard[]; total: number; page: number };
+  categories: Option[];
+  brands: Option[];
+  canEdit: boolean;
+};
+
+export function resultText(total: number): string {
+  if (total === 0) return 'Nenhum resultado';
+  return total === 1 ? '1 produto encontrado' : `${total} produtos encontrados`;
+}
+
+function valuesOf(data: FormData): Record<string, string> {
+  const values: Record<string, string> = {};
+  data.forEach((value, key) => {
+    if (typeof value === 'string' && value !== ANY) values[key] = value;
+  });
+  return values;
+}
+
+/** Product cards with search, filters, order and pages in the address bar. */
+export function ProductsList({
+  query,
+  result,
+  categories,
+  brands,
+  canEdit,
+}: Props) {
+  const router = useRouter();
+  const [search, setSearch] = useState(query.search);
+  const typed = useRef(false);
+
+  useEffect(() => {
+    if (!typed.current) return;
+    const timer = setTimeout(() => {
+      router.replace(productListHref({ ...query, search, page: 1 }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, query, router]);
+
+  const go = (changes: Partial<ProductListQuery>) =>
+    router.push(productListHref({ ...query, page: 1, ...changes }));
+  const filters = productFilterCount(query);
+  const empty = result.total === 0;
+  const pristine = empty && filters === 0 && !query.search;
+
+  if (pristine) {
+    return (
+      <EmptyState title="Nenhum produto cadastrado">
+        {canEdit ? (
+          <Button href="/admin/catalogo/novo">Novo produto</Button>
+        ) : (
+          <p>Os produtos cadastrados aparecem aqui.</p>
+        )}
+      </EmptyState>
+    );
+  }
+
+  return (
+    <>
+      <Toolbar>
+        <Toolbar.Content>
+          <Search
+            label="Buscar por nome, marca ou SKU"
+            value={search}
+            onChange={(value) => {
+              typed.current = true;
+              setSearch(value);
+            }}
+          />
+        </Toolbar.Content>
+        <Toolbar.Actions>
+          <FiltersAction
+            label={filters ? `Filtros (${filters})` : 'Filtros'}
+            title="Filtrar produtos"
+            submitLabel="Aplicar filtros"
+            clearLabel="Limpar filtros"
+            onSubmit={(data) => {
+              const parsed = parseProductQuery(valuesOf(data));
+              go({
+                status: parsed.status,
+                categoryId: parsed.categoryId,
+                brandId: parsed.brandId,
+                type: parsed.type,
+              });
+            }}
+            onClear={() =>
+              go({ status: null, categoryId: null, brandId: null, type: null })
+            }
+          >
+            <SelectField
+              label="Estado"
+              name="estado"
+              defaultValue={query.status ?? ANY}
+              options={[
+                { value: ANY, label: 'Todos os estados' },
+                ...Object.entries(STATUS_SLUGS).map(([value, status]) => ({
+                  value,
+                  label: statusLabel(status),
+                })),
+              ]}
+            />
+            <SelectField
+              label="Categoria"
+              name="categoria"
+              defaultValue={query.categoryId ?? ANY}
+              options={[
+                { value: ANY, label: 'Todas as categorias' },
+                ...categories.map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                })),
+              ]}
+            />
+            <SelectField
+              label="Marca"
+              name="marca"
+              defaultValue={query.brandId ?? ANY}
+              options={[
+                { value: ANY, label: 'Todas as marcas' },
+                ...brands.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+            <SelectField
+              label="Tipo"
+              name="tipo"
+              defaultValue={query.type ?? ANY}
+              options={[
+                { value: ANY, label: 'Todos os tipos' },
+                ...PRODUCT_TYPES.map((type) => ({
+                  value: type.key,
+                  label: type.label,
+                })),
+              ]}
+            />
+          </FiltersAction>
+          <OrderByAction
+            label="Ordenar"
+            title="Ordenar produtos"
+            submitLabel="Aplicar ordem"
+            onSubmit={(data) => {
+              const parsed = parseProductQuery(valuesOf(data));
+              go({ sort: parsed.sort, direction: parsed.direction });
+            }}
+          >
+            <SelectField
+              label="Ordenar por"
+              name="ordem"
+              defaultValue={query.sort}
+              options={PRODUCT_SORTS.map((sort) => ({ ...sort }))}
+            />
+            <SelectField
+              label="Direção"
+              name="direcao"
+              defaultValue={query.direction}
+              options={[
+                { value: 'asc', label: 'Crescente' },
+                { value: 'desc', label: 'Decrescente' },
+              ]}
+            />
+          </OrderByAction>
+        </Toolbar.Actions>
+      </Toolbar>
+      <p className="sr-only" role="status">
+        {resultText(result.total)}
+      </p>
+      <CardGrid
+        pagination={{
+          page: result.page,
+          pageSize: query.pageSize,
+          pageSizes: PRODUCT_PAGE_SIZES,
+          total: result.total,
+          onPage: (page) => router.push(productListHref({ ...query, page })),
+          onPageSize: (size) =>
+            go({
+              pageSize:
+                PRODUCT_PAGE_SIZES.find((item) => item === size) ??
+                query.pageSize,
+            }),
+        }}
+      >
+        {empty ? (
+          <div className={styles.empty}>
+            <p>
+              <strong>Nenhum resultado</strong>
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setSearch('');
+                router.push(productListHref(clearedQuery(query)));
+              }}
+            >
+              Limpar busca e filtros
+            </Button>
+          </div>
+        ) : (
+          <CardGridList>
+            {result.items.map((product) => (
+              <ProductItem
+                key={product.id}
+                product={product}
+                canEdit={canEdit}
+              />
+            ))}
+          </CardGridList>
+        )}
+      </CardGrid>
+    </>
+  );
+}
+
+function ProductItem({
+  product,
+  canEdit,
+}: {
+  product: ProductCard;
+  canEdit: boolean;
+}) {
+  const router = useRouter();
+  const notice = useNotice();
+
+  async function duplicate() {
+    const failure = {
+      variant: 'danger' as const,
+      title: 'Não foi possível duplicar',
+    };
+    try {
+      const result = await duplicateProductAction(product.id);
+      if (!result.ok) {
+        notice({
+          ...failure,
+          description: Object.values(result.errors)[0] ?? 'Tente novamente.',
+        });
+        return;
+      }
+      notice({
+        variant: 'success',
+        title: 'Produto duplicado',
+        description: 'A cópia é um rascunho sem SKU e sem código de barras.',
+      });
+      router.push(`/admin/catalogo/${result.id}`);
+    } catch {
+      notice({ ...failure, description: 'Tente novamente.' });
+    }
+  }
+
+  return (
+    <Card
+      title={product.name}
+      href={`/admin/catalogo/${product.id}`}
+      description={`${product.brand} · ${product.category}`}
+      facts={[
+        {
+          key: 'status',
+          label: 'Estado',
+          value: <StatusText state={statusLabel(product.status)} />,
+        },
+        { key: 'type', label: 'Tipo', value: typeLabel(product.productType) },
+        {
+          key: 'price',
+          label: 'Preço',
+          value: priceRange(product.minPrice, product.maxPrice),
+        },
+        {
+          key: 'variants',
+          label: 'Variantes',
+          value: variantCountText(product.variantCount),
+        },
+      ]}
+      actions={
+        canEdit
+          ? [
+              {
+                key: 'duplicate',
+                label: 'Duplicar',
+                icon: 'copy',
+                onClick: () => void duplicate(),
+              },
+            ]
+          : []
+      }
+    />
+  );
+}

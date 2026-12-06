@@ -24,6 +24,9 @@ export const ENTITY_LABELS: Record<AuditEntityType, string> = {
   user: 'Usuário',
   invitation: 'Convite',
   role: 'Papel',
+  product: 'Produto',
+  category: 'Categoria',
+  brand: 'Marca',
 };
 
 function valuesOf(data: FormData): Record<string, string> {

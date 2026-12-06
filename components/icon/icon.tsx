@@ -30,6 +30,11 @@ export const iconNames = [
   'mail',
   'right',
   'visibility-off',
+  'catalog',
+  'copy',
+  'plus',
+  'up',
+  'edit',
 ] as const;
 
 /** Line icon in `currentColor`, hidden from assistive technology. */
@@ -123,6 +128,13 @@ export function Icon({
       </>
     ),
     down: <path d="M12 4v16M5 13l7 7 7-7" />,
+    up: <path d="M12 20V4M5 11l7-7 7 7" />,
+    catalog: (
+      <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zm0 0 9 4.5m0 9v-9m9-4.5L12 12M7.5 5.25l9 4.5" />
+    ),
+    copy: <path d="M8 8h12v12H8zM4 16V4h12" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    edit: <path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3" />,
     pin: (
       <>
         <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />

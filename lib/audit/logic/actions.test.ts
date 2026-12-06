@@ -39,6 +39,21 @@ const metadata: Record<AuditAction, Record<string, unknown>> = {
     removed: ['catalog.publish'],
   },
   'role.deleted': { name: 'loja' },
+  'catalog.product_created': {},
+  'catalog.product_duplicated': { source_id: USER },
+  'catalog.product_updated': { fields: ['name', 'facets'] },
+  'catalog.variant_saved': { variant_id: USER },
+  'catalog.variant_price_changed': {
+    variant_id: USER,
+    from_cents: 1000,
+    to_cents: 1290,
+  },
+  'catalog.variant_deactivated': { variant_id: USER },
+  'catalog.variant_removed': { variant_id: USER },
+  'catalog.category_saved': {},
+  'catalog.category_deleted': {},
+  'catalog.brand_saved': {},
+  'catalog.brand_deleted': {},
 };
 
 describe('audit catalog', () => {
@@ -64,6 +79,22 @@ describe('audit catalog', () => {
       parseAuditMetadata('role.permissions_changed', {
         added: [],
         removed: [],
+      }),
+    ).toThrow();
+  });
+
+  it('accepts only known product fields and positive prices', () => {
+    expect(() =>
+      parseAuditMetadata('catalog.product_updated', { fields: ['price'] }),
+    ).toThrow();
+    expect(() =>
+      parseAuditMetadata('catalog.product_updated', { fields: [] }),
+    ).toThrow();
+    expect(() =>
+      parseAuditMetadata('catalog.variant_price_changed', {
+        variant_id: USER,
+        from_cents: 0,
+        to_cents: 10,
       }),
     ).toThrow();
   });
@@ -160,6 +191,31 @@ describe('renderAudit', () => {
     ).toBe("alterou as permissões de um papel: removeu 'old.key'");
     expect(renderAudit('role.permissions_changed', { added: 'x' }, {})).toBe(
       'alterou as permissões de um papel',
+    );
+    const catalogSentences: [AuditAction, string][] = [
+      ['catalog.product_created', 'criou um produto'],
+      ['catalog.product_duplicated', 'duplicou um produto'],
+      ['catalog.product_updated', 'alterou um produto'],
+      ['catalog.variant_saved', 'salvou uma variante de um produto'],
+      ['catalog.variant_deactivated', 'desativou uma variante de um produto'],
+      ['catalog.variant_removed', 'excluiu uma variante de um produto'],
+      ['catalog.category_saved', 'salvou uma categoria'],
+      ['catalog.category_deleted', 'excluiu uma categoria'],
+      ['catalog.brand_saved', 'salvou uma marca'],
+      ['catalog.brand_deleted', 'excluiu uma marca'],
+    ];
+    for (const [action, sentence] of catalogSentences) {
+      expect(renderAudit(action, metadata[action], {})).toBe(sentence);
+    }
+    expect(
+      renderAudit(
+        'catalog.variant_price_changed',
+        metadata['catalog.variant_price_changed'],
+        {},
+      ),
+    ).toMatch(/^mudou o preço de uma variante de R\$\s10,00 para R\$\s12,90$/);
+    expect(renderAudit('catalog.variant_price_changed', {}, {})).toBe(
+      'mudou o preço de uma variante de  para ',
     );
     expect(renderKnownAudit('seed.fixed', {}, {})).toBe('registrou um evento');
     expect(renderKnownAudit('user.deleted', {}, {})).toBe('excluiu um usuário');

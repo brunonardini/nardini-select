@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { Icon } from '@/components/icon/icon';
 
-export type ChecklistItem = {
+type ChecklistItem = {
   key: string;
   label: string;
   /** Where the missing data is entered, usually `#field-id`. */
