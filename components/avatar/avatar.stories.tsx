@@ -1,23 +1,20 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, within } from 'storybook/test';
 
 import { Avatar } from './avatar';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Avatar',
   component: Avatar,
   args: { name: 'Ana Silva' },
-} satisfies Meta<typeof Avatar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Initials: Story = {
+export const Initials = meta.story({
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText('AS')).toBeVisible();
   },
-};
+});
 
-export const Photo: Story = {
+export const Photo = meta.story({
   args: { src: '/images/admin-sign-in-mobile.webp' },
-};
+});

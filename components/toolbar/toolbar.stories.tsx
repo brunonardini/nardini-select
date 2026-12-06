@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState, type ComponentType } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
@@ -75,7 +76,7 @@ function ListingToolbar() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/Toolbar/Toolbar',
   component: Toolbar,
   args: { children: null },
@@ -87,13 +88,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Toolbar>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
 /** Search, filters and sort on one row. */
-export const Default: Story = {
+export const Default = meta.story({
   decorators: [frame(800)],
   render: () => <ListingToolbar />,
   play: async ({ canvasElement }) => {
@@ -122,10 +121,10 @@ export const Default: Story = {
       Math.abs(toolbarWidth - (contentWidth + actionsWidth + 8)),
     ).toBeLessThan(2);
   },
-};
+});
 
 /** Search on its own row when the container is narrower than 460px. */
-export const Narrow: Story = {
+export const Narrow = meta.story({
   decorators: [frame(320)],
   render: () => <ListingToolbar />,
   play: async ({ canvasElement }) => {
@@ -150,4 +149,4 @@ export const Narrow: Story = {
     );
     await expect(canvas.getByRole('button', { name: 'Ordenar' })).toBeVisible();
   },
-};
+});

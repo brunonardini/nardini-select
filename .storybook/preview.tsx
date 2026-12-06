@@ -1,6 +1,8 @@
-import type { Preview } from '@storybook/nextjs-vite';
+import { definePreview } from '@storybook/nextjs-vite';
 import { brandFont, displayFont } from '../app/fonts';
 import '../app/globals.css';
+import addonDocs from '@storybook/addon-docs';
+import addonA11y from '@storybook/addon-a11y';
 
 // Same <html> setup as app/layout.tsx: page language and both brand fonts.
 document.documentElement.lang = 'pt-BR';
@@ -9,7 +11,7 @@ document.documentElement.classList.add(
   displayFont.variable,
 );
 
-const preview: Preview = {
+export default definePreview({
   tags: ['autodocs'],
   decorators: [
     // .root mirrors app/layout.tsx (Base UI portal isolation). <main> gives
@@ -65,6 +67,5 @@ const preview: Preview = {
       },
     },
   },
-};
-
-export default preview;
+  addons: [addonDocs(), addonA11y()],
+});

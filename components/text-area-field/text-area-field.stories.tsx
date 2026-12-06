@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { TextAreaField } from './text-area-field';
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/TextAreaField',
   component: TextAreaField,
   args: {
@@ -20,12 +20,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof TextAreaField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole('textbox', {
       name: 'Por que escolhemos',
@@ -38,10 +35,10 @@ export const Empty: Story = {
     await userEvent.type(field, 'Um ingrediente só, desidratado devagar.');
     await expect(field).toHaveValue('Um ingrediente só, desidratado devagar.');
   },
-};
+});
 
 /** Long text grows the field past its three starting lines. */
-export const Filled: Story = {
+export const Filled = meta.story({
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole('textbox');
     const lineHeight = parseFloat(getComputedStyle(field).lineHeight);
@@ -53,9 +50,9 @@ export const Filled: Story = {
     defaultValue:
       'Escolhemos porque tem um ingrediente só e a textura agrada cães que mastigam forte.\nO petisco é desidratado devagar, sem conservantes.\nA embalagem fecha bem e rende cerca de trinta dias.\nIndicado para adestramento.',
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     defaultValue: 'Texto salvo.',
     disabled: true,
@@ -64,9 +61,9 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox')).toBeDisabled();
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Use até 1.000 caracteres.' },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('textbox')).toHaveAttribute(
@@ -74,11 +71,11 @@ export const WithError: Story = {
       'true',
     );
   },
-};
+});
 
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(within(canvasElement).getByRole('textbox')).toHaveFocus();
   },
-};
+});

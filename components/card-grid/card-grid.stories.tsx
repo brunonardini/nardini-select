@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState, type ComponentType } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -60,7 +61,7 @@ function columnCount(list: HTMLElement): number {
     .length;
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'DataDisplay/Card Grid',
   component: CardGrid,
   args: {
@@ -74,33 +75,31 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof CardGrid>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
-export const List: Story = {
+export const List = meta.story({
   decorators: [frame(800)],
   play: async ({ canvasElement }) => {
     const list = within(canvasElement).getByRole('list');
     await expect(within(list).getAllByRole('listitem')).toHaveLength(6);
     await expect(columnCount(list)).toBe(3);
   },
-};
+});
 
-export const TwoColumns: Story = {
+export const TwoColumns = meta.story({
   decorators: [frame(520)],
   play: async ({ canvasElement }) => {
     await expect(columnCount(within(canvasElement).getByRole('list'))).toBe(2);
   },
-};
+});
 
-export const OneColumn: Story = {
+export const OneColumn = meta.story({
   decorators: [frame(390)],
   play: async ({ canvasElement }) => {
     await expect(columnCount(within(canvasElement).getByRole('list'))).toBe(1);
   },
-};
+});
 
 const pageSizes = [6, 12, 24];
 
@@ -137,7 +136,7 @@ function SelectionDemo() {
   );
 }
 
-export const BulkSelection: Story = {
+export const BulkSelection = meta.story({
   decorators: [frame(800)],
   render: () => <SelectionDemo />,
   play: async ({ canvasElement }) => {
@@ -157,7 +156,7 @@ export const BulkSelection: Story = {
     );
     await expect(canvas.getByText('1 selecionado')).toBeVisible();
   },
-};
+});
 
 function PaginationDemo() {
   const [page, setPage] = useState(2);
@@ -182,7 +181,7 @@ function PaginationDemo() {
   );
 }
 
-export const Pagination: Story = {
+export const Pagination = meta.story({
   render: () => <PaginationDemo />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -197,9 +196,9 @@ export const Pagination: Story = {
     );
     await expect(canvas.getByText('Página 2 de 4')).toBeVisible();
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   args: {
     busy: true,
     pagination: {
@@ -230,4 +229,4 @@ export const Loading: Story = {
       canvas.getByRole('button', { name: 'Próxima página' }),
     ).toBeDisabled();
   },
-};
+});

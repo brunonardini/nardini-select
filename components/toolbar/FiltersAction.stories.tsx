@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, within } from 'storybook/test';
 
 import { SelectField } from '@/components/select/select';
 
 import { FiltersAction } from './FiltersAction';
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/Toolbar/Filters Action',
   component: FiltersAction,
   args: {
@@ -48,13 +48,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FiltersAction>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Trigger only. The panel stays closed. */
-export const Closed: Story = {
+export const Closed = meta.story({
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole('button', { name: 'Filtros' }),
@@ -63,10 +60,10 @@ export const Closed: Story = {
       within(document.body).queryByRole('heading', { name: 'Filtrar equipe' }),
     ).toBeNull();
   },
-};
+});
 
 /** Panel open, with the fields and both actions. */
-export const Open: Story = {
+export const Open = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     const body = within(document.body);
@@ -81,4 +78,4 @@ export const Open: Story = {
       body.getByRole('button', { name: 'Limpar filtros' }),
     ).toBeVisible();
   },
-};
+});

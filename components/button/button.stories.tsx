@@ -1,6 +1,5 @@
+import preview from '../../.storybook/preview';
 import type { ReactNode } from 'react';
-
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Icon } from '../icon/icon';
@@ -50,7 +49,7 @@ function variantButtons(
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Button',
   component: Button,
   args: { children: 'Conheça nossa seleção', variant: 'primary' },
@@ -71,10 +70,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Button>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 async function expectThreeVariants(
   canvas: ReturnType<typeof within>,
@@ -90,7 +86,7 @@ async function expectThreeVariants(
 }
 
 /** The three variants, text only. */
-export const Variants: Story = {
+export const Variants = meta.story({
   render: () =>
     variantButtons((variant) => (
       <Button key={variant} variant={variant} onClick={variantClick}>
@@ -106,10 +102,10 @@ export const Variants: Story = {
     await userEvent.click(primary);
     await expect(variantClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 /** Links that stay in this site, one for each variant. */
-export const InternalLinks: Story = {
+export const InternalLinks = meta.story({
   name: 'Internal links',
   render: () =>
     variantButtons((variant) => (
@@ -131,10 +127,10 @@ export const InternalLinks: Story = {
     await userEvent.tab();
     await expect(links[0]).toHaveFocus();
   },
-};
+});
 
 /** Links that open in a new tab, one for each variant. */
-export const ExternalLinks: Story = {
+export const ExternalLinks = meta.story({
   name: 'External links',
   render: () =>
     variantButtons((variant) => (
@@ -160,10 +156,10 @@ export const ExternalLinks: Story = {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
   },
-};
+});
 
 /** A decorative icon before the label, on every variant. */
-export const LeadingIcon: Story = {
+export const LeadingIcon = meta.story({
   name: 'Leading icon',
   render: () =>
     variantButtons((variant) => (
@@ -189,10 +185,10 @@ export const LeadingIcon: Story = {
     await userEvent.click(buttons[0]);
     await expect(leadingClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 /** A decorative icon after the label, on every variant. */
-export const TrailingIcon: Story = {
+export const TrailingIcon = meta.story({
   name: 'Trailing icon',
   render: () =>
     variantButtons((variant) => (
@@ -215,10 +211,10 @@ export const TrailingIcon: Story = {
       await expect(button.lastElementChild?.tagName).toBe('svg');
     }
   },
-};
+});
 
 /** Disabled actions, one for each variant. */
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () =>
     variantButtons((variant) => (
       <Button key={variant} variant={variant} disabled onClick={disabledClick}>
@@ -237,10 +233,10 @@ export const Disabled: Story = {
     }
     await expect(disabledClick).not.toHaveBeenCalled();
   },
-};
+});
 
 /** Loading replaces the label and any icons with paws, on every variant. */
-export const Loading: Story = {
+export const Loading = meta.story({
   render: () =>
     variantButtons((variant) => (
       <Button
@@ -267,10 +263,10 @@ export const Loading: Story = {
     }
     await expect(loadingClick).not.toHaveBeenCalled();
   },
-};
+});
 
 /** The three variants on a café surface. */
-export const DarkBackground: Story = {
+export const DarkBackground = meta.story({
   name: 'With dark background',
   render: () =>
     variantButtons(
@@ -289,9 +285,9 @@ export const DarkBackground: Story = {
     );
     await expect(primary.closest('.button-surface-dark')).not.toBeNull();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <VariantRow>
       <Button size="compact" variant="secondary">
@@ -310,7 +306,7 @@ export const Sizes: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'Voltar' })).toHaveFocus();
   },
-};
+});
 
 function DangerButtons({ surface }: { surface?: 'dark' }) {
   return (
@@ -333,7 +329,7 @@ function DangerButtons({ surface }: { surface?: 'dark' }) {
   );
 }
 
-export const Danger: Story = {
+export const Danger = meta.story({
   render: () => <DangerButtons />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -351,8 +347,8 @@ export const Danger: Story = {
       canvas.getByRole('button', { name: 'Excluindo…' }),
     ).toHaveAttribute('aria-busy', 'true');
   },
-};
+});
 
-export const DangerOnCafe: Story = {
+export const DangerOnCafe = meta.story({
   render: () => <DangerButtons surface="dark" />,
-};
+});

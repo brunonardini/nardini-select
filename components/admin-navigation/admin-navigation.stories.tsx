@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { useState } from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { AdminNavigation } from './admin-navigation';
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/Admin Navigation',
   component: AdminNavigation,
   args: {
@@ -27,11 +27,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof AdminNavigation>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Desktop: Story = {
+export const Desktop = meta.story({
   globals: { viewport: { value: 'desktop' } },
   render: function AdjustableSidebar(args) {
     const [collapsed, setCollapsed] = useState(false);
@@ -60,14 +58,14 @@ export const Desktop: Story = {
       canvas.getByRole('button', { name: 'Recolher menu lateral' }),
     ).toHaveAttribute('aria-expanded', 'true');
   },
-};
+});
 
-export const TabletCollapsed: Story = {
+export const TabletCollapsed = meta.story({
   args: { collapsed: true },
   globals: { viewport: { value: 'adminTablet' } },
-};
+});
 
-export const MobileDrawer: Story = {
+export const MobileDrawer = meta.story({
   globals: { viewport: { value: 'mobile' } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -99,9 +97,9 @@ export const MobileDrawer: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
   },
-};
+});
 
-export const Account: Story = {
+export const Account = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Conta de/ }));
@@ -125,9 +123,9 @@ export const Account: Story = {
     await userEvent.click(signOut);
     await waitFor(() => expect(args.signOutAction).toHaveBeenCalled());
   },
-};
+});
 
-export const AccountWithOutdatedTerms: Story = {
+export const AccountWithOutdatedTerms = meta.story({
   args: {
     access: 'terms',
     name: 'Ana Carolina Martins de Albuquerque e Silva',
@@ -143,4 +141,4 @@ export const AccountWithOutdatedTerms: Story = {
     ).toBeVisible();
     await expect(within(popup).queryByText('Perfil')).not.toBeInTheDocument();
   },
-};
+});

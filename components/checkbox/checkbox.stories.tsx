@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Checkbox } from './checkbox';
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Checkbox',
   component: Checkbox,
   args: {
@@ -18,28 +18,25 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Checkbox>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Unchecked: Story = {
+export const Unchecked = meta.story({
   play: async ({ canvasElement }) => {
     const checkbox = within(canvasElement).getByRole('checkbox', {
       name: 'Li e aceito os termos de uso',
     });
     await expect(checkbox).not.toBeChecked();
   },
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   args: { checked: true },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox')).toBeChecked();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ args, canvasElement }) => {
     const checkbox = within(canvasElement).getByRole('checkbox');
@@ -47,10 +44,10 @@ export const Disabled: Story = {
     await userEvent.click(checkbox);
     await expect(args.onCheckedChange).not.toHaveBeenCalled();
   },
-};
+});
 
 /** Mixed state for a page whose cards are only partly selected. */
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: { indeterminate: true, label: 'Selecionar página' },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox')).toHaveAttribute(
@@ -58,10 +55,10 @@ export const Indeterminate: Story = {
       'mixed',
     );
   },
-};
+});
 
 /** The label stays the accessible name when the card shows only the box. */
-export const HiddenLabel: Story = {
+export const HiddenLabel = meta.story({
   args: { labelHidden: true, label: 'Selecionar Ana Souza' },
   play: async ({ canvasElement }) => {
     await expect(
@@ -70,11 +67,11 @@ export const HiddenLabel: Story = {
       }),
     ).toBeInTheDocument();
   },
-};
+});
 
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(within(canvasElement).getByRole('checkbox')).toHaveFocus();
   },
-};
+});

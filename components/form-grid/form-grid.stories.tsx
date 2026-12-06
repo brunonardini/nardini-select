@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect } from 'storybook/test';
 
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
@@ -76,7 +76,7 @@ function Sample() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Form Grid',
   component: Sample,
   parameters: {
@@ -90,15 +90,12 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Sample>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const columns = (element: HTMLElement) =>
   getComputedStyle(element).gridTemplateColumns.split(' ').length;
 
-export const Desktop: Story = {
+export const Desktop = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas }) => {
     const grid = canvas
@@ -111,13 +108,13 @@ export const Desktop: Story = {
       ),
     ).toBeVisible();
   },
-};
+});
 
-export const Tablet: Story = {
+export const Tablet = meta.story({
   globals: { viewport: { value: 'tablet' } },
-};
+});
 
-export const Mobile: Story = {
+export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile' } },
   play: async ({ canvas }) => {
     const grid = canvas
@@ -125,4 +122,4 @@ export const Mobile: Story = {
       .closest('[data-span]')?.parentElement as HTMLElement;
     await expect(columns(grid)).toBe(1);
   },
-};
+});

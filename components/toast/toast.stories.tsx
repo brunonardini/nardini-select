@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../button/button';
@@ -41,7 +41,7 @@ function Demo({ notices, label }: { notices: Notice[]; label: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Feedback/Toast',
   component: ToastProvider,
   args: { children: <Demo notices={[success]} label="Copiar" /> },
@@ -53,14 +53,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ToastProvider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Hidden = meta.story();
 
-export const Hidden: Story = {};
-
-export const Visible: Story = {
+export const Visible = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Copiar' }));
     await waitFor(() =>
@@ -69,9 +66,9 @@ export const Visible: Story = {
       ).toBeVisible(),
     );
   },
-};
+});
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: { children: <Demo notices={[warning]} label="Verificar convite" /> },
   play: async ({ canvas }) => {
     await userEvent.click(
@@ -83,9 +80,9 @@ export const Warning: Story = {
       ).toBeVisible(),
     );
   },
-};
+});
 
-export const Danger: Story = {
+export const Danger = meta.story({
   args: { children: <Demo notices={[danger]} label="Copiar" /> },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Copiar' }));
@@ -95,9 +92,9 @@ export const Danger: Story = {
       ).toBeVisible(),
     );
   },
-};
+});
 
-export const Stack: Story = {
+export const Stack = meta.story({
   args: {
     children: (
       <Demo notices={[success, warning, danger]} label="Mostrar avisos" />
@@ -113,9 +110,9 @@ export const Stack: Story = {
     await expect(dialogs[1]).toHaveAccessibleName(warning.title);
     await expect(dialogs[2]).toHaveAccessibleName(danger.title);
   },
-};
+});
 
-export const Queue: Story = {
+export const Queue = meta.story({
   args: {
     children: (
       <Demo notices={[success, warning, danger, queued]} label="Mostrar fila" />
@@ -134,9 +131,9 @@ export const Queue: Story = {
       expect(body.getByRole('dialog', { name: queued.title })).toBeVisible(),
     );
   },
-};
+});
 
-export const Repeated: Story = {
+export const Repeated = meta.story({
   args: {
     children: <Demo notices={[success, success]} label="Copiar duas vezes" />,
   },
@@ -149,9 +146,9 @@ export const Repeated: Story = {
     });
     await waitFor(() => expect(within(card).getByText('×2')).toBeVisible());
   },
-};
+});
 
-export const LongMessage: Story = {
+export const LongMessage = meta.story({
   args: {
     children: (
       <Demo
@@ -174,10 +171,10 @@ export const LongMessage: Story = {
       ).toBeVisible(),
     );
   },
-};
+});
 
-export const KeyboardDismissal: Story = {
-  ...Danger,
+export const KeyboardDismissal = meta.story({
+  ...Danger.input,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'Copiar' });
     await userEvent.click(trigger);
@@ -189,9 +186,9 @@ export const KeyboardDismissal: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const WithinDialog: Story = {
+export const WithinDialog = meta.story({
   args: {
     children: (
       <Dialog
@@ -221,4 +218,4 @@ export const WithinDialog: Story = {
       ).toBeVisible(),
     );
   },
-};
+});

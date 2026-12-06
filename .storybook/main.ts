@@ -1,6 +1,6 @@
-import type { StorybookConfig } from '@storybook/nextjs-vite';
+import { defineMain } from '@storybook/nextjs-vite/node';
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../components/**/*.stories.@(ts|tsx)'],
   addons: [
     '@storybook/addon-docs',
@@ -15,6 +15,4 @@ const config: StorybookConfig = {
     // Feeds component docs and props to the MCP docs tools.
     componentsManifest: true,
   },
-};
-
-export default config;
+});

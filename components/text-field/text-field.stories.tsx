@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { Icon } from '@/components/icon/icon';
@@ -6,24 +6,21 @@ import { IconButton } from '@/components/icon-button/icon-button';
 
 import { TextField } from './text-field';
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/TextField',
   component: TextField,
   args: { label: 'Nome completo', name: 'full_name' },
-} satisfies Meta<typeof TextField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole('textbox', { name: 'Nome completo' }),
     ).toBeVisible();
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Informe o nome completo.', defaultValue: '' },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox', {
@@ -32,13 +29,13 @@ export const WithError: Story = {
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(input).toHaveAccessibleDescription('Informe o nome completo.');
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, defaultValue: 'Ana' },
-};
+});
 
-export const LeadingIcon: Story = {
+export const LeadingIcon = meta.story({
   args: {
     label: 'Buscar por nome ou e-mail',
     name: 'search',
@@ -53,9 +50,9 @@ export const LeadingIcon: Story = {
     await userEvent.type(input, 'Ana');
     await expect(input).toHaveValue('Ana');
   },
-};
+});
 
-export const DisabledWithReason: Story = {
+export const DisabledWithReason = meta.story({
   args: {
     disabled: true,
     defaultValue: 'Ana Silva',
@@ -68,10 +65,10 @@ export const DisabledWithReason: Story = {
       'Um usuário anonimizado não pode ser alterado.',
     );
   },
-};
+});
 
 /** An IconButton beside the input stays aligned with it, even with a hint below. */
-export const WithAction: Story = {
+export const WithAction = meta.story({
   args: {
     label: 'Opção 1',
     defaultValue: 'Tamanho',
@@ -98,4 +95,4 @@ export const WithAction: Story = {
       ),
     ).toBeLessThan(2);
   },
-};
+});

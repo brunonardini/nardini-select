@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
 
 import { Icon, iconNames } from './icon';
@@ -28,7 +29,7 @@ function IconGallery({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Icon',
   component: Icon,
   args: { name: 'pin', width: 32, height: 32 },
@@ -47,12 +48,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Icon>;
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
 /** Sections and controls of the admin navigation. */
-export const AdminNavigationIcons: Story = {
+export const AdminNavigationIcons = meta.story({
   args: { width: 24, height: 24 },
   argTypes: { name: { control: false } },
   render: (args) => (
@@ -72,16 +72,16 @@ export const AdminNavigationIcons: Story = {
       ]}
     />
   ),
-};
+});
 
 /** The directional icons, using the same size and stroke. */
-export const Arrows: Story = {
+export const Arrows = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => <IconGallery {...args} names={['left', 'right', 'down']} />,
-};
+});
 
 /** Listing controls: search, filters, sort, invitations and the next-page arrow. */
-export const ListIcons: Story = {
+export const ListIcons = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => (
     <IconGallery
@@ -97,39 +97,39 @@ export const ListIcons: Story = {
       ]}
     />
   ),
-};
+});
 
 /** Information, confirmation, warning and error icons used by Alert. */
-export const FeedbackIcons: Story = {
+export const FeedbackIcons = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => <IconGallery {...args} names={feedbackIcons} />,
-};
+});
 
 /** Instagram, WhatsApp and Google together, with the same dimensions. */
-export const Social: Story = {
+export const Social = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => (
     <IconGallery {...args} names={['instagram', 'whatsapp', 'google']} />
   ),
-};
+});
 
 /** Permanent deletion. The control text carries the meaning. */
-export const Trash: Story = { args: { name: 'trash' } };
+export const Trash = meta.story({ args: { name: 'trash' } });
 
 /** An eye with a slash. Used to anonymize an account. */
-export const VisibilityOff: Story = { args: { name: 'visibility-off' } };
+export const VisibilityOff = meta.story({ args: { name: 'visibility-off' } });
 
 /** Three vertical dots for an action menu. The trigger supplies the accessible name. */
-export const MoreVertical: Story = { args: { name: 'more-vertical' } };
+export const MoreVertical = meta.story({ args: { name: 'more-vertical' } });
 
 /** A place marker for the address. */
-export const Pin: Story = { args: { name: 'pin' } };
+export const Pin = meta.story({ args: { name: 'pin' } });
 
 /** A closed lock, for blocked access and disabling an account. */
-export const Lock: Story = { args: { name: 'lock' } };
+export const Lock = meta.story({ args: { name: 'lock' } });
 
 /** Disable, enable, delete and anonymize. */
-export const AccountActions: Story = {
+export const AccountActions = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => (
     <IconGallery
@@ -137,11 +137,11 @@ export const AccountActions: Story = {
       names={['lock', 'check', 'trash', 'visibility-off']}
     />
   ),
-};
+});
 
 /** Terracota icons and Off-white labels on the Cafe surface. */
-export const OnCafe: Story = {
-  ...Social,
+export const OnCafe = meta.story({
+  ...Social.input,
   args: { width: 44, height: 44, color: 'var(--terracota)' },
   decorators: [
     (Story) => (
@@ -157,4 +157,4 @@ export const OnCafe: Story = {
       </div>
     ),
   ],
-};
+});
