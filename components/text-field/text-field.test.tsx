@@ -72,4 +72,24 @@ describe('TextField', () => {
       screen.queryByText('Um usuário anonimizado não pode ser alterado.'),
     ).not.toBeInTheDocument();
   });
+
+  it('puts an action beside the input', () => {
+    render(
+      <TextField
+        label="Opção 1"
+        description="Por exemplo Tamanho, Embalagem ou Cor."
+        action={
+          <button
+            type="button"
+            aria-label="Remover opção 1"
+            title="Remover opção 1"
+          />
+        }
+      />,
+    );
+    const input = screen.getByRole('textbox', { name: 'Opção 1' });
+    const action = screen.getByRole('button', { name: 'Remover opção 1' });
+    expect(action.parentElement).toBe(input.parentElement?.parentElement);
+    expect(action.parentElement).toHaveClass('text-field-row');
+  });
 });

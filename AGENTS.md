@@ -36,6 +36,7 @@ Run `nvm use` at the start of every terminal session, before any `node`, `npm`, 
 | SQL lint       | `npm run db:lint`                                                                                             |
 | Grants         | `npm run db:grants`                                                                                           |
 | Retention      | `npm run db:retain` (deletes expired audit events and invitations as `audit_maintainer`)                      |
+| Search reindex | `npm run catalog:reindex` (rebuilds the product search text after a migration or a manual fix)                |
 
 Testing:
 
@@ -179,7 +180,20 @@ Code:
 
 - Business rules live in `lib/**/logic/` as pure functions with 100% unit coverage. Inputs are passed in: no I/O, clock, or randomness.
 - Code that touches Postgres, Better Auth, Google, Sentry, cookies, or the clock lives in `lib/**/io/`.
+- Each module in `lib/<module>/` owns its tables. Another module may hold a foreign key to them but reads them only through functions the owner exports for it, never with its own queries. ESLint keeps other `lib` modules out of `lib/catalog/io` and keeps the catalog out of other modules' `io` (the database client and the access guard are shared).
 - Route every application use of `localStorage` through [the browser storage module](lib/browser-storage/README.md). It falls back to memory for the current browser document when persistent storage is unavailable.
+
+Backoffice forms (see [Admin forms](docs/designs/20261129113313-admin-forms/design.md)):
+
+- Every create or edit page ends with "Cancelar" and the save button. A successful save shows a toast and returns to the listing; a refused save keeps the form open with its errors. When nothing is editable, "Cancelar" reads "Voltar à listagem" and the save button is not rendered.
+- Dialogs that save their own rows (for example product variants) stay on the page and refresh it.
+- Listings put their create button on the right of the page header, like "Novo produto".
+- Destructive or record-creating shortcuts in a card menu (delete, duplicate) open a confirmation dialog first.
+- A button that acts on one field (create a related record next to a select, remove the row a field belongs to) is an `IconButton` whose label is both its accessible name and its `title`. Pass it through the field's `action` prop (`TextField`, `SelectField`), which keeps it centered on the control whatever description or error sits below.
+- Enter in a text input moves focus to the next field, as Tab does; only Enter on a button submits. Every admin form and dialog form sets `onKeyDown={enterToNextField}` (`components/form-actions/enter-to-next.ts`). Text areas keep Enter for new lines.
+- Lay fields out in `FormGrid` and `FormField`, never in ad hoc flex rows. Cells share label, control and message rows (CSS subgrid), so controls in a row line up whatever the length of a label, a hint or an error. A lone checkbox beside inputs uses `FormField align="control"`. Repeated groups of fields (dosage ranges, personalization fields) are a `fieldset` with a legend and their own `FormGrid`.
+- Text areas start three lines tall and grow with the text.
+- Buttons that add a row or open a dialog ("Adicionar opção", "Adicionar campo", "Nova variante") and buttons that act on a group of fields ("Remover faixa 1") keep their text label.
 
 Access:
 

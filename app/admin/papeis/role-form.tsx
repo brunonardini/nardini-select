@@ -33,6 +33,7 @@ import {
   roleUserCountText,
   type RoleFormResult,
 } from '@/lib/roles/logic/rules';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 const LISTING = '/admin/papeis';
 const NAME_ID = 'role-name';
@@ -126,7 +127,7 @@ export function RoleForm({ action, role, blocked = null }: Props) {
   const failed = state && !state.ok ? state : null;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate onKeyDown={enterToNextField}>
       {failed ? (
         <div ref={summary} tabIndex={-1}>
           <Alert

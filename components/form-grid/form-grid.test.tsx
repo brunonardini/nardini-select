@@ -19,4 +19,17 @@ describe('FormGrid', () => {
     expect(screen.getByText('Papel')).toHaveAttribute('data-span', '6');
     expect(screen.getByText('Nome')).toHaveAttribute('data-span', '12');
   });
+
+  it('shows a description under the title', () => {
+    render(
+      <FormSection title="Opções" description="O que muda entre as variantes.">
+        <FormGrid>
+          <FormField>Opção 1</FormField>
+        </FormGrid>
+      </FormSection>,
+    );
+    expect(screen.getByText('O que muda entre as variantes.').tagName).toBe(
+      'P',
+    );
+  });
 });

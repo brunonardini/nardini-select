@@ -37,6 +37,21 @@ const logicIo = {
   message: 'Logic cannot import I/O modules.',
 };
 
+// Modules own their tables. Another module reads catalog data only through
+// functions the catalog exports for it, never through its io internals.
+const catalogIo = {
+  group: ['@/lib/catalog/io', '@/lib/catalog/io/**'],
+  message:
+    'Only lib/catalog and the catalog pages import catalog io. Export a function from lib/catalog for other modules.',
+};
+
+// The catalog uses the shared database client and the access guard, and no
+// other module's io.
+const foreignIo = {
+  regex: '^@/lib/(?!catalog/|db/|auth/)[^/]+/io(/.*)?$',
+  message: "The catalog does not import another module's io.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -67,18 +82,30 @@ const eslintConfig = defineConfig([
   },
   {
     files: ['lib/**/io/**/*.{ts,tsx}'],
-    ignores: ['lib/auth/io/**'],
+    ignores: ['lib/auth/io/**', 'lib/catalog/io/**'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [betterAuth, testSession] },
+        { patterns: [betterAuth, testSession, catalogIo] },
+      ],
+    },
+  },
+  {
+    files: ['lib/catalog/io/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [betterAuth, testSession, foreignIo] },
       ],
     },
   },
   {
     files: ['lib/auth/io/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [testSession] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [testSession, catalogIo] },
+      ],
     },
   },
   {

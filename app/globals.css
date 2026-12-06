@@ -1270,6 +1270,111 @@ button.button {
 .multi-checkbox-field[data-disabled] .multi-checkbox-label {
   cursor: not-allowed;
 }
+.text-field-control.text-area-control {
+  /* Three lines of text plus the padding and borders. */
+  min-height: calc(3lh + 27px);
+  resize: vertical;
+  field-sizing: content;
+  font: inherit;
+  line-height: 1.5;
+}
+.text-area-control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.price-field-input {
+  font-variant-numeric: tabular-nums;
+}
+.price-field-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.catalog-group {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1.5px solid var(--argila);
+  border-radius: 8px;
+}
+.catalog-group > legend {
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.catalog-subtitle {
+  margin: 24px 0 12px;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.catalog-variants {
+  margin-top: 32px;
+}
+.catalog-variants > section {
+  display: grid;
+  gap: 16px;
+}
+.dialog-form > .form-fieldset {
+  align-self: stretch;
+}
+.dialog-fields {
+  display: grid;
+  gap: 16px;
+}
+.dialog-popup:has(.variant-form) {
+  width: min(48rem, calc(100vw - 2rem));
+}
+.checklist-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1.5px solid var(--argila);
+  border-radius: 8px;
+  background: var(--off-white);
+  color: var(--cafe);
+}
+.checklist-panel[data-pending] {
+  border-color: var(--terracota);
+}
+.checklist-panel-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.checklist-panel-title svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.checklist-panel-description,
+.checklist-panel-done {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.checklist-panel-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.checklist-panel-list a {
+  color: var(--cafe);
+  text-underline-offset: 3px;
+}
+.checklist-panel-list a:focus-visible {
+  outline: 2px solid var(--cafe);
+  outline-offset: 2px;
+}
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -1335,6 +1440,18 @@ button.button {
 .text-field-input {
   position: relative;
 }
+/* The control fills the row; an action IconButton sits centered beside it. */
+.text-field-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.text-field-row > .text-field-input,
+.text-field-row > .select-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .text-field-leading-icon {
   position: absolute;
   inset-inline-start: 14px;
@@ -1349,6 +1466,11 @@ button.button {
 }
 .text-field-input:has(.text-field-leading-icon) .text-field-control {
   padding-inline-start: 42px;
+}
+.text-field-messages {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 }
 .text-field-description,
 .text-field-error {

@@ -7,7 +7,8 @@ import { Icon } from '@/components/icon/icon';
 /**
  * Description, disabled reason and error lines shared by form fields.
  * Base UI links each line to the control through `aria-describedby`.
- * An error wins over a disabled reason.
+ * An error wins over a disabled reason. The lines share one wrapper, so a
+ * form grid keeps them in one row.
  */
 export function FieldMessages({
   description,
@@ -18,8 +19,9 @@ export function FieldMessages({
   disabledReason?: string;
   error?: string;
 }) {
+  if (!description && !disabledReason && !error) return null;
   return (
-    <>
+    <div className="text-field-messages">
       {description ? (
         <Field.Description className="text-field-description">
           {description}
@@ -37,6 +39,6 @@ export function FieldMessages({
           {error}
         </Field.Error>
       ) : null}
-    </>
+    </div>
   );
 }

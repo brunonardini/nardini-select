@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PRODUCT_FIELDS } from '@/lib/catalog/logic/changes';
 import { permissionKeys, type PermissionKey } from '@/lib/permissions/catalog';
 
 const uuid = z
@@ -141,6 +142,80 @@ export const auditCatalog = {
     entity: 'role',
     version: 1,
     metadata: z.object({ name: z.string().min(1) }).strict(),
+  },
+  'catalog.product_created': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: empty,
+  },
+  'catalog.product_duplicated': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ source_id: uuid }).strict(),
+  },
+  'catalog.product_updated': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z
+      .object({ fields: z.array(z.enum(PRODUCT_FIELDS)).min(1) })
+      .strict(),
+  },
+  'catalog.variant_saved': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ variant_id: uuid }).strict(),
+  },
+  'catalog.variant_price_changed': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z
+      .object({
+        variant_id: uuid,
+        from_cents: z.number().int().positive(),
+        to_cents: z.number().int().positive(),
+      })
+      .strict(),
+  },
+  'catalog.variant_deactivated': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ variant_id: uuid }).strict(),
+  },
+  'catalog.variant_removed': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ variant_id: uuid }).strict(),
+  },
+  'catalog.category_saved': {
+    actor: 'user',
+    entity: 'category',
+    version: 1,
+    metadata: empty,
+  },
+  'catalog.category_deleted': {
+    actor: 'user',
+    entity: 'category',
+    version: 1,
+    metadata: empty,
+  },
+  'catalog.brand_saved': {
+    actor: 'user',
+    entity: 'brand',
+    version: 1,
+    metadata: empty,
+  },
+  'catalog.brand_deleted': {
+    actor: 'user',
+    entity: 'brand',
+    version: 1,
+    metadata: empty,
   },
 } as const;
 

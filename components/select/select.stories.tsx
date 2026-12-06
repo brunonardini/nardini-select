@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { Icon } from '@/components/icon/icon';
+import { IconButton } from '@/components/icon-button/icon-button';
+
 import { SelectField } from './select';
 
 const options = [
@@ -89,5 +92,32 @@ export const DisabledWithReason: Story = {
     await expect(
       within(canvasElement).getByRole('combobox', { name: 'Papel' }),
     ).toHaveAccessibleDescription('Você não pode alterar o próprio acesso.');
+  },
+};
+
+/** An IconButton beside the trigger, for creating a related record in place. */
+export const WithAction: Story = {
+  args: {
+    action: (
+      <IconButton
+        aria-label="Nova opção"
+        title="Nova opção"
+        icon={<Icon name="plus" />}
+      />
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('combobox');
+    const action = canvas.getByRole('button', { name: 'Nova opção' });
+    const triggerBox = trigger.getBoundingClientRect();
+    const actionBox = action.getBoundingClientRect();
+    await expect(
+      Math.abs(
+        triggerBox.top +
+          triggerBox.height / 2 -
+          (actionBox.top + actionBox.height / 2),
+      ),
+    ).toBeLessThan(2);
   },
 };

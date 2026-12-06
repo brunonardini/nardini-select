@@ -1,0 +1,41 @@
+/* The listing sizes itself from the main column, not the viewport. */
+:global(.admin-main):has(> .page) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.page {
+  container-type: inline-size;
+  min-width: 0;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 16px 56px;
+}
+@media (max-width: 359px) {
+  .body {
+    padding-inline: 12px;
+  }
+}
+@container (min-width: 460px) {
+  .body {
+    padding: 32px 24px 64px;
+  }
+}
+@container (min-width: 760px) {
+  .body {
+    padding: 40px 32px 72px;
+  }
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px 0;
+}
+.empty p {
+  margin: 0;
+}

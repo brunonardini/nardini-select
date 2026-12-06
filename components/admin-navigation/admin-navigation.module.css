@@ -124,6 +124,56 @@
   font-weight: 700;
   text-decoration: none;
 }
+.group {
+  margin-top: 12px;
+}
+.groupTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.groupChevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+.groupTrigger[data-panel-open] .groupChevron {
+  transform: rotate(0deg);
+}
+.groupPanel {
+  transition: opacity 0.15s ease;
+}
+.groupPanel[data-starting-style],
+.groupPanel[data-ending-style] {
+  opacity: 0;
+}
+.compactGroup {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff33;
+}
+@media (prefers-reduced-motion: reduce) {
+  .groupChevron,
+  .groupPanel {
+    transition: none;
+  }
+}
 .destination[aria-current] {
   background: var(--off-white);
   color: var(--cafe);
@@ -204,6 +254,9 @@
   .destination:hover {
     color: var(--cafe);
     background: var(--areia);
+  }
+  .groupTrigger:hover {
+    background: #ffffff1a;
   }
   .account:hover,
   .accountAction:hover {

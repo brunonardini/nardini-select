@@ -92,4 +92,22 @@ describe('SelectField', () => {
       'Você não pode alterar o próprio acesso.',
     );
   });
+
+  it('puts an action beside the trigger', () => {
+    render(
+      <SelectField
+        label="Marca"
+        name="brandId"
+        defaultValue=""
+        options={[{ value: 'b1', label: 'Campo Manso' }]}
+        action={
+          <button type="button" aria-label="Nova marca" title="Nova marca" />
+        }
+      />,
+    );
+    const trigger = screen.getByRole('combobox', { name: 'Marca' });
+    expect(
+      screen.getByRole('button', { name: 'Nova marca' }).parentElement,
+    ).toBe(trigger.parentElement);
+  });
 });

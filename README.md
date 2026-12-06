@@ -21,7 +21,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open [localhost:4473](http://localhost:4473). The development seed creates no users: set `BOOTSTRAP_ADMIN_EMAIL` in `.env` to your Google account, and your first sign-in at `/admin/entrar` becomes the admin. To run a production build locally, use `npm run build` followed by `npm run start`.
+Open [localhost:4473](http://localhost:4473). The development seed creates no users, only two roles and fictional catalog brands and products: set `BOOTSTRAP_ADMIN_EMAIL` in `.env` to your Google account, and your first sign-in at `/admin/entrar` becomes the admin. To run a production build locally, use `npm run build` followed by `npm run start`.
 
 `npm run db:down` stops the database and removes its container. `npm run db:clean` also removes the Postgres image. Both keep the named volume, so the data is still there on the next `npm run db:up`.
 
@@ -49,7 +49,7 @@ npm run test:storybook
 npm run db:lint
 ```
 
-With the local database running, `npm run db:grants` checks that the role grants match the design. `npm run db:retain` deletes expired audit events and invitations in the database named by `AUDIT_MAINTAINER_URL`. Before the first E2E or story test run, install Chromium with `npx playwright install chromium`.
+With the local database running, `npm run db:grants` checks that the role grants match the design. `npm run db:retain` deletes expired audit events and invitations in the database named by `AUDIT_MAINTAINER_URL`. `npm run catalog:reindex` rebuilds the product search text after a manual data fix. Before the first E2E or story test run, install Chromium with `npx playwright install chromium`.
 
 ## Project documentation
 

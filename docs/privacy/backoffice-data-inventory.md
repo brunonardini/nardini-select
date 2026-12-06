@@ -30,6 +30,12 @@ The published notice is `/admin/privacidade` and the terms are `/admin/termos`, 
 
 Anonymization is irreversible. An administrator types the disabled user's full name. The action clears full name, display name, photo, and the linked Google account, replaces the email with `anonymized+<id>@invalid`, deletes sessions, clears the full name on an invitation that user consumed, and sets `anonymized_at`. The UUID and the audit rows stay. The interface shows "Usuário removido". A user who already acted in the audit log is not deleted.
 
+## Catálogo
+
+`/admin/catalogo` holds products, variants, brands and categories. It collects no customer data and stores nothing about a person besides the existing audit trail. Each change is recorded as a `catalog.*` audit event (`catalog.product_created`, `catalog.product_duplicated`, `catalog.product_updated`, `catalog.variant_saved`, `catalog.variant_price_changed`, `catalog.variant_deactivated`, `catalog.variant_removed`, `catalog.category_saved`, `catalog.category_deleted`, `catalog.brand_saved`, `catalog.brand_deleted`). Their metadata holds only ids, changed field names and prices in centavos, never free text. They fall under the audit events entry above: same purpose, legal basis and retention.
+
+Staff write free text about products: description, curator note ("Por que escolhemos"), care, label texts and personalization labels. The curator note hint asks staff not to write people's names. The listing keeps its search, filters and page in the address bar; a product search term names products, brands or SKUs, not people.
+
 ## Browser storage
 
 The browser does not store personal data for the backoffice. It stores only:

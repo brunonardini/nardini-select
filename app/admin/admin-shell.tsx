@@ -42,6 +42,8 @@ function toggleSidebar() {
 
 type Props = {
   access: ComponentProps<typeof AdminNavigation>['access'] | null;
+  /** Whether the person may open the catalog. */
+  catalog?: boolean;
   name: string | null;
   /** Same-origin avatar route. Omitted when the person has no photo. */
   photoSrc?: string | null;
@@ -51,6 +53,7 @@ type Props = {
 
 function PrivateShell({
   access,
+  catalog,
   name,
   photoSrc,
   signOutAction,
@@ -69,6 +72,7 @@ function PrivateShell({
     <AdminNavigation
       pathname={pathname}
       access={access}
+      catalog={catalog}
       name={name}
       photoSrc={photoSrc}
       signOutAction={signOutAction}
@@ -82,6 +86,7 @@ function PrivateShell({
 
 export function AdminShell({
   access,
+  catalog = false,
   name,
   photoSrc = null,
   signOutAction,
@@ -93,6 +98,7 @@ export function AdminShell({
   return (
     <PrivateShell
       access={access}
+      catalog={catalog}
       name={name}
       photoSrc={photoSrc}
       signOutAction={signOutAction}

@@ -1,11 +1,19 @@
 'use client';
 
+import { Collapsible } from '@base-ui/react/collapsible';
 import { Dialog } from '@base-ui/react/dialog';
 import { Popover } from '@base-ui/react/popover';
 import { Tooltip } from '@base-ui/react/tooltip';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { adminActionFont } from '@/app/fonts';
 import { Avatar } from '@/components/avatar/avatar';
@@ -14,16 +22,62 @@ import { IconButton } from '@/components/icon-button/icon-button';
 
 import styles from './admin-navigation.module.css';
 
-const destinations = [
-  { href: '/admin', label: 'Início', icon: 'home' },
-  { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
-  { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
-  { href: '/admin/auditoria', label: 'Auditoria', icon: 'history' },
-] as const;
+type Destination = {
+  href: string;
+  label: string;
+  icon: ComponentProps<typeof Icon>['name'];
+};
+
+const home: Destination = { href: '/admin', label: 'Início', icon: 'home' };
+
+/** Destinations in collapsible groups, each shown to whoever may open it. */
+const groups = [
+  {
+    key: 'catalog',
+    label: 'Catálogo',
+    show: 'catalog',
+    links: [
+      { href: '/admin/catalogo', label: 'Produtos', icon: 'catalog' },
+      {
+        href: '/admin/catalogo/categorias',
+        label: 'Categorias',
+        icon: 'category',
+      },
+      { href: '/admin/catalogo/marcas', label: 'Marcas', icon: 'brand' },
+    ],
+  },
+  {
+    key: 'admin',
+    label: 'Administração',
+    show: 'admin',
+    links: [
+      { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
+      { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
+      { href: '/admin/auditoria', label: 'Auditoria', icon: 'history' },
+    ],
+  },
+] as const satisfies readonly {
+  key: string;
+  label: string;
+  show: 'catalog' | 'admin';
+  links: readonly Destination[];
+}[];
+
+/** The destination whose address is the longest prefix of the page. */
+function currentHref(
+  pathname: string,
+  hrefs: readonly string[],
+): string | undefined {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(href + '/'))
+    .sort((a, b) => b.length - a.length)[0];
+}
 
 type Props = {
   pathname: string;
   access: 'administrator' | 'staff' | 'pending' | 'terms';
+  /** Whether the person may open the catalog (`catalog.view`). */
+  catalog?: boolean;
   name: string | null;
   /** Same-origin avatar route. Omitted when the person has no photo. */
   photoSrc?: string | null;
@@ -36,41 +90,72 @@ type Props = {
 function Links({
   pathname,
   access,
+  catalog = false,
   compact,
   onSelect,
 }: {
   pathname: string;
   access: Props['access'];
+  catalog?: boolean;
   compact?: boolean;
   onSelect?: () => void;
 }) {
-  const links =
-    access === 'administrator' ? destinations : destinations.slice(0, 1);
-  return links.map(({ href, label, icon }) => {
-    const current =
-      pathname === href ||
-      (href !== '/admin' && pathname.startsWith(href + '/'));
-    return (
-      <Link
-        key={href}
-        href={href}
-        onNavigate={onSelect}
-        onClick={pathname === href ? onSelect : undefined}
-        className={styles.destination}
-        aria-current={current ? 'page' : undefined}
-        title={compact ? label : undefined}
-      >
-        <Icon name={icon} />
-        <span className={compact ? 'sr-only' : undefined}>{label}</span>
-      </Link>
-    );
-  });
+  const shown = groups.filter(
+    ({ show }) =>
+      (show === 'catalog' && catalog) ||
+      (show === 'admin' && access === 'administrator'),
+  );
+  const current = currentHref(pathname, [
+    home.href,
+    ...shown.flatMap((group) => group.links.map((link) => link.href)),
+  ]);
+  const link = ({ href, label, icon }: Destination) => (
+    <Link
+      key={href}
+      href={href}
+      onNavigate={onSelect}
+      onClick={pathname === href ? onSelect : undefined}
+      className={styles.destination}
+      aria-current={current === href ? 'page' : undefined}
+      title={compact ? label : undefined}
+    >
+      <Icon name={icon} />
+      <span className={compact ? 'sr-only' : undefined}>{label}</span>
+    </Link>
+  );
+  return (
+    <>
+      {link(home)}
+      {shown.map((group) =>
+        compact ? (
+          <div key={group.key} className={styles.compactGroup}>
+            {group.links.map(link)}
+          </div>
+        ) : (
+          <Collapsible.Root
+            key={group.key}
+            defaultOpen
+            className={styles.group}
+          >
+            <Collapsible.Trigger className={styles.groupTrigger}>
+              {group.label}
+              <Icon name="chevron" className={styles.groupChevron} />
+            </Collapsible.Trigger>
+            <Collapsible.Panel className={styles.groupPanel}>
+              {group.links.map(link)}
+            </Collapsible.Panel>
+          </Collapsible.Root>
+        ),
+      )}
+    </>
+  );
 }
 
 function MobileDrawer({
   pathname,
   access,
-}: Pick<Props, 'pathname' | 'access'>) {
+  catalog,
+}: Pick<Props, 'pathname' | 'access' | 'catalog'>) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 700px)');
@@ -112,6 +197,7 @@ function MobileDrawer({
             <Links
               pathname={pathname}
               access={access}
+              catalog={catalog}
               onSelect={() => setOpen(false)}
             />
           </nav>
@@ -131,6 +217,7 @@ const accessLabels = {
 export function AdminNavigation({
   pathname,
   access,
+  catalog = false,
   name,
   photoSrc = null,
   collapsed,
@@ -158,6 +245,7 @@ export function AdminNavigation({
             key={`drawer:${pathname}`}
             pathname={pathname}
             access={access}
+            catalog={catalog}
           />
         )}
         <Link
@@ -264,7 +352,12 @@ export function AdminNavigation({
             </Tooltip.Root>
           </div>
           <div id={linksId}>
-            <Links pathname={pathname} access={access} compact={collapsed} />
+            <Links
+              pathname={pathname}
+              access={access}
+              catalog={catalog}
+              compact={collapsed}
+            />
           </div>
         </nav>
       )}

@@ -33,6 +33,22 @@ describe('route table', () => {
     }
   });
 
+  it('opens the catalog by permission', () => {
+    const find = (file: string) =>
+      guardedRoutes.find((route) => route.file === file);
+    expect(find('app/admin/catalogo/page.tsx')).toMatchObject({
+      allow: ['active'],
+      adminOnly: false,
+      permission: 'catalog.view',
+    });
+    expect(find('app/admin/catalogo/novo/page.tsx')?.permission).toBe(
+      'catalog.edit',
+    );
+    expect(find('app/admin/catalogo/actions.ts')?.permission).toBe(
+      'catalog.edit',
+    );
+  });
+
   it('does not list the acceptance page as public', () => {
     expect(publicAdminFiles).not.toContain('app/admin/termos/aceitar/page.tsx');
     expect(publicAdminFiles).toContain('app/admin/entrar/page.tsx');
