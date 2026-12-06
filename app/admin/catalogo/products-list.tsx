@@ -23,6 +23,7 @@ import {
   PRODUCT_SORTS,
   productFilterCount,
   productListHref,
+  productPageSize,
   STATUS_SLUGS,
   type ProductListQuery,
 } from '@/lib/catalog/logic/list-query';
@@ -214,12 +215,7 @@ export function ProductsList({
           pageSizes: PRODUCT_PAGE_SIZES,
           total: result.total,
           onPage: (page) => router.push(productListHref({ ...query, page })),
-          onPageSize: (size) =>
-            go({
-              pageSize:
-                PRODUCT_PAGE_SIZES.find((item) => item === size) ??
-                query.pageSize,
-            }),
+          onPageSize: (size) => go({ pageSize: productPageSize(size) }),
         }}
       >
         {empty ? (

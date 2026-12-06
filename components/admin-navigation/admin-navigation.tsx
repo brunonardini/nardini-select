@@ -67,12 +67,10 @@ const groups = [
 function currentHref(
   pathname: string,
   hrefs: readonly string[],
-): string | null {
-  return (
-    hrefs
-      .filter((href) => pathname === href || pathname.startsWith(href + '/'))
-      .sort((a, b) => b.length - a.length)[0] ?? null
-  );
+): string | undefined {
+  return hrefs
+    .filter((href) => pathname === href || pathname.startsWith(href + '/'))
+    .sort((a, b) => b.length - a.length)[0];
 }
 
 type Props = {

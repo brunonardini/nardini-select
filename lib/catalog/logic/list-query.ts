@@ -76,9 +76,13 @@ export function parseProductQuery(
           ? 'asc'
           : DEFAULTS.direction,
     page: /^\d{1,6}$/.test(page) && Number(page) >= 1 ? Number(page) : 1,
-    pageSize:
-      PRODUCT_PAGE_SIZES.find((item) => item === size) ?? DEFAULTS.pageSize,
+    pageSize: productPageSize(size),
   };
+}
+
+/** A listed page size, or the default one. */
+export function productPageSize(size: number): PageSize {
+  return PRODUCT_PAGE_SIZES.find((item) => item === size) ?? DEFAULTS.pageSize;
 }
 
 /** Listing address for a query; default values stay out of it. */

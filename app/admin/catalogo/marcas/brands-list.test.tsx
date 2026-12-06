@@ -57,6 +57,14 @@ describe('BrandsList', { timeout: 30_000 }, () => {
     expect(screen.queryByRole('button', { name: 'Nova marca' })).toBeNull();
   });
 
+  it('lists brands without actions for viewers', () => {
+    renderList(brands, false);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(
+      screen.queryByRole('button', { name: 'Ações de Campo Manso' }),
+    ).toBeNull();
+  });
+
   it('creates a brand', async () => {
     save.mockResolvedValueOnce({ ok: true, id: 'new-id' });
     renderList();

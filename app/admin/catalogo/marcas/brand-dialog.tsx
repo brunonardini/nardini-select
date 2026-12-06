@@ -34,7 +34,7 @@ export function BrandDialog({
     // The dialog renders through a portal; keep the submit out of a parent form.
     event.preventDefault();
     event.stopPropagation();
-    const name = String(new FormData(event.currentTarget).get('name') ?? '');
+    const name = String(new FormData(event.currentTarget).get('name'));
     setPending(true);
     try {
       const result = await saveBrandAction({ id: brand?.id ?? null, name });
@@ -51,14 +51,7 @@ export function BrandDialog({
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      label={title}
-      title={title}
-    >
+    <Dialog open onOpenChange={() => onClose()} label={title} title={title}>
       <form
         className="dialog-form"
         onSubmit={submit}

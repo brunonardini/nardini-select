@@ -709,11 +709,9 @@ export function ProductForm({
       {pendingType ? (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) {
-              setPendingType(null);
-              setTypeKey((key) => key + 1);
-            }
+          onOpenChange={() => {
+            setPendingType(null);
+            setTypeKey((key) => key + 1);
           }}
           label="Mudar o tipo"
           title={`Mudar para ${typeLabel(pendingType.type)}?`}

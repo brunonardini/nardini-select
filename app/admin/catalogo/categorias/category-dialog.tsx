@@ -47,10 +47,10 @@ export function CategoryDialog({
     event.preventDefault();
     event.stopPropagation();
     const data = new FormData(event.currentTarget);
-    const parent = String(data.get('parentId') ?? NONE);
+    const parent = String(data.get('parentId'));
     const input = {
       id: category?.id ?? null,
-      name: String(data.get('name') ?? ''),
+      name: String(data.get('name')),
       parentId: parent === NONE ? null : parent,
       isActive,
     };
@@ -70,14 +70,7 @@ export function CategoryDialog({
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      label={title}
-      title={title}
-    >
+    <Dialog open onOpenChange={() => onClose()} label={title} title={title}>
       <form
         className="dialog-form"
         onSubmit={submit}

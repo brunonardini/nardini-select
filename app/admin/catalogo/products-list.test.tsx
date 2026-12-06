@@ -144,6 +144,23 @@ describe('ProductsList', { timeout: 30_000 }, () => {
     );
   });
 
+  it('changes the page size from the first page', async () => {
+    renderList({ result: { items: [product], total: 30, page: 1 } });
+    await pick('Por página', '24');
+    expect(push).toHaveBeenLastCalledWith('/admin/catalogo?por_pagina=24');
+  });
+
+  it('leaves unchosen filters out of the address', async () => {
+    renderList({ query: parseProductQuery({ ordem: 'nome' }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Aplicar filtros' }),
+    );
+    expect(push).toHaveBeenLastCalledWith(
+      '/admin/catalogo?ordem=nome&direcao=asc',
+    );
+  });
+
   it('offers to clear an empty search', async () => {
     renderList({
       query: parseProductQuery({ busca: 'nada' }),

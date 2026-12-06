@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -67,5 +67,18 @@ describe('enterToNextField', () => {
     await userEvent.click(only);
     await userEvent.keyboard('{Enter}');
     expect(only).toHaveFocus();
+  });
+
+  it('lets Enter confirm an input method composition', () => {
+    render(
+      <form onKeyDown={enterToNextField}>
+        <input aria-label="Nome" />
+        <input aria-label="Sobrenome" />
+      </form>,
+    );
+    const name = screen.getByRole('textbox', { name: 'Nome' });
+    name.focus();
+    fireEvent.keyDown(name, { key: 'Enter', isComposing: true });
+    expect(name).toHaveFocus();
   });
 });

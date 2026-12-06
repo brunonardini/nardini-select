@@ -159,9 +159,7 @@ export function CategoriesList({
       {deleting ? (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
+          onOpenChange={() => setDeleting(null)}
           intent="delete"
           label="Excluir categoria"
           title="Excluir categoria"

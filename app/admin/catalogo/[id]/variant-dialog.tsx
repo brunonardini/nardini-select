@@ -137,14 +137,7 @@ export function VariantDialog({
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      label={title}
-      title={title}
-    >
+    <Dialog open onOpenChange={() => onClose()} label={title} title={title}>
       <form
         className="dialog-form variant-form"
         onSubmit={submit}

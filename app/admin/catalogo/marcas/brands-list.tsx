@@ -131,9 +131,7 @@ export function BrandsList({
       {deleting ? (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
+          onOpenChange={() => setDeleting(null)}
           intent="delete"
           label="Excluir marca"
           title="Excluir marca"

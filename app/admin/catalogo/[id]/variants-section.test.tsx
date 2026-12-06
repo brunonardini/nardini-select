@@ -192,6 +192,23 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
     });
   });
 
+  it('leaves a newer option empty and the dog weight optional without size', async () => {
+    renderSection({
+      options: [{ id: 'cor', name: 'Cor' }],
+      variants: [variant()],
+    });
+    await menu(0, 'Editar');
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Editar variante',
+    });
+    expect(within(dialog).getByRole('textbox', { name: 'Cor' })).toHaveValue(
+      '',
+    );
+    expect(
+      within(dialog).queryByText('Obrigatório com a opção Tamanho.'),
+    ).toBeNull();
+  });
+
   it('shows field and form errors in the dialog', async () => {
     save
       .mockResolvedValueOnce({

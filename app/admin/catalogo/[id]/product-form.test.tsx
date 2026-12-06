@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/toast/toast';
 
-import { saveProductAction } from '../actions';
+import { saveProductAction, saveVariantAction } from '../actions';
 import { saveCategoryAction } from '../categorias/actions';
 import { saveBrandAction } from '../marcas/actions';
 import { PRODUCT_ID, product, SIZE_ID } from './fixtures';
@@ -404,6 +404,99 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(
       screen.queryByRole('button', { name: 'Remover campo 1' }),
     ).toBeNull();
+  });
+
+  it('keeps stored dosage values, other personalization rows and returns', async () => {
+    save.mockResolvedValueOnce({ ok: true, version: 5 });
+    renderForm(
+      product({
+        dosage: [
+          {
+            weightMinKg: '0',
+            weightMaxKg: '10',
+            amountMin: '1',
+            amountMax: '2',
+            amountUnit: '',
+            lifeStage: 'adulto',
+          },
+        ],
+        personalization: [
+          { label: 'Nome', maxLength: '10', required: true },
+          { label: 'Data', maxLength: '8', required: false },
+        ],
+      }),
+    );
+    const range = screen.getByRole('group', { name: 'Faixa 1' });
+    expect(
+      within(range).getByRole('combobox', { name: 'Fase de vida' }),
+    ).toHaveTextContent('Adulto');
+    expect(
+      within(range).getByRole('combobox', { name: 'Unidade' }),
+    ).toHaveTextContent('gramas por dia');
+    await userEvent.click(
+      within(range).getByRole('combobox', { name: 'Fase de vida' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Todas' }, { timeout: 5000 }),
+    );
+    const first = screen.getByRole('group', { name: 'Campo 1' });
+    await userEvent.type(
+      within(first).getByRole('textbox', { name: 'Rótulo do campo' }),
+      ' do cão',
+    );
+    const madeToOrder = screen.getByRole('checkbox', {
+      name: 'Feito sob encomenda',
+    });
+    await userEvent.click(madeToOrder);
+    await userEvent.click(madeToOrder);
+    expect(
+      screen.getByRole('checkbox', { name: 'Aceita devolução' }),
+    ).not.toBeChecked();
+    await saveForm();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(payload()).toMatchObject({
+      madeToOrder: false,
+      returnable: false,
+      dosage: [expect.objectContaining({ lifeStage: '' })],
+      personalization: [
+        { label: 'Nome do cão', maxLength: '10', required: true },
+        { label: 'Data', maxLength: '8', required: false },
+      ],
+    });
+  });
+
+  it('treats an unknown stored type as Outro', () => {
+    renderForm(product({ productType: 'antigo' }));
+    expect(
+      screen.queryByRole('combobox', { name: 'Tipo de alimento' }),
+    ).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Composição' })).toBeNull();
+  });
+
+  it('saves the product on the version a variant dialog left', async () => {
+    vi.mocked(saveVariantAction).mockResolvedValueOnce({
+      ok: true,
+      version: 7,
+    });
+    save.mockResolvedValueOnce({ ok: true, version: 8 });
+    renderForm();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Tamanho: M' }),
+    );
+    await userEvent.click(
+      await screen.findByRole(
+        'menuitem',
+        { name: 'Editar' },
+        { timeout: 5000 },
+      ),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Salvar variante' }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await saveForm();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(payload()).toMatchObject({ version: 7 });
   });
 
   it('moves to the next field on Enter instead of saving', async () => {

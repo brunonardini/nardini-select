@@ -209,9 +209,7 @@ export function VariantsSection({
       {removing ? (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) setRemoving(null);
-          }}
+          onOpenChange={() => setRemoving(null)}
           intent="delete"
           label="Excluir variante"
           title="Excluir variante"
