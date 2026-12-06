@@ -1,10 +1,15 @@
+import type { PermissionKey } from '@/lib/permissions/catalog';
+
 import type { AccessOptions } from './access';
 
+/** An entry is admin-only or needs a permission, never both. */
 export type GuardedRoute = {
   file: string;
   allow: AccessOptions['allow'];
-  adminOnly: boolean;
-};
+} & (
+  | { adminOnly: boolean; permission?: undefined }
+  | { adminOnly: false; permission: PermissionKey }
+);
 
 const pendingOrActive = ['pending', 'active'] as const;
 const active = ['active'] as const;

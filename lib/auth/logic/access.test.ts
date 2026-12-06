@@ -21,6 +21,7 @@ function viewer(overrides: Partial<Viewer> = {}): Viewer {
     photo: false,
     roleId: 'a1d00000-0000-4000-8000-000000000002',
     isAdmin: false,
+    grants: [],
     state: 'active',
     termsAcceptedAt: '2026-11-01T00:00:00.000Z',
     sessionCreatedAt: '2026-11-18T14:00:00.000Z',
@@ -143,6 +144,47 @@ describe('decideAccess', () => {
     expect(decideAccess(viewer(), { allow: ['active'] }, NOW)).toEqual({
       kind: 'allow',
     });
+  });
+});
+
+describe('decideAccess with a permission', () => {
+  const edit = { allow: ['active'], permission: 'catalog.edit' } as const;
+
+  it('allows a role that holds the key and the admin role', () => {
+    expect(
+      decideAccess(
+        viewer({ grants: ['catalog.view', 'catalog.edit'] }),
+        edit,
+        NOW,
+      ),
+    ).toEqual({ kind: 'allow' });
+    expect(decideAccess(viewer({ isAdmin: true }), edit, NOW)).toEqual({
+      kind: 'allow',
+    });
+  });
+
+  it('forbids the next request after the role loses the key or the user changes role', () => {
+    expect(
+      decideAccess(viewer({ grants: ['catalog.view'] }), edit, NOW),
+    ).toEqual({ kind: 'forbidden' });
+    expect(
+      decideAccess(
+        viewer({ roleId: 'a1d00000-0000-4000-8000-000000000003', grants: [] }),
+        edit,
+        NOW,
+      ),
+    ).toEqual({ kind: 'forbidden' });
+  });
+
+  it('sends a viewer without a role home and a disabled user to sign-in', () => {
+    expect(
+      decideAccess(
+        viewer({ roleId: null, grants: [], state: 'pending' }),
+        edit,
+        NOW,
+      ),
+    ).toEqual({ kind: 'redirect', to: '/admin' });
+    expect(decideAccess(null, edit, NOW)).toEqual({ kind: 'sign_in' });
   });
 });
 
