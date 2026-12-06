@@ -117,7 +117,7 @@ export function NewProductForm({ action, categories, brands }: Props) {
                 defaultValue=""
                 options={PRODUCT_TYPES.map((type) => ({
                   value: type.key,
-                  label: `${type.label} — ${type.hint}`,
+                  label: type.label,
                 }))}
                 description={TYPE_HINT}
                 error={errors.productType}

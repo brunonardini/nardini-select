@@ -275,7 +275,7 @@ export function ProductForm({
                   defaultValue={form.productType}
                   options={PRODUCT_TYPES.map((item) => ({
                     value: item.key,
-                    label: `${item.label} — ${item.hint}`,
+                    label: item.label,
                   }))}
                   description={TYPE_HINT}
                   onValueChange={chooseType}

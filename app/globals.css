@@ -1324,6 +1324,9 @@ button.button {
   display: grid;
   gap: 16px;
 }
+.dialog-form > .form-fieldset {
+  align-self: stretch;
+}
 .dialog-fields {
   display: grid;
   gap: 16px;

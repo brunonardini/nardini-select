@@ -1,36 +1,12 @@
 export const PRODUCT_TYPES = [
-  {
-    key: 'alimento',
-    label: 'Alimento',
-    hint: 'Alimentação natural, petiscos e mastigáveis.',
-  },
-  {
-    key: 'bem-estar',
-    label: 'Bem-estar',
-    hint: 'Suplementos e florais.',
-  },
-  {
-    key: 'vestivel',
-    label: 'Vestível',
-    hint: 'Coleiras, peitorais, guias e roupas.',
-  },
-  { key: 'brinquedo', label: 'Brinquedo', hint: 'Brinquedos e mordedores.' },
-  {
-    key: 'adestramento',
-    label: 'Adestramento',
-    hint: 'Materiais de adestramento.',
-  },
-  {
-    key: 'acessorio',
-    label: 'Acessório',
-    hint: 'Camas, comedouros, cerâmicas e peças personalizadas.',
-  },
-  { key: 'higiene', label: 'Higiene', hint: 'Higiene e cuidados.' },
-  {
-    key: 'outro',
-    label: 'Outro',
-    hint: 'Itens que não cabem nos outros tipos.',
-  },
+  { key: 'alimento', label: 'Alimento' },
+  { key: 'bem-estar', label: 'Bem-estar' },
+  { key: 'vestivel', label: 'Vestível' },
+  { key: 'brinquedo', label: 'Brinquedo' },
+  { key: 'adestramento', label: 'Adestramento' },
+  { key: 'acessorio', label: 'Acessório' },
+  { key: 'higiene', label: 'Higiene' },
+  { key: 'outro', label: 'Outro' },
 ] as const;
 
 export type ProductType = (typeof PRODUCT_TYPES)[number]['key'];
@@ -42,7 +18,7 @@ const PRODUCT_TYPE_KEYS = PRODUCT_TYPES.map((type) => type.key) as [
 
 /** Shown under the type field: regulated veterinary products have no type. */
 export const TYPE_HINT =
-  'Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
+  'Alimento inclui petiscos e mastigáveis; bem-estar, suplementos e florais; vestível, coleiras, peitorais, guias e roupas; acessório, camas e comedouros. Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
 
 export function isProductType(value: string): value is ProductType {
   return PRODUCT_TYPE_KEYS.includes(value as ProductType);
