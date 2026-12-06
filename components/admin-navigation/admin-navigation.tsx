@@ -1,11 +1,19 @@
 'use client';
 
+import { Collapsible } from '@base-ui/react/collapsible';
 import { Dialog } from '@base-ui/react/dialog';
 import { Popover } from '@base-ui/react/popover';
 import { Tooltip } from '@base-ui/react/tooltip';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
 import { adminActionFont } from '@/app/fonts';
 import { Avatar } from '@/components/avatar/avatar';
@@ -14,23 +22,58 @@ import { IconButton } from '@/components/icon-button/icon-button';
 
 import styles from './admin-navigation.module.css';
 
-const destinations = [
-  { href: '/admin', label: 'Início', icon: 'home', show: 'all' },
+type Destination = {
+  href: string;
+  label: string;
+  icon: ComponentProps<typeof Icon>['name'];
+};
+
+const home: Destination = { href: '/admin', label: 'Início', icon: 'home' };
+
+/** Destinations in collapsible groups, each shown to whoever may open it. */
+const groups = [
   {
-    href: '/admin/catalogo',
+    key: 'catalog',
     label: 'Catálogo',
-    icon: 'catalog',
     show: 'catalog',
+    links: [
+      { href: '/admin/catalogo', label: 'Produtos', icon: 'catalog' },
+      {
+        href: '/admin/catalogo/categorias',
+        label: 'Categorias',
+        icon: 'category',
+      },
+      { href: '/admin/catalogo/marcas', label: 'Marcas', icon: 'brand' },
+    ],
   },
-  { href: '/admin/usuarios', label: 'Usuários', icon: 'users', show: 'admin' },
-  { href: '/admin/papeis', label: 'Papéis', icon: 'roles', show: 'admin' },
   {
-    href: '/admin/auditoria',
-    label: 'Auditoria',
-    icon: 'history',
+    key: 'admin',
+    label: 'Administração',
     show: 'admin',
+    links: [
+      { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
+      { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
+      { href: '/admin/auditoria', label: 'Auditoria', icon: 'history' },
+    ],
   },
-] as const;
+] as const satisfies readonly {
+  key: string;
+  label: string;
+  show: 'catalog' | 'admin';
+  links: readonly Destination[];
+}[];
+
+/** The destination whose address is the longest prefix of the page. */
+function currentHref(
+  pathname: string,
+  hrefs: readonly string[],
+): string | null {
+  return (
+    hrefs
+      .filter((href) => pathname === href || pathname.startsWith(href + '/'))
+      .sort((a, b) => b.length - a.length)[0] ?? null
+  );
+}
 
 type Props = {
   pathname: string;
@@ -59,31 +102,55 @@ function Links({
   compact?: boolean;
   onSelect?: () => void;
 }) {
-  const links = destinations.filter(
+  const shown = groups.filter(
     ({ show }) =>
-      show === 'all' ||
       (show === 'catalog' && catalog) ||
       (show === 'admin' && access === 'administrator'),
   );
-  return links.map(({ href, label, icon }) => {
-    const current =
-      pathname === href ||
-      (href !== '/admin' && pathname.startsWith(href + '/'));
-    return (
-      <Link
-        key={href}
-        href={href}
-        onNavigate={onSelect}
-        onClick={pathname === href ? onSelect : undefined}
-        className={styles.destination}
-        aria-current={current ? 'page' : undefined}
-        title={compact ? label : undefined}
-      >
-        <Icon name={icon} />
-        <span className={compact ? 'sr-only' : undefined}>{label}</span>
-      </Link>
-    );
-  });
+  const current = currentHref(pathname, [
+    home.href,
+    ...shown.flatMap((group) => group.links.map((link) => link.href)),
+  ]);
+  const link = ({ href, label, icon }: Destination) => (
+    <Link
+      key={href}
+      href={href}
+      onNavigate={onSelect}
+      onClick={pathname === href ? onSelect : undefined}
+      className={styles.destination}
+      aria-current={current === href ? 'page' : undefined}
+      title={compact ? label : undefined}
+    >
+      <Icon name={icon} />
+      <span className={compact ? 'sr-only' : undefined}>{label}</span>
+    </Link>
+  );
+  return (
+    <>
+      {link(home)}
+      {shown.map((group) =>
+        compact ? (
+          <div key={group.key} className={styles.compactGroup}>
+            {group.links.map(link)}
+          </div>
+        ) : (
+          <Collapsible.Root
+            key={group.key}
+            defaultOpen
+            className={styles.group}
+          >
+            <Collapsible.Trigger className={styles.groupTrigger}>
+              {group.label}
+              <Icon name="chevron" className={styles.groupChevron} />
+            </Collapsible.Trigger>
+            <Collapsible.Panel className={styles.groupPanel}>
+              {group.links.map(link)}
+            </Collapsible.Panel>
+          </Collapsible.Root>
+        ),
+      )}
+    </>
+  );
 }
 
 function MobileDrawer({
