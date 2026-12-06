@@ -1449,6 +1449,18 @@ button.button {
 .text-field-input {
   position: relative;
 }
+/* The control fills the row; an action IconButton sits centered beside it. */
+.text-field-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.text-field-row > .text-field-input,
+.text-field-row > .select-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .text-field-leading-icon {
   position: absolute;
   inset-inline-start: 14px;

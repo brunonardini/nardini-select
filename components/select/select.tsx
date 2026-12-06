@@ -1,6 +1,7 @@
 'use client';
 
 import { Field } from '@base-ui/react/field';
+import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 
 import { Icon } from '@/components/icon/icon';
@@ -31,6 +32,11 @@ type Props = {
   disabledReason?: string;
   /** Called with the chosen value, for choices that apply at once. */
   onValueChange?: (value: string) => void;
+  /**
+   * An IconButton beside the trigger (for example, create a related
+   * record). It stays aligned with the trigger whatever the messages below.
+   */
+  action?: ReactNode;
 };
 
 /** Single-choice field that submits its value with the surrounding form. */
@@ -46,6 +52,7 @@ export function SelectField({
   disabled = false,
   disabledReason,
   onValueChange,
+  action,
 }: Props) {
   return (
     <Field.Root
@@ -65,14 +72,17 @@ export function SelectField({
         <BaseSelect.Label className="text-field-label">
           {label}
         </BaseSelect.Label>
-        <BaseSelect.Trigger
-          className="select-trigger"
-          id={id}
-          aria-invalid={error ? true : undefined}
-        >
-          <BaseSelect.Value placeholder={placeholder} />
-          <Icon name="chevron" className="select-chevron" />
-        </BaseSelect.Trigger>
+        <div className="text-field-row">
+          <BaseSelect.Trigger
+            className="select-trigger"
+            id={id}
+            aria-invalid={error ? true : undefined}
+          >
+            <BaseSelect.Value placeholder={placeholder} />
+            <Icon name="chevron" className="select-chevron" />
+          </BaseSelect.Trigger>
+          {action}
+        </div>
         <BaseSelect.Portal>
           <BaseSelect.Positioner className="select-positioner" sideOffset={4}>
             <BaseSelect.Popup className="select-popup">

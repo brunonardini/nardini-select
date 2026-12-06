@@ -13,6 +13,11 @@ type Props = Omit<ComponentProps<'input'>, 'className'> & {
   disabledReason?: string;
   /** Decorative icon displayed inside the input on the left. */
   leadingIcon?: ReactNode;
+  /**
+   * An IconButton beside the input (remove the row, create a related
+   * record). It stays aligned with the input whatever the messages below.
+   */
+  action?: ReactNode;
 };
 
 /**
@@ -25,6 +30,7 @@ export function TextField({
   description,
   disabledReason,
   leadingIcon,
+  action,
   disabled,
   ...props
 }: Props) {
@@ -35,17 +41,20 @@ export function TextField({
       disabled={disabled}
     >
       <Field.Label className="text-field-label">{label}</Field.Label>
-      <div className="text-field-input">
-        {leadingIcon ? (
-          <span className="text-field-leading-icon" aria-hidden="true">
-            {leadingIcon}
-          </span>
-        ) : null}
-        <Field.Control
-          className="text-field-control"
-          aria-invalid={error ? true : undefined}
-          {...props}
-        />
+      <div className="text-field-row">
+        <div className="text-field-input">
+          {leadingIcon ? (
+            <span className="text-field-leading-icon" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          ) : null}
+          <Field.Control
+            className="text-field-control"
+            aria-invalid={error ? true : undefined}
+            {...props}
+          />
+        </div>
+        {action}
       </div>
       <FieldMessages
         description={description}
