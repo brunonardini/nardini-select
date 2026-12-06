@@ -189,6 +189,8 @@ Backoffice forms (see [Admin forms](docs/designs/20261129113313-admin-forms/desi
 - Dialogs that save their own rows (for example product variants) stay on the page and refresh it.
 - Listings put their create button on the right of the page header, like "Novo produto".
 - Destructive or record-creating shortcuts in a card menu (delete, duplicate) open a confirmation dialog first.
+- A button that acts on one field (create a related record next to a select, remove the row a field belongs to) is an `IconButton` whose label is both its accessible name and its `title`. Pass it through the field's `action` prop (`TextField`, `SelectField`), which keeps it centered on the control whatever description or error sits below.
+- Buttons that add a row or open a dialog ("Adicionar opção", "Adicionar campo", "Nova variante") and buttons that act on a group of fields ("Remover faixa 1") keep their text label.
 
 Access:
 
