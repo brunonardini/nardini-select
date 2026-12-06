@@ -74,6 +74,7 @@ footer in this description isn't part of the commit.
 
 - [ ] Migrations are forward-only and safe for the previous release (expand/contract), and `db/schema.d.ts` was regenerated
 - [ ] New private entry points are listed in the guard route table
+- [ ] A module reads another module's tables only through functions the owner exports (ESLint checks the catalog boundary)
 - [ ] New audit actions include their metadata schema
 - [ ] Personal-data changes are reflected in `docs/privacy/backoffice-data-inventory.md`
 - [ ] Production still migrates, then releases, then deploys. Republishing a deploy does not undo a committed migration

@@ -36,6 +36,7 @@ Run `nvm use` at the start of every terminal session, before any `node`, `npm`, 
 | SQL lint       | `npm run db:lint`                                                                                             |
 | Grants         | `npm run db:grants`                                                                                           |
 | Retention      | `npm run db:retain` (deletes expired audit events and invitations as `audit_maintainer`)                      |
+| Search reindex | `npm run catalog:reindex` (rebuilds the product search text after a migration or a manual fix)                |
 
 Testing:
 
@@ -179,6 +180,7 @@ Code:
 
 - Business rules live in `lib/**/logic/` as pure functions with 100% unit coverage. Inputs are passed in: no I/O, clock, or randomness.
 - Code that touches Postgres, Better Auth, Google, Sentry, cookies, or the clock lives in `lib/**/io/`.
+- Each module in `lib/<module>/` owns its tables. Another module may hold a foreign key to them but reads them only through functions the owner exports for it, never with its own queries. ESLint keeps other `lib` modules out of `lib/catalog/io` and keeps the catalog out of other modules' `io` (the database client and the access guard are shared).
 - Route every application use of `localStorage` through [the browser storage module](lib/browser-storage/README.md). It falls back to memory for the current browser document when persistent storage is unavailable.
 
 Access:
