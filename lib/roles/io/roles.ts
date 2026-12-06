@@ -6,6 +6,12 @@ import type { DB } from '@/db/schema';
 import type { AuthorizedContext } from '@/lib/auth/io/guard';
 import { newId } from '@/lib/auth/io/transaction';
 import { getDatabase } from '@/lib/db/io/client';
+import type { PermissionKey } from '@/lib/permissions/catalog';
+import {
+  grantChanges,
+  knownGrants,
+  normalizeGrants,
+} from '@/lib/permissions/logic/check';
 import {
   canDeleteRole,
   canRenameRole,
@@ -50,12 +56,72 @@ export async function listRoles(
   }));
 }
 
+export type RoleDetail = RoleListItem & { permissions: PermissionKey[] };
+
 export async function getRole(
-  _ctx: AuthorizedContext,
+  ctx: AuthorizedContext,
   id: string,
-): Promise<RoleListItem | null> {
-  const roles = await listRoles(_ctx);
-  return roles.find((role) => role.id === id) ?? null;
+): Promise<RoleDetail | null> {
+  const roles = await listRoles(ctx);
+  const role = roles.find((item) => item.id === id);
+  if (!role) return null;
+  const db = await getDatabase();
+  const rows = await db
+    .selectFrom('role_permissions')
+    .select('permission_key')
+    .where('role_id', '=', id)
+    .execute();
+  return {
+    ...role,
+    permissions: knownGrants(rows.map((row) => row.permission_key)),
+  };
+}
+
+async function storedGrants(
+  trx: Transaction<DB>,
+  roleId: string,
+): Promise<string[]> {
+  const rows = await trx
+    .selectFrom('role_permissions')
+    .select('permission_key')
+    .where('role_id', '=', roleId)
+    .execute();
+  return rows.map((row) => row.permission_key);
+}
+
+/**
+ * Replaces the role's keys with the closure of the submitted ones and
+ * records what changed. Returns whether anything changed.
+ */
+async function saveGrants(
+  ctx: AuthorizedContext,
+  trx: Transaction<DB>,
+  roleId: string,
+  submitted: readonly string[],
+): Promise<boolean> {
+  const previous = await storedGrants(trx, roleId);
+  const next = normalizeGrants(previous, submitted);
+  const stale = previous.filter((key) => !next.includes(key as PermissionKey));
+  const missing = next.filter((key) => !previous.includes(key));
+  if (stale.length === 0 && missing.length === 0) return false;
+  if (stale.length > 0) {
+    await trx
+      .deleteFrom('role_permissions')
+      .where('role_id', '=', roleId)
+      .where('permission_key', 'in', stale)
+      .execute();
+  }
+  if (missing.length > 0) {
+    await trx
+      .insertInto('role_permissions')
+      .values(missing.map((key) => ({ role_id: roleId, permission_key: key })))
+      .execute();
+  }
+  const changes = grantChanges(previous, next);
+  if (changes.added.length > 0 || changes.removed.length > 0) {
+    await ctx.audit('role.permissions_changed', roleId, changes);
+  }
+  return true;
 }
 
 async function loadRole(trx: Transaction<DB>, id: string) {
@@ -79,7 +145,7 @@ async function userCount(trx: Transaction<DB>, id: string): Promise<number> {
 export async function createRole(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
-  input: { name: string; now: Date },
+  input: { name: string; permissions: readonly string[]; now: Date },
 ): Promise<MutationResult & { id?: string }> {
   const name = roleName(input.name);
   if (!name)
@@ -101,13 +167,20 @@ export async function createRole(
     return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
   }
   await ctx.audit('role.created', id, { name });
+  await saveGrants(ctx, trx, id, input.permissions);
   return { ok: true, id };
 }
 
-export async function renameRole(
+/** Saves the name and the permissions of a role in one step. */
+export async function updateRole(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
-  input: { id: string; name: string; now: Date },
+  input: {
+    id: string;
+    name: string;
+    permissions: readonly string[];
+    now: Date;
+  },
 ): Promise<MutationResult> {
   const name = roleName(input.name);
   if (!name)
@@ -118,26 +191,36 @@ export async function renameRole(
   if (!canRenameRole({ isSystem: role.is_system })) {
     return { ok: false, reason: 'system', message: ROLE_SYSTEM_MESSAGE };
   }
-  if (sameRoleName(role.name, name)) return { ok: true };
-  // Checked first: a unique violation would abort the whole transaction.
-  const taken = await trx
-    .selectFrom('roles')
-    .select('id')
-    .where(sql<string>`lower(name)`, '=', name.toLowerCase())
-    .where('id', '<>', input.id)
-    .executeTakeFirst();
-  if (taken) {
-    return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
+  const renamed = !sameRoleName(role.name, name);
+  if (renamed) {
+    // Checked first: a unique violation would abort the whole transaction.
+    const taken = await trx
+      .selectFrom('roles')
+      .select('id')
+      .where(sql<string>`lower(name)`, '=', name.toLowerCase())
+      .where('id', '<>', input.id)
+      .executeTakeFirst();
+    if (taken) {
+      return { ok: false, reason: 'taken', message: ROLE_TAKEN_MESSAGE };
+    }
+    await trx
+      .updateTable('roles')
+      .set({ name, updated_at: input.now.toISOString() })
+      .where('id', '=', input.id)
+      .execute();
+    await ctx.audit('role.renamed', input.id, {
+      name,
+      previous_name: role.name,
+    });
   }
-  await trx
-    .updateTable('roles')
-    .set({ name, updated_at: input.now.toISOString() })
-    .where('id', '=', input.id)
-    .execute();
-  await ctx.audit('role.renamed', input.id, {
-    name,
-    previous_name: role.name,
-  });
+  const granted = await saveGrants(ctx, trx, input.id, input.permissions);
+  if (granted && !renamed) {
+    await trx
+      .updateTable('roles')
+      .set({ updated_at: input.now.toISOString() })
+      .where('id', '=', input.id)
+      .execute();
+  }
   return { ok: true };
 }
 

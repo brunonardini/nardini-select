@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { permissionKeys, type PermissionKey } from '@/lib/permissions/catalog';
+
 const uuid = z
   .string()
   .regex(
@@ -7,6 +9,10 @@ const uuid = z
   );
 
 const empty = z.object({}).strict();
+
+const permissionKey = z.enum(
+  permissionKeys as unknown as [PermissionKey, ...PermissionKey[]],
+);
 
 /**
  * Metadata holds ids, enums, and named labels only. Free text about a person
@@ -117,6 +123,18 @@ export const auditCatalog = {
         previous_name: z.string().min(1),
       })
       .strict(),
+  },
+  'role.permissions_changed': {
+    actor: 'admin',
+    entity: 'role',
+    version: 1,
+    metadata: z
+      .object({
+        added: z.array(permissionKey),
+        removed: z.array(permissionKey),
+      })
+      .strict()
+      .refine((value) => value.added.length + value.removed.length > 0),
   },
   'role.deleted': {
     actor: 'admin',

@@ -24,7 +24,12 @@ function renderForm(props: Parameters<typeof RoleForm>[0]) {
   );
 }
 
-const role = { id: 'r1', name: 'estoque', userCount: 2 };
+const role = {
+  id: 'r1',
+  name: 'estoque',
+  userCount: 2,
+  permissions: ['catalog.view' as const],
+};
 
 describe('RoleForm', () => {
   beforeEach(() => push.mockReset());
@@ -99,7 +104,7 @@ describe('RoleForm', () => {
   it('locks the system role and offers only the way back', () => {
     renderForm({
       action: vi.fn<Action>(),
-      role: { id: 'admin', name: 'admin', userCount: 1 },
+      role: { id: 'admin', name: 'admin', userCount: 1, permissions: [] },
       blocked: 'O papel admin não pode ser alterado.',
     });
     expect(screen.getByRole('textbox', { name: 'Nome' })).toBeDisabled();
@@ -110,5 +115,45 @@ describe('RoleForm', () => {
       screen.getByRole('link', { name: 'Voltar à listagem' }),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: /Salvar/ })).toBeNull();
+    for (const checkbox of screen.getAllByRole('checkbox')) {
+      expect(checkbox).toBeChecked();
+      expect(checkbox).toHaveAttribute('aria-disabled', 'true');
+    }
+    expect(
+      screen.getByText('O papel admin tem todas as permissões.'),
+    ).toBeVisible();
+  });
+
+  it('shows the saved permissions and submits the closure', async () => {
+    const action = vi.fn<Action>(async () => ({ ok: true, name: 'estoque' }));
+    renderForm({ action, role });
+    expect(screen.getByRole('group', { name: 'Catálogo' })).toBeVisible();
+    const view = screen.getByRole('checkbox', { name: 'Ver o catálogo' });
+    const edit = screen.getByRole('checkbox', { name: 'Editar o catálogo' });
+    const publish = screen.getByRole('checkbox', {
+      name: 'Publicar produtos',
+    });
+    expect(view).toBeChecked();
+    expect(edit).not.toBeChecked();
+
+    await userEvent.click(view);
+    await userEvent.click(publish);
+    expect(view).toBeChecked();
+    expect(publish).toBeChecked();
+
+    await userEvent.click(edit);
+    await userEvent.click(view);
+    expect(edit).not.toBeChecked();
+    expect(publish).not.toBeChecked();
+
+    await userEvent.click(edit);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    expect(action.mock.calls[0][1].getAll('permissions')).toEqual([
+      'catalog.view',
+      'catalog.edit',
+    ]);
   });
 });
