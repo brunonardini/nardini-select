@@ -1270,6 +1270,17 @@ button.button {
 .multi-checkbox-field[data-disabled] .multi-checkbox-label {
   cursor: not-allowed;
 }
+.text-area-control {
+  min-height: 112px;
+  resize: vertical;
+  field-sizing: content;
+  font: inherit;
+  line-height: 1.5;
+}
+.text-area-control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .price-field-input {
   font-variant-numeric: tabular-nums;
 }
