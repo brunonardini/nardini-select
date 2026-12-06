@@ -14,6 +14,7 @@ import {
   FormSection,
 } from '@/components/form-grid/form-grid';
 import { Icon } from '@/components/icon/icon';
+import { IconButton } from '@/components/icon-button/icon-button';
 import { MultiCheckboxField } from '@/components/multi-checkbox-field/multi-checkbox-field';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { SelectField } from '@/components/select/select';
@@ -428,50 +429,46 @@ export function ProductForm({
             <FormGrid>
               {form.options.map((option, index) => (
                 <FormField key={option.id ?? `new-${index}`} span={6}>
-                  <div className="catalog-row">
-                    <TextField
-                      {...field(`options.${index}`)}
-                      label={`Opção ${index + 1}`}
-                      value={option.name}
-                      onChange={(event) =>
-                        set(
-                          'options',
-                          form.options.map((item, position) =>
-                            position === index
-                              ? { ...item, name: event.target.value }
-                              : item,
-                          ),
-                        )
-                      }
-                      maxLength={40}
-                      description={
-                        index === 0
-                          ? 'Por exemplo Tamanho, Embalagem ou Cor.'
-                          : undefined
-                      }
-                      disabled={disabled}
-                      disabledReason={reason}
-                    />
-                    {canEdit ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="compact"
-                        aria-label={`Remover opção ${index + 1}`}
-                        leadingIcon={<Icon name="trash" />}
-                        onClick={() =>
-                          set(
-                            'options',
-                            form.options.filter(
-                              (_, position) => position !== index,
-                            ),
-                          )
-                        }
-                      >
-                        Remover
-                      </Button>
-                    ) : null}
-                  </div>
+                  <TextField
+                    {...field(`options.${index}`)}
+                    label={`Opção ${index + 1}`}
+                    value={option.name}
+                    onChange={(event) =>
+                      set(
+                        'options',
+                        form.options.map((item, position) =>
+                          position === index
+                            ? { ...item, name: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                    maxLength={40}
+                    description={
+                      index === 0
+                        ? 'Por exemplo Tamanho, Embalagem ou Cor.'
+                        : undefined
+                    }
+                    disabled={disabled}
+                    disabledReason={reason}
+                    action={
+                      canEdit ? (
+                        <IconButton
+                          aria-label={`Remover opção ${index + 1}`}
+                          title={`Remover opção ${index + 1}`}
+                          icon={<Icon name="trash" />}
+                          onClick={() =>
+                            set(
+                              'options',
+                              form.options.filter(
+                                (_, position) => position !== index,
+                              ),
+                            )
+                          }
+                        />
+                      ) : undefined
+                    }
+                  />
                 </FormField>
               ))}
               <FormField>

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
-import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
+import { IconButton } from '@/components/icon-button/icon-button';
 import { SelectField } from '@/components/select/select';
 import { useNotice } from '@/components/toast/toast';
 
@@ -53,7 +53,7 @@ function Choice<T extends { id: string; name: string }>({
   const [creating, setCreating] = useState(false);
 
   return (
-    <div className="catalog-row">
+    <>
       <SelectField
         key={key}
         id={props.id}
@@ -71,18 +71,17 @@ function Choice<T extends { id: string; name: string }>({
         error={props.error}
         disabled={props.disabled}
         disabledReason={props.disabledReason}
+        action={
+          props.canCreate ? (
+            <IconButton
+              aria-label={createLabel}
+              title={createLabel}
+              icon={<Icon name="plus" />}
+              onClick={() => setCreating(true)}
+            />
+          ) : undefined
+        }
       />
-      {props.canCreate ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="compact"
-          leadingIcon={<Icon name="plus" />}
-          onClick={() => setCreating(true)}
-        >
-          {createLabel}
-        </Button>
-      ) : null}
       {creating
         ? dialog(
             () => setCreating(false),
@@ -95,7 +94,7 @@ function Choice<T extends { id: string; name: string }>({
             },
           )
         : null}
-    </div>
+    </>
   );
 }
 
