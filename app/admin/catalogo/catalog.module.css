@@ -29,11 +29,6 @@
     padding: 40px 32px 72px;
   }
 }
-.headerActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .empty {
   display: flex;
   flex-direction: column;

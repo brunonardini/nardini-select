@@ -13,7 +13,7 @@ const EDIT = { allow: ['active'], permission: 'catalog.edit' } as const;
 export async function saveBrandAction(input: {
   id: string | null;
   name: string;
-}): Promise<CatalogResult> {
+}): Promise<CatalogResult<{ id: string }>> {
   const result = await withAction(
     'saveBrand',
     EDIT,

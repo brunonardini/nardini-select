@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/button/button';
 import { Card } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
+import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
@@ -262,6 +263,7 @@ function ProductItem({
 }) {
   const router = useRouter();
   const notice = useNotice();
+  const [confirming, setConfirming] = useState(false);
 
   async function duplicate() {
     const failure = {
@@ -318,11 +320,27 @@ function ProductItem({
                 key: 'duplicate',
                 label: 'Duplicar',
                 icon: 'copy',
-                onClick: () => void duplicate(),
+                onClick: () => setConfirming(true),
               },
             ]
           : []
       }
-    />
+    >
+      {confirming ? (
+        <ConfirmDialog
+          open
+          onOpenChange={setConfirming}
+          label="Duplicar produto"
+          title="Duplicar produto"
+          description={`Cria um rascunho “Cópia de ${product.name}” com os mesmos dados e variantes, sem SKU e sem código de barras.`}
+          confirmLabel="Duplicar produto"
+          fields={{ id: product.id }}
+          action={async () => {
+            setConfirming(false);
+            await duplicate();
+          }}
+        />
+      ) : null}
+    </Card>
   );
 }

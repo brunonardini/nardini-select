@@ -1,15 +1,19 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/toast/toast';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 
+import { saveCategoryAction } from '../categorias/actions';
+import { saveBrandAction } from '../marcas/actions';
 import { NewProductForm } from './new-product-form';
 
 const push = vi.fn();
 const router = { push };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('../categorias/actions', () => ({ saveCategoryAction: vi.fn() }));
+vi.mock('../marcas/actions', () => ({ saveBrandAction: vi.fn() }));
 
 type Action = (
   previous: CatalogResult<{ id: string }> | null,
@@ -24,7 +28,10 @@ function renderForm(
     <ToastProvider>
       <NewProductForm
         action={action}
-        categories={[{ id: 'c1', name: 'Petiscos naturais' }]}
+        categories={[
+          { id: 'c1', name: 'Petiscos naturais', parentId: null },
+          { id: 'c2', name: 'Bifes', parentId: 'c1' },
+        ]}
         brands={brands}
       />
     </ToastProvider>,
@@ -76,9 +83,6 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
       },
     }));
     renderForm(action, []);
-    expect(
-      screen.getByText('Cadastre uma marca em Catálogo, Marcas.'),
-    ).toBeVisible();
     await userEvent.click(
       screen.getByRole('button', { name: 'Criar rascunho' }),
     );
@@ -92,6 +96,78 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
     );
     expect(screen.getByText('Corrija os campos indicados.')).toBeVisible();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('creates a category and a brand in place and picks them', async () => {
+    vi.mocked(saveCategoryAction).mockResolvedValueOnce({ ok: true, id: 'c9' });
+    vi.mocked(saveBrandAction).mockResolvedValueOnce({ ok: true, id: 'b9' });
+    const action = vi.fn<Action>(async () => ({ ok: true, id: 'p1' }));
+    renderForm(action);
+    expect(screen.getByRole('combobox', { name: 'Categoria' })).toBeVisible();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Nova categoria' }),
+    );
+    const category = await screen.findByRole('dialog', {
+      name: 'Nova categoria',
+    });
+    await userEvent.type(
+      within(category).getByRole('textbox', { name: 'Nome' }),
+      'Camas',
+    );
+    await userEvent.click(
+      within(category).getByRole('button', { name: 'Salvar categoria' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Nova categoria' }),
+      ).toBeNull(),
+    );
+    expect(
+      screen.getByRole('combobox', { name: 'Categoria' }),
+    ).toHaveTextContent('Camas');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nova marca' }));
+    const brand = await screen.findByRole('dialog', { name: 'Nova marca' });
+    await userEvent.type(
+      within(brand).getByRole('textbox', { name: 'Nome' }),
+      'Trilha',
+    );
+    await userEvent.click(
+      within(brand).getByRole('button', { name: 'Salvar marca' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Nova marca' })).toBeNull(),
+    );
+    expect(screen.getByRole('combobox', { name: 'Marca' })).toHaveTextContent(
+      'Trilha',
+    );
+    expect(await screen.findByText('Marca criada')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Categoria' }));
+    expect(
+      await screen.findByRole('option', { name: '— Bifes' }, { timeout: 5000 }),
+    ).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    expect(action).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Criar rascunho' }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    expect(action.mock.calls[0][1].get('categoryId')).toBe('c9');
+    expect(action.mock.calls[0][1].get('brandId')).toBe('b9');
+  });
+
+  it('closes the create dialog on cancel', async () => {
+    renderForm(vi.fn<Action>());
+    await userEvent.click(screen.getByRole('button', { name: 'Nova marca' }));
+    await userEvent.click(
+      within(
+        await screen.findByRole('dialog', { name: 'Nova marca' }),
+      ).getByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Nova marca' })).toBeNull(),
+    );
   });
 
   it('shows a form-level refusal without links', async () => {

@@ -32,7 +32,7 @@ export default async function ProductPage({
   return (
     <FormPage
       backHref="/admin/catalogo"
-      backLabel="Catálogo"
+      backLabel="Produtos"
       title={product.form.name}
       lede={
         canEdit
@@ -43,9 +43,10 @@ export default async function ProductPage({
       <ProductForm
         key={product.id}
         product={product}
-        categories={categories.map((item) => ({
-          id: item.id,
-          name: item.parentId ? `— ${item.name}` : item.name,
+        categories={categories.map(({ id: categoryId, name, parentId }) => ({
+          id: categoryId,
+          name,
+          parentId,
         }))}
         brands={brands.map(({ id: brandId, name }) => ({ id: brandId, name }))}
         canEdit={canEdit}

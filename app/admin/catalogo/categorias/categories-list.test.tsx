@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -89,7 +89,7 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
   });
 
   it('creates a subcategory', async () => {
-    save.mockResolvedValueOnce({ ok: true });
+    save.mockResolvedValueOnce({ ok: true, id: 'new-id' });
     renderList();
     await userEvent.click(
       screen.getByRole('button', { name: 'Nova categoria' }),
@@ -162,14 +162,45 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
       { ok: false as const, errors: { form: 'Categoria não encontrada.' } },
       'Categoria não encontrada.',
     ],
-    ['a failure', new Error('offline'), 'Tente novamente.'],
-  ])('reports %s in a toast', async (_name, outcome, text) => {
+    [
+      'a failure',
+      new Error('offline'),
+      'Não foi possível salvar. Tente novamente.',
+    ],
+  ])('shows %s in the dialog', async (_name, outcome, text) => {
     if (outcome instanceof Error) save.mockRejectedValueOnce(outcome);
     else save.mockResolvedValueOnce(outcome);
     renderList();
     await menu('Brinquedos', 'Editar');
     await userEvent.click(
       screen.getByRole('button', { name: 'Salvar categoria' }),
+    );
+    expect(
+      within(
+        screen.getByRole('dialog', { name: 'Editar categoria' }),
+      ).getByText(text),
+    ).toBeVisible();
+  });
+
+  it.each([
+    [
+      'a refusal',
+      { ok: false as const, errors: { form: 'Esta categoria tem produtos.' } },
+      'Esta categoria tem produtos.',
+    ],
+    [
+      'a refusal without a message',
+      { ok: false as const, errors: {} },
+      'Tente novamente.',
+    ],
+    ['a failure', new Error('offline'), 'Tente novamente.'],
+  ])('reports %s when deleting', async (_name, outcome, text) => {
+    if (outcome instanceof Error) remove.mockRejectedValueOnce(outcome);
+    else remove.mockResolvedValueOnce(outcome);
+    renderList();
+    await menu('Brinquedos', 'Excluir');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Excluir categoria' }),
     );
     expect(await screen.findByText(text)).toBeVisible();
   });

@@ -44,7 +44,7 @@ export async function saveBrand(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: { id: string | null; name: string; now: Date },
-): Promise<CatalogResult> {
+): Promise<CatalogResult<{ id: string }>> {
   const name = entityName(input.name, BRAND_NAME_MAX);
   if (!name) {
     return refusal(
@@ -110,7 +110,7 @@ export async function saveBrand(
     id = row.id;
   }
   await ctx.audit('catalog.brand_saved', id, {});
-  return { ok: true };
+  return { ok: true, id };
 }
 
 export async function deleteBrand(

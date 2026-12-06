@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -58,7 +58,7 @@ describe('BrandsList', { timeout: 30_000 }, () => {
   });
 
   it('creates a brand', async () => {
-    save.mockResolvedValueOnce({ ok: true });
+    save.mockResolvedValueOnce({ ok: true, id: 'new-id' });
     renderList();
     await userEvent.click(screen.getByRole('button', { name: 'Nova marca' }));
     await userEvent.type(
@@ -101,8 +101,12 @@ describe('BrandsList', { timeout: 30_000 }, () => {
       { ok: false as const, errors: { form: 'Marca não encontrada.' } },
       'Marca não encontrada.',
     ],
-    ['a failure', new Error('offline'), 'Tente novamente.'],
-  ])('reports %s in a toast', async (_name, outcome, text) => {
+    [
+      'a failure',
+      new Error('offline'),
+      'Não foi possível salvar. Tente novamente.',
+    ],
+  ])('shows %s in the dialog', async (_name, outcome, text) => {
     if (outcome instanceof Error) save.mockRejectedValueOnce(outcome);
     else save.mockResolvedValueOnce(outcome);
     renderList();
@@ -110,8 +114,34 @@ describe('BrandsList', { timeout: 30_000 }, () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Salvar marca' }),
     );
+    expect(
+      within(screen.getByRole('dialog', { name: 'Renomear marca' })).getByText(
+        text,
+      ),
+    ).toBeVisible();
+  });
+
+  it.each([
+    [
+      'a refusal',
+      { ok: false as const, errors: { form: 'Esta marca tem produtos.' } },
+      'Esta marca tem produtos.',
+    ],
+    [
+      'a refusal without a message',
+      { ok: false as const, errors: {} },
+      'Tente novamente.',
+    ],
+    ['a failure', new Error('offline'), 'Tente novamente.'],
+  ])('reports %s when deleting', async (_name, outcome, text) => {
+    if (outcome instanceof Error) remove.mockRejectedValueOnce(outcome);
+    else remove.mockResolvedValueOnce(outcome);
+    renderList();
+    await menu('Trilha Curta', 'Excluir');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Excluir marca' }),
+    );
     expect(await screen.findByText(text)).toBeVisible();
-    expect(screen.getByText('Não foi possível salvar')).toBeVisible();
   });
 
   it('deletes an unused brand, or closes on cancel', async () => {

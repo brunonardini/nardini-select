@@ -24,6 +24,13 @@ import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { NAME_MAX } from '@/lib/catalog/logic/product-input';
 import { PRODUCT_TYPES, TYPE_HINT } from '@/lib/catalog/logic/types';
 
+import {
+  BrandChoice,
+  CategoryChoice,
+  type BrandOption,
+  type CategoryOption,
+} from '../catalog-choice';
+
 const LABELS: Record<string, string> = {
   name: 'Nome',
   productType: 'Tipo',
@@ -36,8 +43,8 @@ type Props = {
     previous: CatalogResult<{ id: string }> | null,
     formData: FormData,
   ) => Promise<CatalogResult<{ id: string }>>;
-  categories: { id: string; name: string }[];
-  brands: { id: string; name: string }[];
+  categories: CategoryOption[];
+  brands: BrandOption[];
 };
 
 /** Name, type, category and brand. Saving opens the new draft. */
@@ -123,35 +130,24 @@ export function NewProductForm({ action, categories, brands }: Props) {
                 error={errors.productType}
               />
             </FormField>
-            <FormField span={6}>
-              <SelectField
+            <FormField>
+              <CategoryChoice
                 id="product-categoryId"
-                label="Categoria"
                 name="categoryId"
                 defaultValue=""
-                options={categories.map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                }))}
+                categories={categories}
                 error={errors.categoryId}
+                canCreate
               />
             </FormField>
-            <FormField span={6}>
-              <SelectField
+            <FormField>
+              <BrandChoice
                 id="product-brandId"
-                label="Marca"
                 name="brandId"
                 defaultValue=""
-                options={brands.map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                }))}
-                description={
-                  brands.length === 0
-                    ? 'Cadastre uma marca em Catálogo, Marcas.'
-                    : undefined
-                }
+                brands={brands}
                 error={errors.brandId}
+                canCreate
               />
             </FormField>
           </FormGrid>

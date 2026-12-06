@@ -32,24 +32,16 @@ export default async function CatalogPage({
     <div className={styles.page}>
       <div className={styles.body}>
         <PageHeader
-          title="Catálogo"
+          title="Catálogo de Produtos"
           action={
-            <div className={styles.headerActions}>
-              <Button href="/admin/catalogo/categorias" variant="secondary">
-                Categorias
+            canEdit ? (
+              <Button
+                href="/admin/catalogo/novo"
+                leadingIcon={<Icon name="catalog" />}
+              >
+                Novo produto
               </Button>
-              <Button href="/admin/catalogo/marcas" variant="secondary">
-                Marcas
-              </Button>
-              {canEdit ? (
-                <Button
-                  href="/admin/catalogo/novo"
-                  leadingIcon={<Icon name="catalog" />}
-                >
-                  Novo produto
-                </Button>
-              ) : null}
-            </div>
+            ) : undefined
           }
         />
         <ProductsList

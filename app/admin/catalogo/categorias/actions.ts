@@ -19,7 +19,7 @@ export async function saveCategoryAction(input: {
   name: string;
   parentId: string | null;
   isActive: boolean;
-}): Promise<CatalogResult> {
+}): Promise<CatalogResult<{ id: string }>> {
   const result = await withAction(
     'saveCategory',
     EDIT,

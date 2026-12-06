@@ -47,11 +47,17 @@ import {
   type ProductType,
 } from '@/lib/catalog/logic/types';
 
-import { duplicateProductAction, saveProductAction } from '../actions';
+import { saveProductAction } from '../actions';
+import {
+  BrandChoice,
+  CategoryChoice,
+  type BrandOption,
+  type CategoryOption,
+} from '../catalog-choice';
 import { VariantsSection } from './variants-section';
 
 type Form = Omit<ProductInput, 'confirmTypeChange'>;
-type Option = { id: string; name: string };
+const LISTING = '/admin/catalogo';
 
 const READ_ONLY = 'Seu papel pode ver o catálogo, sem alterar.';
 const NONE = 'nenhum';
@@ -91,8 +97,8 @@ export function ProductForm({
   canEdit,
 }: {
   product: ProductDetail;
-  categories: Option[];
-  brands: Option[];
+  categories: CategoryOption[];
+  brands: BrandOption[];
   canEdit: boolean;
 }) {
   const router = useRouter();
@@ -152,15 +158,12 @@ export function ProductForm({
         confirmTypeChange,
       });
       if (result.ok) {
-        setVersion(result.version);
-        setErrors({});
-        setConfirmTypeChange(false);
         notice({
           variant: 'success',
           title: 'Alterações salvas',
           description: `O produto ${form.name.trim()} foi atualizado.`,
         });
-        router.refresh();
+        router.push(LISTING);
       } else {
         setErrors(result.errors);
         requestAnimationFrame(() => summary.current?.focus());
@@ -173,32 +176,6 @@ export function ProductForm({
       });
     } finally {
       setPending(false);
-    }
-  }
-
-  async function duplicate() {
-    try {
-      const result = await duplicateProductAction(product.id);
-      if (result.ok) {
-        notice({
-          variant: 'success',
-          title: 'Produto duplicado',
-          description: 'A cópia é um rascunho sem SKU e sem código de barras.',
-        });
-        router.push(`/admin/catalogo/${result.id}`);
-        return;
-      }
-      notice({
-        variant: 'danger',
-        title: 'Não foi possível duplicar',
-        description: Object.values(result.errors)[0] ?? 'Tente novamente.',
-      });
-    } catch {
-      notice({
-        variant: 'danger',
-        title: 'Não foi possível duplicar',
-        description: 'Tente novamente.',
-      });
     }
   }
 
@@ -287,34 +264,28 @@ export function ProductForm({
                   }
                 />
               </FormField>
-              <FormField span={6}>
-                <SelectField
+              <FormField>
+                <CategoryChoice
                   {...field('categoryId')}
-                  label="Categoria"
                   name="categoryId"
                   defaultValue={form.categoryId}
-                  options={categories.map((item) => ({
-                    value: item.id,
-                    label: item.name,
-                  }))}
+                  categories={categories}
                   onValueChange={(value) => set('categoryId', value)}
                   disabled={disabled}
                   disabledReason={reason}
+                  canCreate={canEdit}
                 />
               </FormField>
-              <FormField span={6}>
-                <SelectField
+              <FormField>
+                <BrandChoice
                   {...field('brandId')}
-                  label="Marca"
                   name="brandId"
                   defaultValue={form.brandId}
-                  options={brands.map((item) => ({
-                    value: item.id,
-                    label: item.name,
-                  }))}
+                  brands={brands}
                   onValueChange={(value) => set('brandId', value)}
                   disabled={disabled}
                   disabledReason={reason}
+                  canCreate={canEdit}
                 />
               </FormField>
               <FormField>
@@ -684,21 +655,16 @@ export function ProductForm({
             </FormGrid>
           </FormSection>
         </fieldset>
-        {canEdit ? (
-          <FormActions>
-            <Button
-              type="button"
-              variant="secondary"
-              leadingIcon={<Icon name="copy" />}
-              onClick={() => void duplicate()}
-            >
-              Duplicar produto
-            </Button>
+        <FormActions>
+          <Button href={LISTING} variant="secondary">
+            {canEdit ? 'Cancelar' : 'Voltar à listagem'}
+          </Button>
+          {canEdit ? (
             <Button type="submit" loading={pending} loadingLabel="Salvando…">
               Salvar alterações
             </Button>
-          </FormActions>
-        ) : null}
+          ) : null}
+        </FormActions>
       </form>
 
       <VariantsSection
@@ -707,7 +673,8 @@ export function ProductForm({
         productType={type}
         savedType={product.form.productType}
         options={product.form.options.filter(
-          (option): option is Option => option.id !== null,
+          (option): option is { id: string; name: string } =>
+            option.id !== null,
         )}
         optionsChanged={
           JSON.stringify(form.options) !== JSON.stringify(product.form.options)

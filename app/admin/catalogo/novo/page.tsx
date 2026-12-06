@@ -18,15 +18,16 @@ export default async function NewProductPage() {
   return (
     <FormPage
       backHref="/admin/catalogo"
-      backLabel="Catálogo"
+      backLabel="Produtos"
       title="Novo produto"
       lede="Comece com o nome, o tipo, a categoria e a marca. O restante entra na página do produto."
     >
       <NewProductForm
         action={createProductAction}
-        categories={categories.map((item) => ({
-          id: item.id,
-          name: item.parentId ? `— ${item.name}` : item.name,
+        categories={categories.map(({ id: categoryId, name, parentId }) => ({
+          id: categoryId,
+          name,
+          parentId,
         }))}
         brands={brands.map(({ id, name }) => ({ id, name }))}
       />

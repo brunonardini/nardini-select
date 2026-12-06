@@ -44,30 +44,24 @@ test('an editor creates, edits and duplicates a product', async ({
   await setRole(adminId, ADMIN_ROLE_ID);
   await signInAs(page, adminId);
   try {
-    await page.goto('/admin/catalogo/marcas');
-    await page.getByRole('button', { name: 'Nova marca' }).click();
-    await page
-      .getByRole('dialog', { name: 'Nova marca' })
-      .getByRole('textbox', { name: 'Nome' })
-      .fill(`Marca ${token}`);
-    await page.getByRole('button', { name: 'Salvar marca' }).click();
-    await expect(toast(page, 'Marca salva')).toBeVisible();
-
-    await page.goto('/admin/catalogo');
-    await page.getByRole('link', { name: 'Novo produto' }).click();
+    await page.goto('/admin/catalogo/novo');
     await page.getByRole('textbox', { name: 'Nome' }).fill(`Petisco ${token}`);
     await pick(page, 'Tipo', /^Alimento/);
     await pick(page, 'Categoria', 'Petiscos naturais');
-    await pick(page, 'Marca', `Marca ${token}`);
+    // A brand created from the form is chosen at once.
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    const brandDialog = page.getByRole('dialog', { name: 'Nova marca' });
+    await brandDialog
+      .getByRole('textbox', { name: 'Nome' })
+      .fill(`Marca ${token}`);
+    await brandDialog.getByRole('button', { name: 'Salvar marca' }).click();
+    await expect(brandDialog).toHaveCount(0);
+    await expect(
+      page.getByRole('combobox', { name: 'Marca', exact: true }),
+    ).toHaveText(`Marca ${token}`);
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
     await expect(page).toHaveURL(PRODUCT_URL);
     const productUrl = page.url();
-
-    await page
-      .getByRole('textbox', { name: 'Por que escolhemos' })
-      .fill('Um ingrediente só.');
-    await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(toast(page, 'Alterações salvas')).toBeVisible();
 
     await page.getByRole('button', { name: 'Nova variante' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nova variante' });
@@ -79,26 +73,37 @@ test('an editor creates, edits and duplicates a product', async ({
     await dialog.getByRole('button', { name: 'Salvar variante' }).click();
     await expect(toast(page, 'Variante salva')).toBeVisible();
     await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(productUrl);
     await expect(page.getByText(`E2E-${token}`.toUpperCase())).toBeVisible();
 
-    // The dialog saved a new version; the main form keeps working.
+    // The dialog saved a new version; the main form keeps working and
+    // returns to the listing.
+    await page
+      .getByRole('textbox', { name: 'Por que escolhemos' })
+      .fill('Um ingrediente só.');
     await page.getByRole('textbox', { name: 'Descrição' }).fill('Desidratado.');
-    const saved = page.waitForResponse(
-      (reply) => reply.request().method() === 'POST',
-    );
     await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await saved;
-    await expect(page.getByText(STALE)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/admin\/catalogo$/);
+    await expect(toast(page, 'Alterações salvas')).toBeVisible();
 
-    await page.reload();
+    await page.goto(productUrl);
     await expect(page.getByRole('textbox', { name: 'Descrição' })).toHaveValue(
       'Desidratado.',
     );
     await expect(
       page.getByRole('textbox', { name: 'Por que escolhemos' }),
     ).toHaveValue('Um ingrediente só.');
+    await page.getByRole('link', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/\/admin\/catalogo$/);
 
-    await page.getByRole('button', { name: 'Duplicar produto' }).click();
+    await page
+      .getByRole('button', { name: `Ações de Petisco ${token}` })
+      .click();
+    await page.getByRole('menuitem', { name: 'Duplicar' }).click();
+    await page
+      .getByRole('dialog', { name: 'Duplicar produto' })
+      .getByRole('button', { name: 'Duplicar produto' })
+      .click();
     await expect(page).toHaveURL(PRODUCT_URL);
     await expect(page).not.toHaveURL(productUrl);
     await expect(
@@ -193,7 +198,7 @@ test('a viewer role sees no edit controls, and a removed grant changes nothing',
     if (await drawer.isVisible()) await drawer.click();
     await page
       .getByRole('navigation', { name: 'Administração' })
-      .getByRole('link', { name: 'Catálogo' })
+      .getByRole('link', { name: 'Produtos' })
       .click();
     await expect(page).toHaveURL(/\/admin\/catalogo$/);
     await expect(page.getByRole('link', { name: 'Novo produto' })).toHaveCount(

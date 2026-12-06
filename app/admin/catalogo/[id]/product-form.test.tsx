@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/toast/toast';
 
-import { duplicateProductAction, saveProductAction } from '../actions';
+import { saveProductAction } from '../actions';
+import { saveCategoryAction } from '../categorias/actions';
+import { saveBrandAction } from '../marcas/actions';
 import { PRODUCT_ID, product, SIZE_ID } from './fixtures';
 import { errorLabel, fieldId, ProductForm } from './product-form';
 
@@ -12,15 +14,15 @@ const push = vi.fn();
 const refresh = vi.fn();
 const router = { push, refresh };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('../categorias/actions', () => ({ saveCategoryAction: vi.fn() }));
+vi.mock('../marcas/actions', () => ({ saveBrandAction: vi.fn() }));
 vi.mock('../actions', () => ({
   saveProductAction: vi.fn(),
-  duplicateProductAction: vi.fn(),
   saveVariantAction: vi.fn(),
   removeVariantAction: vi.fn(),
 }));
 
 const save = vi.mocked(saveProductAction);
-const duplicate = vi.mocked(duplicateProductAction);
 
 function renderForm(detail = product(), canEdit = true) {
   render(
@@ -29,8 +31,8 @@ function renderForm(detail = product(), canEdit = true) {
         <ProductForm
           product={detail}
           categories={[
-            { id: 'c1', name: 'Petiscos naturais' },
-            { id: 'c2', name: 'Brinquedos' },
+            { id: 'c1', name: 'Petiscos naturais', parentId: null },
+            { id: 'c2', name: 'Brinquedos', parentId: null },
           ]}
           brands={[
             { id: 'b1', name: 'Campo Manso' },
@@ -76,7 +78,6 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     push.mockReset();
     refresh.mockReset();
     save.mockReset();
-    duplicate.mockReset();
   });
 
   it('edits every section of a food product and saves', async () => {
@@ -195,7 +196,7 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     );
 
     await saveForm();
-    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/catalogo'));
     expect(payload()).toMatchObject({
       id: PRODUCT_ID,
       version: 4,
@@ -405,38 +406,58 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     ).toBeNull();
   });
 
-  it('duplicates the product and opens the copy', async () => {
-    duplicate.mockResolvedValueOnce({ ok: true, id: 'copy' });
+  it('cancels back to the listing without saving', () => {
     renderForm();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Duplicar produto' }),
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveAttribute(
+      'href',
+      '/admin/catalogo',
     );
-    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith('/admin/catalogo/copy'),
-    );
-    expect(await screen.findByText('Produto duplicado')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Duplicar produto' }),
+    ).toBeNull();
   });
 
-  it.each([
-    [
-      'a refusal',
-      { ok: false as const, errors: { form: 'Produto não encontrado.' } },
-      'Produto não encontrado.',
-    ],
-    [
-      'a refusal without a message',
-      { ok: false as const, errors: {} },
-      'Tente novamente.',
-    ],
-    ['a failure', new Error('offline'), 'Tente novamente.'],
-  ])('reports %s when duplicating', async (_name, outcome, text) => {
-    if (outcome instanceof Error) duplicate.mockRejectedValueOnce(outcome);
-    else duplicate.mockResolvedValueOnce(outcome);
+  it('creates a brand in place and saves it on the product', async () => {
+    vi.mocked(saveBrandAction).mockResolvedValueOnce({ ok: true, id: 'b9' });
+    save.mockResolvedValueOnce({ ok: true, version: 5 });
+    renderForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Nova marca' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nova marca' });
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: 'Nome' }),
+      'Trilha',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Salvar marca' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Nova marca' })).toBeNull(),
+    );
+    expect(save).not.toHaveBeenCalled();
+    await saveForm();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(payload()).toMatchObject({ brandId: 'b9' });
+  });
+
+  it('creates a category in place', async () => {
+    vi.mocked(saveCategoryAction).mockResolvedValueOnce({ ok: true, id: 'c9' });
     renderForm();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Duplicar produto' }),
+      screen.getByRole('button', { name: 'Nova categoria' }),
     );
-    expect(await screen.findByText(text)).toBeVisible();
-    expect(push).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Nova categoria',
+    });
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: 'Nome' }),
+      'Camas',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Salvar categoria' }),
+    );
+    expect(await screen.findByText('Categoria criada')).toBeVisible();
+    expect(
+      screen.getByRole('combobox', { name: 'Categoria' }),
+    ).toHaveTextContent('Camas');
   });
 });

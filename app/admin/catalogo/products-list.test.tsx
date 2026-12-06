@@ -54,6 +54,16 @@ async function pick(label: string, option: string) {
   );
 }
 
+async function confirmCopy() {
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Duplicar produto',
+  });
+  expect(dialog).toHaveTextContent('Cópia de Bifinho de frango');
+  await userEvent.click(
+    within(dialog).getByRole('button', { name: 'Duplicar produto' }),
+  );
+}
+
 describe('ProductsList', { timeout: 30_000 }, () => {
   beforeEach(() => {
     push.mockReset();
@@ -172,6 +182,7 @@ describe('ProductsList', { timeout: 30_000 }, () => {
         { timeout: 5000 },
       ),
     );
+    await confirmCopy();
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith('/admin/catalogo/copy-id'),
     );
@@ -204,9 +215,36 @@ describe('ProductsList', { timeout: 30_000 }, () => {
         { timeout: 5000 },
       ),
     );
+    await confirmCopy();
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByText('Não foi possível duplicar')).toBeVisible();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('duplicates nothing when the confirmation is canceled', async () => {
+    renderList();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Bifinho de frango' }),
+    );
+    await userEvent.click(
+      await screen.findByRole(
+        'menuitem',
+        { name: 'Duplicar' },
+        { timeout: 5000 },
+      ),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Duplicar produto',
+    });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Duplicar produto' }),
+      ).toBeNull(),
+    );
+    expect(duplicate).not.toHaveBeenCalled();
   });
 
   it('hides edit controls from viewers', () => {

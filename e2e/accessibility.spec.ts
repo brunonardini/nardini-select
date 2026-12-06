@@ -307,10 +307,19 @@ test('catalog pages and dialogs have no detectable violations', async ({
     expect(await scan(page)).toEqual([]);
     await page.getByRole('button', { name: 'Filtros', exact: true }).click();
     await settled('Filtrar produtos');
+    await page
+      .getByRole('region', { name: 'Resultados' })
+      .getByRole('button', { name: /^Ações de / })
+      .first()
+      .click();
+    await page.getByRole('menuitem', { name: 'Duplicar' }).click();
+    await settled('Duplicar produto');
     await page.goto('/admin/catalogo?busca=nada-encontrado');
     expect(await scan(page)).toEqual([]);
     await page.goto('/admin/catalogo/novo');
     expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Nova categoria' }).click();
+    await settled('Nova categoria');
     await page.goto('/admin/catalogo/categorias');
     expect(await scan(page)).toEqual([]);
     await page.getByRole('button', { name: 'Nova categoria' }).click();

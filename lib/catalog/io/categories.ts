@@ -89,7 +89,7 @@ export async function saveCategory(
     isActive: boolean;
     now: Date;
   },
-): Promise<CatalogResult> {
+): Promise<CatalogResult<{ id: string }>> {
   const name = entityName(input.name, CATEGORY_NAME_MAX);
   if (!name) {
     return refusal(
@@ -178,7 +178,7 @@ export async function saveCategory(
     id = row.id;
   }
   await ctx.audit('catalog.category_saved', id, {});
-  return { ok: true };
+  return { ok: true, id };
 }
 
 /** Swaps a category with its neighbor among siblings. */
