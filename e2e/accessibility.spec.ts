@@ -287,6 +287,61 @@ test('admin management pages and dialogs have no detectable violations', async (
   }
 });
 
+test('catalog pages and dialogs have no detectable violations', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  const settled = async (name: string) => {
+    const dialog = page.getByRole('dialog', { name });
+    await expect(dialog).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  };
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    await page.goto('/admin/catalogo');
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await settled('Filtrar produtos');
+    await page.goto('/admin/catalogo?busca=nada-encontrado');
+    expect(await scan(page)).toEqual([]);
+    await page.goto('/admin/catalogo/novo');
+    expect(await scan(page)).toEqual([]);
+    await page.goto('/admin/catalogo/categorias');
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Nova categoria' }).click();
+    await settled('Nova categoria');
+    await page.goto('/admin/catalogo/marcas');
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Nova marca' }).click();
+    await settled('Nova marca');
+
+    for (const name of [
+      'Bifinho de frango desidratado',
+      'Peitoral H acolchoado',
+    ]) {
+      await page.goto(`/admin/catalogo?busca=${encodeURIComponent(name)}`);
+      await page
+        .getByRole('region', { name: 'Resultados' })
+        .getByRole('link', { name })
+        .click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+    }
+    await page.getByRole('button', { name: 'Nova variante' }).click();
+    await settled('Nova variante');
+    await page.getByRole('button', { name: /^Ações de Tamanho: P/ }).click();
+    await page.getByRole('menuitem', { name: 'Editar' }).click();
+    await settled('Editar variante');
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
 test('the user listing has no violations on a portrait tablet', async ({
   page,
 }, testInfo) => {
