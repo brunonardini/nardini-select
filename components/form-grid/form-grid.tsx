@@ -2,17 +2,23 @@ import type { ReactNode } from 'react';
 
 import styles from './form-grid.module.css';
 
-/** Titled group of fields, separated from the next group by a rule. */
+/**
+ * Titled group of fields, separated from the next group by a rule. The
+ * optional description says what the fields are for.
+ */
 export function FormSection({
   title,
+  description,
   children,
 }: {
   title: string;
+  description?: string;
   children: ReactNode;
 }) {
   return (
     <section className={styles.section}>
       <h2 className={styles.title}>{title}</h2>
+      {description ? <p className={styles.description}>{description}</p> : null}
       {children}
     </section>
   );

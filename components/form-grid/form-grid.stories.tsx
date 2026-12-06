@@ -37,7 +37,10 @@ function Sample() {
           </FormField>
         </FormGrid>
       </FormSection>
-      <FormSection title="Acesso">
+      <FormSection
+        title="Acesso"
+        description="O papel decide o que a pessoa pode ver e alterar no painel."
+      >
         <FormGrid>
           <FormField span={6}>
             <SelectField
@@ -102,6 +105,11 @@ export const Desktop: Story = {
       .getByRole('textbox', { name: 'Nome completo' })
       .closest('[data-span]')?.parentElement as HTMLElement;
     await expect(columns(grid)).toBe(12);
+    await expect(
+      canvas.getByText(
+        'O papel decide o que a pessoa pode ver e alterar no painel.',
+      ),
+    ).toBeVisible();
   },
 };
 

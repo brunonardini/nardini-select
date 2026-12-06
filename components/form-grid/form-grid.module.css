@@ -8,6 +8,15 @@
   font-size: 1.3125rem;
   line-height: 1.15;
 }
+.title:has(+ .description) {
+  margin-bottom: 6px;
+}
+.description {
+  max-width: 72ch;
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
 .frame {
   container-type: inline-size;
 }
