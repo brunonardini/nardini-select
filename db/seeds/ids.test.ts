@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ADMIN_ROLE_ID,
+  CATEGORY_IDS,
   WORKER_SLOTS,
   workerUserId,
   type SeedUserState,
@@ -24,6 +25,20 @@ describe('seed ids', () => {
       'utf8',
     );
     expect(sql).toContain(ADMIN_ROLE_ID);
+  });
+
+  it('uses the category ids and slugs inserted by the catalog migration', () => {
+    const sql = readFileSync(
+      path.join(
+        process.cwd(),
+        'db/migrations/20261206120000_create_catalog.sql',
+      ),
+      'utf8',
+    );
+    for (const [slug, id] of Object.entries(CATEGORY_IDS)) {
+      expect(sql).toContain(`('${id}', `);
+      expect(sql).toContain(`'${slug}'`);
+    }
   });
 
   it('gives every worker slot a distinct user id per state', () => {

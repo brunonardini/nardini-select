@@ -18,6 +18,18 @@ export const CANCELED_INVITATION_ID = 'a1d20000-0000-4000-8000-000000000003';
 
 export const USED_INVITATION_ID = 'a1d20000-0000-4000-8000-000000000004';
 
+/** The eight categories the catalog migration inserts, by slug. */
+export const CATEGORY_IDS = {
+  'materiais-de-adestramento': 'a1d30000-0000-4000-8000-000000000001',
+  'petiscos-naturais': 'a1d30000-0000-4000-8000-000000000002',
+  'alimentacao-natural': 'a1d30000-0000-4000-8000-000000000003',
+  brinquedos: 'a1d30000-0000-4000-8000-000000000004',
+  'higiene-e-cuidados': 'a1d30000-0000-4000-8000-000000000005',
+  'comedouros-e-acessorios': 'a1d30000-0000-4000-8000-000000000006',
+  passeio: 'a1d30000-0000-4000-8000-000000000007',
+  'suplementos-e-bem-estar': 'a1d30000-0000-4000-8000-000000000008',
+} as const;
+
 export const WORKER_SLOTS = [0, 1, 2, 3] as const;
 
 export type SeedUserState = 'no-role' | 'approved' | 'disabled' | 'anonymized';

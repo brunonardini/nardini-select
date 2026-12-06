@@ -8,6 +8,7 @@ import {
 import type { DB } from '../schema';
 
 import { seedBase } from './base.ts';
+import { seedCatalog } from './catalog.ts';
 import { seedFake } from './fake.ts';
 import { seedTestUsers } from './test-users.ts';
 
@@ -38,6 +39,7 @@ try {
 
   await db.transaction().execute(async (trx) => {
     await seedBase(trx);
+    await seedCatalog(trx);
     if (profile === 'test') {
       await seedTestUsers(trx);
       await seedFake(trx);

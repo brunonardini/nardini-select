@@ -21,6 +21,8 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
+export type Numeric = ColumnType<string, number | string, number | string>;
+
 export interface AuditEvents {
   action: string;
   actor_id: string;
@@ -34,6 +36,44 @@ export interface AuditEvents {
   trace_id: string | null;
 }
 
+export interface Brands {
+  created_at: Generated<string>;
+  id: Generated<string>;
+  name: string;
+  slug: string;
+  updated_at: Generated<string>;
+}
+
+export interface Categories {
+  created_at: Generated<string>;
+  id: Generated<string>;
+  is_active: Generated<boolean>;
+  name: string;
+  parent_id: string | null;
+  position: Generated<number>;
+  slug: string;
+  updated_at: Generated<string>;
+}
+
+export interface DosageRows {
+  amount_max: Numeric;
+  amount_min: Numeric;
+  amount_unit: string;
+  id: Generated<string>;
+  life_stage: string | null;
+  position: Generated<number>;
+  product_id: string;
+  weight_max_kg: Numeric;
+  weight_min_kg: Numeric;
+}
+
+export interface FoodNutrients {
+  nutrient_key: string;
+  position: Generated<number>;
+  product_id: string;
+  value: Numeric;
+}
+
 export interface Invitations {
   canceled_at: string | null;
   created_at: Generated<string>;
@@ -44,6 +84,100 @@ export interface Invitations {
   token_hash: Buffer;
   used_at: string | null;
   used_by_user_id: string | null;
+}
+
+export interface LabelDetails {
+  classification: string | null;
+  composition: Generated<string>;
+  energy_kcal_per_kg: number | null;
+  manufacturer_cnpj: string | null;
+  manufacturer_name: string | null;
+  product_id: string;
+  storage_after_opening: string | null;
+  storage_after_opening_hours: number | null;
+  usage_notes: string | null;
+  warnings: string | null;
+  yield_days: number | null;
+}
+
+export interface PersonalizationFields {
+  id: Generated<string>;
+  label: string;
+  max_length: number;
+  position: Generated<number>;
+  product_id: string;
+  required: Generated<boolean>;
+}
+
+export interface ProductFacets {
+  facet_key: string;
+  product_id: string;
+  value_key: string;
+}
+
+export interface ProductOptions {
+  id: Generated<string>;
+  name: string;
+  position: Generated<number>;
+  product_id: string;
+}
+
+export interface ProductOptionValues {
+  id: Generated<string>;
+  option_id: string;
+  position: Generated<number>;
+  product_id: string;
+  value: string;
+}
+
+export interface Products {
+  activated_at: string | null;
+  archived_at: string | null;
+  brand_id: string;
+  care: string | null;
+  category_id: string;
+  country_of_origin: string | null;
+  created_at: Generated<string>;
+  curator_note: Generated<string>;
+  description: Generated<string>;
+  id: Generated<string>;
+  lead_time_days: number | null;
+  made_to_order: Generated<boolean>;
+  mapa_registration: string | null;
+  material: string | null;
+  name: string;
+  product_type: string;
+  returnable: Generated<boolean>;
+  search_text: Generated<string>;
+  slug: string;
+  status: Generated<string>;
+  updated_at: Generated<string>;
+  version: Generated<number>;
+}
+
+export interface ProductVariants {
+  box_height_mm: number | null;
+  box_length_mm: number | null;
+  box_width_mm: number | null;
+  capacity_ml: number | null;
+  created_at: Generated<string>;
+  dog_weight_max_kg: Numeric | null;
+  dog_weight_min_kg: Numeric | null;
+  gtin: string | null;
+  height_cm: Numeric | null;
+  id: Generated<string>;
+  is_active: Generated<boolean>;
+  length_cm: Numeric | null;
+  net_content: number | null;
+  net_content_unit: string | null;
+  position: Generated<number>;
+  price_cents: number;
+  product_id: string;
+  shipping_weight_g: number | null;
+  sku: string | null;
+  units_per_pack: Generated<number>;
+  updated_at: Generated<string>;
+  width_cm: Numeric | null;
 }
 
 export interface RolePermissions {
@@ -105,6 +239,23 @@ export interface Users {
   updated_at: Generated<string>;
 }
 
+export interface VariantFit {
+  back_max_cm: Numeric | null;
+  back_min_cm: Numeric | null;
+  chest_max_cm: Numeric | null;
+  chest_min_cm: Numeric | null;
+  neck_max_cm: Numeric | null;
+  neck_min_cm: Numeric | null;
+  variant_id: string;
+}
+
+export interface VariantOptionValues {
+  option_id: string;
+  option_value_id: string;
+  product_id: string;
+  variant_id: string;
+}
+
 export interface Verifications {
   created_at: Generated<string>;
   expires_at: string;
@@ -116,12 +267,25 @@ export interface Verifications {
 
 export interface DB {
   "audit.events": AuditEvents;
+  brands: Brands;
+  categories: Categories;
+  dosage_rows: DosageRows;
+  food_nutrients: FoodNutrients;
   invitations: Invitations;
+  label_details: LabelDetails;
+  personalization_fields: PersonalizationFields;
+  product_facets: ProductFacets;
+  product_option_values: ProductOptionValues;
+  product_options: ProductOptions;
+  product_variants: ProductVariants;
+  products: Products;
   role_permissions: RolePermissions;
   roles: Roles;
   schema_migrations: SchemaMigrations;
   sessions: Sessions;
   user_accounts: UserAccounts;
   users: Users;
+  variant_fit: VariantFit;
+  variant_option_values: VariantOptionValues;
   verifications: Verifications;
 }
