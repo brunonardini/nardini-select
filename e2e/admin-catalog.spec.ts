@@ -118,6 +118,27 @@ test('an editor creates, edits and duplicates a product', async ({
   }
 });
 
+test('an empty new product stays on the form with its errors', async ({
+  page,
+}, testInfo) => {
+  const adminId = slotUser(testInfo.parallelIndex, 'approved');
+  await setRole(adminId, ADMIN_ROLE_ID);
+  await signInAs(page, adminId);
+  try {
+    await page.goto('/admin/catalogo/novo');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page.getByText('Corrija os campos indicados.')).toBeVisible();
+    for (const name of ['Nome', 'Tipo', 'Categoria', 'Marca']) {
+      await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText('Escolha uma categoria.')).toBeVisible();
+    await expect(page.getByText('Escolha uma marca.')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/catalogo\/novo$/);
+  } finally {
+    await setRole(adminId, ATENDIMENTO_ROLE_ID);
+  }
+});
+
 test('a stale save from a second session is refused', async ({
   browser,
 }, testInfo) => {

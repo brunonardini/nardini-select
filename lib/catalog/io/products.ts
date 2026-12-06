@@ -34,6 +34,7 @@ import {
   type ProductType,
 } from '@/lib/catalog/logic/types';
 import { getDatabase } from '@/lib/db/io/client';
+import { isUuid } from '@/lib/users/logic/rules';
 
 import {
   bumpVersion,
@@ -423,17 +424,22 @@ export async function createProduct(
   if (!name) errors.name = `Informe um nome de até ${NAME_MAX} caracteres.`;
   if (!isProductType(input.productType))
     errors.productType = 'Escolha um tipo.';
-  const category = await trx
-    .selectFrom('categories')
-    .select('id')
-    .where('id', '=', input.categoryId)
-    .executeTakeFirst();
+  // An empty or malformed id never reaches Postgres, which would reject it.
+  const category = isUuid(input.categoryId)
+    ? await trx
+        .selectFrom('categories')
+        .select('id')
+        .where('id', '=', input.categoryId)
+        .executeTakeFirst()
+    : undefined;
   if (!category) errors.categoryId = 'Escolha uma categoria.';
-  const brand = await trx
-    .selectFrom('brands')
-    .select('id')
-    .where('id', '=', input.brandId)
-    .executeTakeFirst();
+  const brand = isUuid(input.brandId)
+    ? await trx
+        .selectFrom('brands')
+        .select('id')
+        .where('id', '=', input.brandId)
+        .executeTakeFirst()
+    : undefined;
   if (!brand) errors.brandId = 'Escolha uma marca.';
   if (!name || Object.keys(errors).length > 0) return { ok: false, errors };
 
