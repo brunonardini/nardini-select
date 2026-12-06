@@ -5,7 +5,7 @@ import { requirePage } from '@/lib/auth/io/guard';
 import { getRole } from '@/lib/roles/io/roles';
 import { canRenameRole, ROLE_SYSTEM_MESSAGE } from '@/lib/roles/logic/rules';
 
-import { saveRoleName } from '../actions';
+import { saveRole } from '../actions';
 import { RoleForm } from '../role-form';
 
 export default async function RolePage({
@@ -23,11 +23,16 @@ export default async function RolePage({
       backHref="/admin/papeis"
       backLabel="Papéis"
       title={role.name}
-      lede="Edite os dados do papel."
+      lede="Edite o nome e as permissões do papel."
     >
       <RoleForm
-        action={saveRoleName}
-        role={{ id: role.id, name: role.name, userCount: role.userCount }}
+        action={saveRole}
+        role={{
+          id: role.id,
+          name: role.name,
+          userCount: role.userCount,
+          permissions: role.permissions,
+        }}
         blocked={canRenameRole(role) ? null : ROLE_SYSTEM_MESSAGE}
       />
     </FormPage>

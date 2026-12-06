@@ -34,6 +34,10 @@ const metadata: Record<AuditAction, Record<string, unknown>> = {
   'invitation.canceled': {},
   'role.created': { name: 'atendimento' },
   'role.renamed': { name: 'loja', previous_name: 'atendimento' },
+  'role.permissions_changed': {
+    added: ['catalog.view', 'catalog.edit'],
+    removed: ['catalog.publish'],
+  },
   'role.deleted': { name: 'loja' },
 };
 
@@ -46,6 +50,21 @@ describe('audit catalog', () => {
     }
     expect(() =>
       parseAuditMetadata('bootstrap.claimed', { note: 'free text' }),
+    ).toThrow();
+  });
+
+  it('accepts only known keys and a real change for role permissions', () => {
+    expect(() =>
+      parseAuditMetadata('role.permissions_changed', {
+        added: ['orders.read'],
+        removed: [],
+      }),
+    ).toThrow();
+    expect(() =>
+      parseAuditMetadata('role.permissions_changed', {
+        added: [],
+        removed: [],
+      }),
     ).toThrow();
   });
 
@@ -120,6 +139,28 @@ describe('renderAudit', () => {
       "excluiu o papel 'loja'",
     );
     expect(renderAudit('role.deleted', {}, {})).toBe("excluiu o papel ''");
+    expect(
+      renderAudit(
+        'role.permissions_changed',
+        {
+          added: ['catalog.view', 'catalog.edit'],
+          removed: ['catalog.publish'],
+        },
+        {},
+      ),
+    ).toBe(
+      "alterou as permissões de um papel: concedeu 'Ver o catálogo', 'Editar o catálogo'; removeu 'Publicar produtos'",
+    );
+    expect(
+      renderAudit(
+        'role.permissions_changed',
+        { added: [], removed: ['old.key', 3] },
+        {},
+      ),
+    ).toBe("alterou as permissões de um papel: removeu 'old.key'");
+    expect(renderAudit('role.permissions_changed', { added: 'x' }, {})).toBe(
+      'alterou as permissões de um papel',
+    );
     expect(renderKnownAudit('seed.fixed', {}, {})).toBe('registrou um evento');
     expect(renderKnownAudit('user.deleted', {}, {})).toBe('excluiu um usuário');
     expect(

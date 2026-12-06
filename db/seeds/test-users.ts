@@ -35,27 +35,11 @@ const ACCEPTED = {
   privacy_notice_acknowledged_at: CREATED_AT,
 };
 
-export async function seedFixed(db: Database): Promise<void> {
-  await db
-    .insertInto('roles')
-    .values([
-      {
-        id: ATENDIMENTO_ROLE_ID,
-        name: 'atendimento',
-        is_system: false,
-        created_at: CREATED_AT,
-        updated_at: CREATED_AT,
-      },
-      {
-        id: ESTOQUE_ROLE_ID,
-        name: 'estoque',
-        is_system: false,
-        created_at: CREATED_AT,
-        updated_at: CREATED_AT,
-      },
-    ])
-    .execute();
-
+/**
+ * Users in every state, invitations, and an audit event, with fixed IDs
+ * and tokens the E2E tests rely on. Only the test database gets them.
+ */
+export async function seedTestUsers(db: Database): Promise<void> {
   await db
     .insertInto('users')
     .values({

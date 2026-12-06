@@ -6,17 +6,17 @@ The controller is Nardini Select, the shop in Resende, RJ, Brazil. The legal bas
 
 The published notice is `/admin/privacidade` and the terms are `/admin/termos`, both at version `2026-11-20`. Legal review of those texts and the processor agreements stay in the internal risk register. They still block the production-data gate: no real data of anyone other than the owner is stored in production until that register is clear and this milestone is live.
 
-| Data | Purpose | Legal basis | Retention | Stored in | Processors |
-| --- | --- | --- | --- | --- | --- |
-| Full name, display name, email | Identify the user and show who acted | V | Until anonymized | Neon (US) | Neon, Netlify |
-| Google account ID | Sign-in | V | Until anonymized | Neon (US) | Neon, Google |
-| Photo URL | Show the user's picture | V | Until changed or anonymized | Neon (US) | Neon, Google |
-| Session (token, dates) | Keep the user signed in | V | 12 h idle, 7 days max, deleted on logout, disable, delete, and anonymize | Neon (US) | Neon |
-| Invited, registered, last sign-in, disabled, anonymized dates | Manage access | V | Until anonymized | Neon (US) | Neon |
-| Terms and notice versions and dates | Prove acceptance and acknowledgment | V and II | Until anonymized | Neon (US) | Neon |
-| Invitation (full name typed by an admin) | Let the invited person join | V (preliminary steps) and IX | 7 days, whatever the status | Neon (US) | Neon |
-| Audit events (actor UUID, action, entity, metadata) | Security, fraud prevention, accountability | IX and VI | 6 months, plus up to 4 days until the next deletion | Neon (US) | Neon |
-| Error reports (user UUID only, scrubbed) | Fix errors | IX | Sentry plan retention | Sentry (US) | Sentry |
+| Data                                                          | Purpose                                    | Legal basis                  | Retention                                                                | Stored in   | Processors    |
+| ------------------------------------------------------------- | ------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------ | ----------- | ------------- |
+| Full name, display name, email                                | Identify the user and show who acted       | V                            | Until anonymized                                                         | Neon (US)   | Neon, Netlify |
+| Google account ID                                             | Sign-in                                    | V                            | Until anonymized                                                         | Neon (US)   | Neon, Google  |
+| Photo URL                                                     | Show the user's picture                    | V                            | Until changed or anonymized                                              | Neon (US)   | Neon, Google  |
+| Session (token, dates)                                        | Keep the user signed in                    | V                            | 12 h idle, 7 days max, deleted on logout, disable, delete, and anonymize | Neon (US)   | Neon          |
+| Invited, registered, last sign-in, disabled, anonymized dates | Manage access                              | V                            | Until anonymized                                                         | Neon (US)   | Neon          |
+| Terms and notice versions and dates                           | Prove acceptance and acknowledgment        | V and II                     | Until anonymized                                                         | Neon (US)   | Neon          |
+| Invitation (full name typed by an admin)                      | Let the invited person join                | V (preliminary steps) and IX | 7 days, whatever the status                                              | Neon (US)   | Neon          |
+| Audit events (actor UUID, action, entity, metadata)           | Security, fraud prevention, accountability | IX and VI                    | 6 months, plus up to 4 days until the next deletion                      | Neon (US)   | Neon          |
+| Error reports (user UUID only, scrubbed)                      | Fix errors                                 | IX                           | Sentry plan retention                                                    | Sentry (US) | Sentry        |
 
 `email_verified` and `photo_source` are account flags stored with the user until anonymization. They are not free text and they are not a separate purpose.
 
@@ -26,16 +26,18 @@ The published notice is `/admin/privacidade` and the terms are `/admin/termos`, 
 
 `/admin/usuarios/[id]` shows the same fields plus display name and invitation, sign-up and last-access dates, and lets an administrator edit the full name and role together in one save. It adds no purpose and no storage; the existing audit events record each change.
 
+`/admin/papeis/[id]` lets an administrator choose a role's permissions. Permission keys describe what a role may do, not a person, so they are not personal data. Each change is recorded as the audit event `role.permissions_changed`, whose metadata holds only the keys added and removed. It falls under the audit events entry above: same purpose, legal basis and retention.
+
 Anonymization is irreversible. An administrator types the disabled user's full name. The action clears full name, display name, photo, and the linked Google account, replaces the email with `anonymized+<id>@invalid`, deletes sessions, clears the full name on an invitation that user consumed, and sets `anonymized_at`. The UUID and the audit rows stay. The interface shows "Usuário removido". A user who already acted in the audit log is not deleted.
 
 ## Browser storage
 
 The browser does not store personal data for the backoffice. It stores only:
 
-| Key | Value | Purpose |
-| --- | --- | --- |
+| Key                                       | Value                        | Purpose                              |
+| ----------------------------------------- | ---------------------------- | ------------------------------------ |
 | `nardini-select:admin-users:page-size:v1` | Page size `6`, `12`, or `24` | How many people the users list shows |
-| `nardini-select:admin-nav:v1` | `collapsed` or `expanded` | Whether the sidebar is collapsed |
+| `nardini-select:admin-nav:v1`             | `collapsed` or `expanded`    | Whether the sidebar is collapsed     |
 
 ## Where the data lives
 

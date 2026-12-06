@@ -183,7 +183,8 @@ Code:
 
 Access:
 
-- Every private entry point is listed in the guard route table. The guard reads the role on each request.
+- Every private entry point is listed in the guard route table, as admin-only or with one permission key, never both. The guard reads the role and its permissions on each request.
+- Permission keys live only in `lib/permissions/catalog.ts`, with their pt-BR labels and the keys each one requires; the role form saves only those keys.
 - Do not cache role or permission data in the session or the cookie.
 
 Privacy:

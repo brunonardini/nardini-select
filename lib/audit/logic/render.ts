@@ -1,3 +1,5 @@
+import { permissionLabel } from '@/lib/permissions/logic/check';
+
 import { auditCatalog, type AuditAction } from './actions';
 
 const REMOVED = 'Usuário removido';
@@ -9,6 +11,26 @@ function person(name: string | null | undefined): string {
 
 function label(value: unknown): string {
   return typeof value === 'string' ? value : '';
+}
+
+function permissionList(value: unknown): string {
+  if (!Array.isArray(value)) return '';
+  return value
+    .filter((key): key is string => typeof key === 'string')
+    .map((key) => `'${permissionLabel(key)}'`)
+    .join(', ');
+}
+
+function permissionChanges(metadata: Record<string, unknown>): string {
+  const added = permissionList(metadata.added);
+  const removed = permissionList(metadata.removed);
+  const parts = [
+    added ? `concedeu ${added}` : '',
+    removed ? `removeu ${removed}` : '',
+  ].filter(Boolean);
+  return parts.length > 0
+    ? `alterou as permissões de um papel: ${parts.join('; ')}`
+    : 'alterou as permissões de um papel';
 }
 
 function roleLabel(value: unknown): string {
@@ -51,6 +73,8 @@ export function renderAudit(
       return `criou o papel '${label(metadata.name)}'`;
     case 'role.renamed':
       return `renomeou o papel '${label(metadata.previous_name)}' para '${label(metadata.name)}'`;
+    case 'role.permissions_changed':
+      return permissionChanges(metadata);
     case 'role.deleted':
       return `excluiu o papel '${label(metadata.name)}'`;
   }

@@ -23,6 +23,16 @@ describe('route table', () => {
     ).toEqual(['terms_outdated']);
   });
 
+  it('lists each file once and never sets both adminOnly and a permission', () => {
+    const files = guardedRoutes.map((route) => route.file);
+    expect(new Set(files).size).toBe(files.length);
+    for (const route of guardedRoutes) {
+      expect(route.adminOnly && Boolean(route.permission), route.file).toBe(
+        false,
+      );
+    }
+  });
+
   it('does not list the acceptance page as public', () => {
     expect(publicAdminFiles).not.toContain('app/admin/termos/aceitar/page.tsx');
     expect(publicAdminFiles).toContain('app/admin/entrar/page.tsx');

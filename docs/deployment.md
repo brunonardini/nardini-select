@@ -5,9 +5,11 @@
 | Environment | Database | Where it runs | Data |
 | --- | --- | --- | --- |
 | Production | Neon project `nardini-select`, database `nardini_prod` | Netlify production context | Real, after the production-data gate |
-| Preview | Neon project `nardini-select-stg`, database `nardini_stg` | Netlify alias `staging`, deploy-preview context, after the `preview-approval` hold | Fake seed data |
-| Development | Docker Postgres 18, database `nardini_dev` | `npm run dev` | Fake seed data |
-| Test | Docker locally, Postgres 18 service container in CircleCI, database `nardini_test` | Playwright | Fake seed data |
+| Preview | Neon project `nardini-select-stg`, database `nardini_stg` | Netlify alias `staging`, deploy-preview context, after the `preview-approval` hold | Base seed data, no users |
+| Development | Docker Postgres 18, database `nardini_dev` | `npm run dev` | Base seed data, no users |
+| Test | Docker locally, Postgres 18 service container in CircleCI, database `nardini_test` | Playwright | Base and test seed data, including users |
+
+`npm run db:seed` inserts the base data (the `atendimento` and `estoque` roles) in every seed database. Only `nardini_test` also gets the test users, invitations, and audit events, which the E2E tests use. In `nardini_dev` and `nardini_stg`, `users` stays empty after a seed, so the first Google sign-in with `BOOTSTRAP_ADMIN_EMAIL` becomes the admin.
 
 Local and CI databases are created by `npm run db:provision`. Preview and production databases are created in Neon. Netlify does not build from Git. Two settings do that. In Project configuration, Developer settings, Build settings, Build status is Stopped builds, so a push does not start a build and does not leave a canceled deploy. `netlify.toml` sets `ignore` to `exit 0` as the backup. The CLI does not run that command. It runs only if builds are active again, including after the repository is relinked, and then that Git build is canceled. CircleCI deploys production and, after a manual approval, the `staging` alias. `netlify deploy` builds on the CircleCI machine and uploads the result. Do not pass `--remote`: that asks Netlify to build, and a stopped site refuses it.
 
@@ -71,7 +73,7 @@ When semantic-release creates a version, it writes `release/version`. `deploy-pr
 
 ## Preview
 
-On a branch of this repository other than `main`, the `preview` workflow runs on its own. It does not wait for `validate`, and it is not a required status check. `preview-setup` checks out the branch and installs dependencies. `preview-approval` is a manual hold. Approving it, once `preview-setup` has finished, runs `npm run db:reset` against `nardini_stg` (drop `public` and `audit`, reapply schema grants, migrate, and seed), then builds on the CircleCI machine and deploys with `netlify deploy --context deploy-preview --alias staging`. The message is `Preview <branch> <sha>`. There is no `--prod`, no `--remote`, and no `SENTRY_RELEASE`; the preview release is the commit SHA.
+On a branch of this repository other than `main`, the `preview` workflow runs on its own. It does not wait for `validate`, and it is not a required status check. `preview-setup` checks out the branch and installs dependencies. `preview-approval` is a manual hold. Approving it, once `preview-setup` has finished, runs `npm run db:reset` against `nardini_stg` (drop `public` and `audit`, reapply schema grants, migrate, and seed the base data, with no users), then builds on the CircleCI machine and deploys with `netlify deploy --context deploy-preview --alias staging`. The message is `Preview <branch> <sha>`. There is no `--prod`, no `--remote`, and no `SENTRY_RELEASE`; the preview release is the commit SHA.
 
 `preview-migrate` and `preview-deploy` attach that workflow's workspace. The `validate` setup cannot supply it. The workflow does not use a serial group, so two approved previews can reset `nardini_stg` at the same time. The reset refuses any database other than `nardini_dev`, `nardini_test`, and `nardini_stg`.
 

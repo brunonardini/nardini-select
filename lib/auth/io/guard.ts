@@ -23,6 +23,8 @@ import { allowsMutationOrigin } from '@/lib/auth/logic/access';
 import { SESSION_COOKIE_NAME } from '@/lib/auth/logic/session';
 import { getDatabase, transaction } from '@/lib/db/io/client';
 import { PRIVACY_NOTICE_VERSION, TERMS_VERSION } from '@/lib/legal/versions';
+import type { PermissionKey } from '@/lib/permissions/catalog';
+import { knownGrants } from '@/lib/permissions/logic/check';
 import { providerPhotoAvailable } from '@/lib/users/logic/avatar';
 
 import { getAuth } from './server';
@@ -54,7 +56,11 @@ export type AuthorizedContext = {
   ) => Promise<void>;
 };
 
-function toViewer(row: UserRow, sessionCreatedAt: string): Viewer {
+function toViewer(
+  row: UserRow,
+  grants: readonly PermissionKey[],
+  sessionCreatedAt: string,
+): Viewer {
   return {
     id: row.id,
     email: row.email,
@@ -63,6 +69,7 @@ function toViewer(row: UserRow, sessionCreatedAt: string): Viewer {
     photo: providerPhotoAvailable(row.photo_source, row.photo_url),
     roleId: row.role_id,
     isAdmin: row.role_id === ADMIN_ROLE_ID,
+    grants,
     state: viewerState({
       roleId: row.role_id,
       termsVersion: row.terms_version,
@@ -105,6 +112,20 @@ async function loadUser(
     ])
     .where('id', '=', userId)
     .executeTakeFirst();
+}
+
+/** The role's keys as they are now; nothing is cached in the session. */
+async function loadGrants(
+  db: Kysely<DB> | Transaction<DB>,
+  roleId: string | null,
+): Promise<PermissionKey[]> {
+  if (!roleId) return [];
+  const rows = await db
+    .selectFrom('role_permissions')
+    .select('permission_key')
+    .where('role_id', '=', roleId)
+    .execute();
+  return knownGrants(rows.map((row) => row.permission_key));
 }
 
 function createContext(
@@ -151,10 +172,11 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const createdAt = asIso(session.session.createdAt);
   if (!createdAt || !sessionWithinLimit(createdAt, new Date())) return null;
 
-  const row = await loadUser(await getDatabase(), session.user.id);
+  const db = await getDatabase();
+  const row = await loadUser(db, session.user.id);
   if (!row || row.disabled_at || row.anonymized_at) return null;
 
-  const viewer = toViewer(row, createdAt);
+  const viewer = toViewer(row, await loadGrants(db, row.role_id), createdAt);
   Sentry.setUser({ id: viewer.id });
   return viewer;
 });
@@ -189,9 +211,14 @@ export function withAction<T, R>(
         );
         return transaction(async (trx) => {
           const fresh = await loadUser(trx, viewer.id);
-          const current = fresh
-            ? toViewer(fresh, viewer.sessionCreatedAt)
-            : null;
+          const current =
+            fresh && !fresh.disabled_at && !fresh.anonymized_at
+              ? toViewer(
+                  fresh,
+                  await loadGrants(trx, fresh.role_id),
+                  viewer.sessionCreatedAt,
+                )
+              : null;
           const decision = decideAccess(current, options, new Date());
           if (decision.kind !== 'allow' || !current) {
             throw new Error('Access changed before the action committed.');

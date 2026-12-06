@@ -6,6 +6,7 @@ import {
   useActionState,
   useEffect,
   useRef,
+  useState,
   type FormEvent,
 } from 'react';
 
@@ -17,9 +18,16 @@ import {
   FormGrid,
   FormSection,
 } from '@/components/form-grid/form-grid';
+import { MultiCheckboxField } from '@/components/multi-checkbox-field/multi-checkbox-field';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
+import {
+  permissionCatalog,
+  permissionKeys,
+  type PermissionKey,
+} from '@/lib/permissions/catalog';
+import { normalizeGrants } from '@/lib/permissions/logic/check';
 import {
   ROLE_NAME_MAX,
   roleUserCountText,
@@ -28,6 +36,25 @@ import {
 
 const LISTING = '/admin/papeis';
 const NAME_ID = 'role-name';
+const ADMIN_PERMISSIONS = 'O papel admin tem todas as permissões.';
+
+/** Catalog keys grouped by area, in catalog order. */
+const permissionGroups = permissionCatalog.reduce<
+  {
+    title: string;
+    options: { value: string; label: string; description: string }[];
+  }[]
+>((groups, permission) => {
+  const option = {
+    value: permission.key,
+    label: permission.label,
+    description: permission.description,
+  };
+  const group = groups.find((item) => item.title === permission.group);
+  if (group) group.options.push(option);
+  else groups.push({ title: permission.group, options: [option] });
+  return groups;
+}, []);
 
 type Props = {
   action: (
@@ -35,8 +62,13 @@ type Props = {
     formData: FormData,
   ) => Promise<RoleFormResult>;
   /** Present when editing an existing role. */
-  role?: { id: string; name: string; userCount: number };
-  /** Why the name cannot change; null when it can. */
+  role?: {
+    id: string;
+    name: string;
+    userCount: number;
+    permissions: readonly PermissionKey[];
+  };
+  /** Why the role cannot change; null when it can. */
   blocked?: string | null;
 };
 
@@ -48,6 +80,19 @@ export function RoleForm({ action, role, blocked = null }: Props) {
   const summary = useRef<HTMLDivElement>(null);
   const handled = useRef<RoleFormResult | null>(null);
   const editing = Boolean(role);
+  const [grants, setGrants] = useState<readonly string[]>(
+    blocked ? permissionKeys : (role?.permissions ?? []),
+  );
+
+  /** Ticking a key adds what it needs; unticking one removes what needs it. */
+  function changeGroup(groupKeys: readonly string[], next: string[]) {
+    setGrants((current) =>
+      normalizeGrants(current, [
+        ...current.filter((key) => !groupKeys.includes(key)),
+        ...next,
+      ]),
+    );
+  }
 
   useEffect(() => {
     if (!state || handled.current === state) return;
@@ -125,6 +170,26 @@ export function RoleForm({ action, role, blocked = null }: Props) {
                 </ReadOnlyField>
               </FormField>
             ) : null}
+          </FormGrid>
+        </FormSection>
+        <FormSection title="Permissões">
+          <FormGrid>
+            {permissionGroups.map((group) => {
+              const groupKeys = group.options.map((option) => option.value);
+              return (
+                <FormField key={group.title}>
+                  <MultiCheckboxField
+                    legend={group.title}
+                    name="permissions"
+                    options={group.options}
+                    value={grants.filter((key) => groupKeys.includes(key))}
+                    onValueChange={(next) => changeGroup(groupKeys, next)}
+                    disabled={Boolean(blocked)}
+                    disabledReason={blocked ? ADMIN_PERMISSIONS : undefined}
+                  />
+                </FormField>
+              );
+            })}
           </FormGrid>
         </FormSection>
       </fieldset>

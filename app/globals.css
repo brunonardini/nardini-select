@@ -1244,6 +1244,32 @@ button.button {
   opacity: 0.5;
   cursor: not-allowed;
 }
+.multi-checkbox-group {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.multi-checkbox-item {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+}
+.multi-checkbox-label {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.multi-checkbox-description {
+  grid-column: 2;
+}
+.multi-checkbox-field[data-disabled] .multi-checkbox-label {
+  cursor: not-allowed;
+}
 .empty-state {
   display: flex;
   flex-direction: column;

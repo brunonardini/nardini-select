@@ -1,3 +1,6 @@
+import type { PermissionKey } from '@/lib/permissions/catalog';
+import { can } from '@/lib/permissions/logic/check';
+
 export type ViewerState = 'terms_outdated' | 'pending' | 'active';
 
 export type Viewer = {
@@ -9,15 +12,20 @@ export type Viewer = {
   photo: boolean;
   roleId: string | null;
   isAdmin: boolean;
+  /** Permission keys of the viewer's role, read on every request. */
+  grants: readonly PermissionKey[];
   state: ViewerState;
   termsAcceptedAt: string | null;
   sessionCreatedAt: string;
 };
 
+/** An entry is admin-only or needs a permission, never both. */
 export type AccessOptions = {
   allow: readonly ViewerState[];
-  adminOnly?: boolean;
-};
+} & (
+  | { adminOnly?: boolean; permission?: undefined }
+  | { adminOnly?: false; permission: PermissionKey }
+);
 
 export type AccessDecision =
   | { kind: 'sign_in' }
@@ -79,6 +87,9 @@ export function decideAccess(
     return { kind: 'redirect', to: DESTINATION[viewer.state] };
   }
   if (options.adminOnly && !viewer.isAdmin) return { kind: 'forbidden' };
+  if (options.permission && !can(viewer, options.permission)) {
+    return { kind: 'forbidden' };
+  }
   return { kind: 'allow' };
 }
 
