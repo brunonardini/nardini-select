@@ -378,7 +378,10 @@ export function ProductForm({
             </FormGrid>
           </FormSection>
 
-          <FormSection title="Material e cuidados">
+          <FormSection
+            title="Material e cuidados"
+            description="Do que o produto é feito, de onde vem e como cuidar dele com segurança. O registro no MAPA vale para alimentos e suplementos que têm um."
+          >
             <FormGrid>
               <FormField span={6}>
                 <TextField
@@ -431,7 +434,10 @@ export function ProductForm({
             </FormGrid>
           </FormSection>
 
-          <FormSection title="Opções">
+          <FormSection
+            title="Opções"
+            description="O que muda entre as variantes, como Tamanho, Cor ou Embalagem. Cada variante escolhe um valor para cada opção; salve as opções antes de cadastrar as variantes."
+          >
             <FormGrid>
               {form.options.map((option, index) => (
                 <FormField key={option.id ?? `new-${index}`} span={6}>
@@ -564,7 +570,10 @@ export function ProductForm({
             </FormGrid>
           </FormSection>
 
-          <FormSection title="Personalização">
+          <FormSection
+            title="Personalização"
+            description="Os dados que o cliente informa na compra, como o nome a gravar. Um produto personalizado é feito sob encomenda: preencha também Encomenda e devolução."
+          >
             <FormGrid>
               {form.personalization.map((item, index) => {
                 const update = (changes: Partial<typeof item>) =>

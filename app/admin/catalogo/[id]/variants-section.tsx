@@ -81,7 +81,10 @@ export function VariantsSection({
 
   return (
     <div className="catalog-variants">
-      <FormSection title="Variantes">
+      <FormSection
+        title="Variantes"
+        description="Cada variante é uma unidade vendida, com SKU, código de barras, preço e medidas próprias. Ela é salva pelo próprio botão, sem o Salvar alterações do produto."
+      >
         {unsaved && canEdit ? (
           <p className="text-field-description">
             Salve as alterações de tipo e opções antes de editar as variantes.
