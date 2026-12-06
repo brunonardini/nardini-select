@@ -16,8 +16,26 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 20px 24px;
 }
+/*
+ * Each cell spans three rows of the grid (label, control, messages) and
+ * shares them through subgrid, so controls in one row line up whatever
+ * the length of a label or of the text below.
+ */
 .field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
   min-width: 0;
+}
+.field > :global(.text-field),
+.field > :global(.field-cells) {
+  display: contents;
+}
+/* A lone control (a checkbox beside inputs) sits on the control row. */
+.field[data-align='control'] > * {
+  grid-row: 2;
+  align-self: center;
 }
 @container (min-width: 560px) {
   .grid {

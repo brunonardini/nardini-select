@@ -30,15 +30,28 @@ export const Empty: Story = {
     const field = within(canvasElement).getByRole('textbox', {
       name: 'Por que escolhemos',
     });
+    // Starts three lines tall, even when empty.
+    const lineHeight = parseFloat(getComputedStyle(field).lineHeight);
+    await expect(field.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      lineHeight * 3,
+    );
     await userEvent.type(field, 'Um ingrediente só, desidratado devagar.');
     await expect(field).toHaveValue('Um ingrediente só, desidratado devagar.');
   },
 };
 
+/** Long text grows the field past its three starting lines. */
 export const Filled: Story = {
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox');
+    const lineHeight = parseFloat(getComputedStyle(field).lineHeight);
+    await expect(field.getBoundingClientRect().height).toBeGreaterThan(
+      lineHeight * 3,
+    );
+  },
   args: {
     defaultValue:
-      'Escolhemos porque tem um ingrediente só e a textura agrada cães que mastigam forte.',
+      'Escolhemos porque tem um ingrediente só e a textura agrada cães que mastigam forte.\nO petisco é desidratado devagar, sem conservantes.\nA embalagem fecha bem e rende cerca de trinta dias.\nIndicado para adestramento.',
   },
 };
 

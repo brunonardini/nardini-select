@@ -11,6 +11,7 @@ import { ToastHost } from '@/components/toast/toast';
 import { createInvite } from './invitation-actions';
 import { usePublishInvite } from './invitation-list-provider';
 import { useCopyInviteLink } from './use-copy-invite-link';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 export function InviteDialog() {
   const [state, action, pending] = useActionState(createInvite, null);
@@ -51,7 +52,11 @@ export function InviteDialog() {
           </div>
         </div>
       ) : (
-        <form className="dialog-form" action={action}>
+        <form
+          className="dialog-form"
+          action={action}
+          onKeyDown={enterToNextField}
+        >
           {state && !state.ok ? (
             <Alert variant="warning" title="Revise o nome da pessoa convidada">
               Informe o nome completo para gerar o link.

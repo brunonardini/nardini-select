@@ -9,6 +9,7 @@ import { Icon } from '../icon/icon';
 import { TextField } from '../text-field/text-field';
 
 import { Dialog, DialogClose } from '../dialog/dialog';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 type Props = {
   label: string;
@@ -68,7 +69,11 @@ export function ConfirmDialog({
       initialFocus={deleting ? cancelRef : undefined}
       onClose={deleting ? () => setTyped('') : undefined}
     >
-      <form className="dialog-form" action={action}>
+      <form
+        className="dialog-form"
+        action={action}
+        onKeyDown={enterToNextField}
+      >
         {Object.entries(fields).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}

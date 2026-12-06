@@ -27,6 +27,7 @@ import {
   type UserFormField,
   type UserFormResult,
 } from '@/lib/users/logic/rules';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 const LISTING = '/admin/usuarios';
 
@@ -114,7 +115,7 @@ export function UserForm({
   ];
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate onKeyDown={enterToNextField}>
       {state && !state.ok ? (
         <div ref={summary} tabIndex={-1}>
           <Alert

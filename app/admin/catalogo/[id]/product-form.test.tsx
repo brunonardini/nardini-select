@@ -182,7 +182,7 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Adicionar campo' }),
     );
-    await userEvent.type(textbox('Campo 1'), 'Nome para gravar');
+    await userEvent.type(textbox('Rótulo do campo'), 'Nome para gravar');
     await userEvent.clear(textbox('Máximo de caracteres'));
     await userEvent.type(textbox('Máximo de caracteres'), '12');
     await userEvent.click(
@@ -404,6 +404,14 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(
       screen.queryByRole('button', { name: 'Remover campo 1' }),
     ).toBeNull();
+  });
+
+  it('moves to the next field on Enter instead of saving', async () => {
+    renderForm();
+    await userEvent.click(textbox('Nome'));
+    await userEvent.keyboard('{Enter}');
+    expect(textbox('Endereço')).toHaveFocus();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('cancels back to the listing without saving', () => {

@@ -9,6 +9,7 @@ import { TextField } from '@/components/text-field/text-field';
 import { BRAND_NAME_MAX } from '@/lib/catalog/logic/rules';
 
 import { saveBrandAction } from './actions';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 export type SavedBrand = { id: string; name: string };
 
@@ -58,7 +59,12 @@ export function BrandDialog({
       label={title}
       title={title}
     >
-      <form className="dialog-form" onSubmit={submit} noValidate>
+      <form
+        className="dialog-form"
+        onSubmit={submit}
+        noValidate
+        onKeyDown={enterToNextField}
+      >
         {errors.form ? (
           <Alert variant="danger" icon="error" title="Não foi possível salvar">
             {errors.form}

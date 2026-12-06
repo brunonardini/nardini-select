@@ -11,6 +11,7 @@ import { TextField } from '@/components/text-field/text-field';
 import { CATEGORY_NAME_MAX } from '@/lib/catalog/logic/rules';
 
 import { saveCategoryAction } from './actions';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 const NONE = 'nenhuma';
 
@@ -77,7 +78,12 @@ export function CategoryDialog({
       label={title}
       title={title}
     >
-      <form className="dialog-form" onSubmit={submit} noValidate>
+      <form
+        className="dialog-form"
+        onSubmit={submit}
+        noValidate
+        onKeyDown={enterToNextField}
+      >
         {errors.form ? (
           <Alert variant="danger" icon="error" title="Não foi possível salvar">
             {errors.form}

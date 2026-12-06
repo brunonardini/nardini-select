@@ -27,6 +27,7 @@ import {
   DISPLAY_NAME_MAX,
   type ProfileFormResult,
 } from '@/lib/users/logic/rules';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 type Field = 'display_name' | 'foto';
 
@@ -109,7 +110,7 @@ export function ProfileForm({
       .join(' ') || undefined;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate onKeyDown={enterToNextField}>
       {state && !state.ok ? (
         <div ref={summary} tabIndex={-1}>
           <Alert

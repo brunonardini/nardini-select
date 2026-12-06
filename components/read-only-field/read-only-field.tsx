@@ -21,7 +21,7 @@ export function ReadOnlyField({
     children === false ||
     children === '';
   return (
-    <dl className={styles.field}>
+    <dl className={`${styles.field} field-cells`}>
       <dt className="text-field-label">{label}</dt>
       <dd className={styles.value}>
         <span className={styles.text}>{empty ? '—' : children}</span>

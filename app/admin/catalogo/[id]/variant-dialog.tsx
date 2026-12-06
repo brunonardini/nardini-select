@@ -16,6 +16,7 @@ import { hasFit, type ProductType } from '@/lib/catalog/logic/types';
 import { NET_CONTENT_UNITS } from '@/lib/catalog/logic/variant-input';
 
 import { saveVariantAction } from '../actions';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 const NONE = 'nenhuma';
 
@@ -144,7 +145,12 @@ export function VariantDialog({
       label={title}
       title={title}
     >
-      <form className="dialog-form variant-form" onSubmit={submit} noValidate>
+      <form
+        className="dialog-form variant-form"
+        onSubmit={submit}
+        noValidate
+        onKeyDown={enterToNextField}
+      >
         {errors.form || errors.optionValues ? (
           <Alert variant="danger" icon="error" title="Revise a variante.">
             {errors.form ?? errors.optionValues}

@@ -56,6 +56,7 @@ import {
   type CategoryOption,
 } from '../catalog-choice';
 import { VariantsSection } from './variants-section';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 type Form = Omit<ProductInput, 'confirmTypeChange'>;
 const LISTING = '/admin/catalogo';
@@ -186,7 +187,12 @@ export function ProductForm({
 
   return (
     <>
-      <form onSubmit={submit} noValidate aria-label="Dados do produto">
+      <form
+        onSubmit={submit}
+        noValidate
+        aria-label="Dados do produto"
+        onKeyDown={enterToNextField}
+      >
         {Object.keys(errors).length > 0 ? (
           <div ref={summary} tabIndex={-1}>
             <Alert
@@ -265,7 +271,7 @@ export function ProductForm({
                   }
                 />
               </FormField>
-              <FormField>
+              <FormField span={6}>
                 <CategoryChoice
                   {...field('categoryId')}
                   name="categoryId"
@@ -277,7 +283,7 @@ export function ProductForm({
                   canCreate={canEdit}
                 />
               </FormField>
-              <FormField>
+              <FormField span={6}>
                 <BrandChoice
                   {...field('brandId')}
                   name="brandId"
@@ -514,7 +520,7 @@ export function ProductForm({
 
           <FormSection title="Encomenda e devolução">
             <FormGrid>
-              <FormField span={6}>
+              <FormField span={6} align="control">
                 <Checkbox
                   label="Feito sob encomenda"
                   checked={form.madeToOrder}
@@ -570,62 +576,68 @@ export function ProductForm({
                   );
                 return (
                   <FormField key={index}>
-                    <div className="catalog-row">
-                      <TextField
-                        {...field(`personalization.${index}.label`)}
-                        label={`Campo ${index + 1}`}
-                        value={item.label}
-                        onChange={(event) =>
-                          update({ label: event.target.value })
-                        }
-                        maxLength={60}
-                        description={
-                          index === 0
-                            ? 'Por exemplo Nome para gravar.'
-                            : undefined
-                        }
-                        disabled={disabled}
-                        disabledReason={reason}
-                      />
-                      <TextField
-                        {...field(`personalization.${index}.maxLength`)}
-                        label="Máximo de caracteres"
-                        value={item.maxLength}
-                        onChange={(event) =>
-                          update({ maxLength: event.target.value })
-                        }
-                        inputMode="numeric"
-                        disabled={disabled}
-                        disabledReason={reason}
-                      />
-                      <Checkbox
-                        label="Obrigatório"
-                        checked={item.required}
-                        onCheckedChange={(checked) =>
-                          update({ required: checked })
-                        }
-                        disabled={disabled}
-                      />
+                    <fieldset className="catalog-group">
+                      <legend>{`Campo ${index + 1}`}</legend>
+                      <FormGrid>
+                        <FormField span={6}>
+                          <TextField
+                            {...field(`personalization.${index}.label`)}
+                            label="Rótulo do campo"
+                            value={item.label}
+                            onChange={(event) =>
+                              update({ label: event.target.value })
+                            }
+                            maxLength={60}
+                            description="Por exemplo Nome para gravar."
+                            disabled={disabled}
+                            disabledReason={reason}
+                          />
+                        </FormField>
+                        <FormField span={6}>
+                          <TextField
+                            {...field(`personalization.${index}.maxLength`)}
+                            label="Máximo de caracteres"
+                            value={item.maxLength}
+                            onChange={(event) =>
+                              update({ maxLength: event.target.value })
+                            }
+                            inputMode="numeric"
+                            disabled={disabled}
+                            disabledReason={reason}
+                          />
+                        </FormField>
+                        <FormField>
+                          <Checkbox
+                            label="Obrigatório"
+                            checked={item.required}
+                            onCheckedChange={(checked) =>
+                              update({ required: checked })
+                            }
+                            disabled={disabled}
+                          />
+                        </FormField>
+                      </FormGrid>
                       {canEdit ? (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="compact"
-                          aria-label={`Remover campo ${index + 1}`}
-                          leadingIcon={<Icon name="trash" />}
-                          onClick={() =>
-                            set(
-                              'personalization',
-                              form.personalization.filter(
-                                (_, position) => position !== index,
-                              ),
-                            )
-                          }
-                        >
-                          Remover
-                        </Button>
+                        <div>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="compact"
+                            leadingIcon={<Icon name="trash" />}
+                            onClick={() =>
+                              set(
+                                'personalization',
+                                form.personalization.filter(
+                                  (_, position) => position !== index,
+                                ),
+                              )
+                            }
+                          >
+                            {`Remover campo ${index + 1}`}
+                          </Button>
+                        </div>
                       ) : null}
-                    </div>
+                    </fieldset>
                   </FormField>
                 );
               })}
@@ -884,60 +896,74 @@ function LabelSection({
             <FormField key={index}>
               <fieldset className="catalog-group">
                 <legend>{`Faixa ${index + 1}`}</legend>
-                <div className="catalog-row">
-                  {number('weightMinKg', 'Peso do cão a partir de (kg)')}
-                  {number('weightMaxKg', 'Peso do cão até (kg)')}
-                </div>
-                <div className="catalog-row">
-                  {number('amountMin', 'Quantidade mínima')}
-                  {number('amountMax', 'Quantidade máxima')}
-                  <SelectField
-                    {...field(`${key}.amountUnit`)}
-                    label="Unidade"
-                    name={`dosage-unit-${index}`}
-                    defaultValue={row.amountUnit || AMOUNT_UNITS[0].value}
-                    options={AMOUNT_UNITS.map((unit) => ({ ...unit }))}
-                    onValueChange={(value) =>
-                      updateDosage(index, { amountUnit: value })
-                    }
-                    disabled={disabled}
-                    disabledReason={reason}
-                  />
-                  <SelectField
-                    {...field(`${key}.lifeStage`)}
-                    label="Fase de vida"
-                    name={`dosage-stage-${index}`}
-                    defaultValue={row.lifeStage || NONE}
-                    options={[
-                      { value: NONE, label: 'Todas' },
-                      { value: 'filhote', label: 'Filhote' },
-                      { value: 'adulto', label: 'Adulto' },
-                      { value: 'senior', label: 'Sênior' },
-                    ]}
-                    onValueChange={(value) =>
-                      updateDosage(index, {
-                        lifeStage: value === NONE ? '' : value,
-                      })
-                    }
-                    disabled={disabled}
-                    disabledReason={reason}
-                  />
-                </div>
+                <FormGrid>
+                  <FormField span={6}>
+                    {number('weightMinKg', 'Peso do cão a partir de (kg)')}
+                  </FormField>
+                  <FormField span={6}>
+                    {number('weightMaxKg', 'Peso do cão até (kg)')}
+                  </FormField>
+                  <FormField span={6}>
+                    {number('amountMin', 'Quantidade mínima')}
+                  </FormField>
+                  <FormField span={6}>
+                    {number('amountMax', 'Quantidade máxima')}
+                  </FormField>
+                  <FormField span={6}>
+                    <SelectField
+                      {...field(`${key}.amountUnit`)}
+                      label="Unidade"
+                      name={`dosage-unit-${index}`}
+                      defaultValue={row.amountUnit || AMOUNT_UNITS[0].value}
+                      options={AMOUNT_UNITS.map((unit) => ({ ...unit }))}
+                      onValueChange={(value) =>
+                        updateDosage(index, { amountUnit: value })
+                      }
+                      disabled={disabled}
+                      disabledReason={reason}
+                    />
+                  </FormField>
+                  <FormField span={6}>
+                    <SelectField
+                      {...field(`${key}.lifeStage`)}
+                      label="Fase de vida"
+                      name={`dosage-stage-${index}`}
+                      defaultValue={row.lifeStage || NONE}
+                      options={[
+                        { value: NONE, label: 'Todas' },
+                        { value: 'filhote', label: 'Filhote' },
+                        { value: 'adulto', label: 'Adulto' },
+                        { value: 'senior', label: 'Sênior' },
+                      ]}
+                      onValueChange={(value) =>
+                        updateDosage(index, {
+                          lifeStage: value === NONE ? '' : value,
+                        })
+                      }
+                      disabled={disabled}
+                      disabledReason={reason}
+                    />
+                  </FormField>
+                </FormGrid>
                 {disabled ? null : (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="compact"
-                    leadingIcon={<Icon name="trash" />}
-                    onClick={() =>
-                      set(
-                        'dosage',
-                        form.dosage.filter((_, position) => position !== index),
-                      )
-                    }
-                  >
-                    {`Remover faixa ${index + 1}`}
-                  </Button>
+                  <div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      leadingIcon={<Icon name="trash" />}
+                      onClick={() =>
+                        set(
+                          'dosage',
+                          form.dosage.filter(
+                            (_, position) => position !== index,
+                          ),
+                        )
+                      }
+                    >
+                      {`Remover faixa ${index + 1}`}
+                    </Button>
+                  </div>
                 )}
               </fieldset>
             </FormField>

@@ -30,6 +30,7 @@ import {
   type BrandOption,
   type CategoryOption,
 } from '../catalog-choice';
+import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
 const LABELS: Record<string, string> = {
   name: 'Nome',
@@ -80,7 +81,7 @@ export function NewProductForm({ action, categories, brands }: Props) {
   const fields = Object.keys(errors).filter((key) => key in LABELS);
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate onKeyDown={enterToNextField}>
       {state && !state.ok ? (
         <div ref={summary} tabIndex={-1}>
           <Alert
@@ -130,7 +131,7 @@ export function NewProductForm({ action, categories, brands }: Props) {
                 error={errors.productType}
               />
             </FormField>
-            <FormField>
+            <FormField span={6}>
               <CategoryChoice
                 id="product-categoryId"
                 name="categoryId"
@@ -140,7 +141,7 @@ export function NewProductForm({ action, categories, brands }: Props) {
                 canCreate
               />
             </FormField>
-            <FormField>
+            <FormField span={6}>
               <BrandChoice
                 id="product-brandId"
                 name="brandId"
