@@ -2,13 +2,14 @@ import { Kysely, PostgresDialect, sql } from 'kysely';
 import pg from 'pg';
 
 import {
-  isSeedDatabase,
   postgresTimestamptzToIso,
+  seedProfile,
 } from '../../lib/db/logic/environment.ts';
 import type { DB } from '../schema';
 
+import { seedBase } from './base.ts';
 import { seedFake } from './fake.ts';
-import { seedFixed } from './fixed.ts';
+import { seedTestUsers } from './test-users.ts';
 
 const TIMESTAMPTZ_OID = 1184;
 
@@ -30,16 +31,20 @@ try {
     current_database: string;
   }>`select current_database()`.execute(db);
   const name = current.rows[0]?.current_database;
-  if (!name || !isSeedDatabase(name)) {
+  const profile = name ? seedProfile(name) : null;
+  if (!name || !profile) {
     throw new Error(`Refusing to seed ${name ?? 'an unknown database'}.`);
   }
 
   await db.transaction().execute(async (trx) => {
-    await seedFixed(trx);
-    await seedFake(trx);
+    await seedBase(trx);
+    if (profile === 'test') {
+      await seedTestUsers(trx);
+      await seedFake(trx);
+    }
   });
 
-  console.log(`Seeded ${name}.`);
+  console.log(`Seeded ${name} (${profile}).`);
 } finally {
   await db.destroy();
 }

@@ -4,6 +4,7 @@ import {
   expectedDatabaseName,
   isSeedDatabase,
   postgresTimestamptzToIso,
+  seedProfile,
   toUtcIso,
 } from './environment';
 
@@ -29,6 +30,23 @@ describe('isSeedDatabase', () => {
     expect(isSeedDatabase('nardini_prod')).toBe(false);
     expect(isSeedDatabase('postgres')).toBe(false);
     expect(isSeedDatabase('')).toBe(false);
+  });
+});
+
+describe('seedProfile', () => {
+  it('seeds users only in the test database', () => {
+    expect(seedProfile('nardini_test')).toBe('test');
+  });
+
+  it('seeds base data only in development and preview', () => {
+    expect(seedProfile('nardini_dev')).toBe('base');
+    expect(seedProfile('nardini_stg')).toBe('base');
+  });
+
+  it('refuses production and unknown names', () => {
+    expect(seedProfile('nardini_prod')).toBeNull();
+    expect(seedProfile('postgres')).toBeNull();
+    expect(seedProfile('')).toBeNull();
   });
 });
 

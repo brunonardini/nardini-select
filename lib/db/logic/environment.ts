@@ -15,6 +15,18 @@ export function isSeedDatabase(name: string): boolean {
   return SEED_DATABASES.has(name);
 }
 
+/**
+ * Every seed database gets the `base` data. Only `test` adds the users,
+ * invitations, and audit events that E2E needs; elsewhere `users` stays
+ * empty, so the first Google sign-in can claim the admin.
+ */
+export type SeedProfile = 'base' | 'test';
+
+export function seedProfile(name: string): SeedProfile | null {
+  if (!isSeedDatabase(name)) return null;
+  return name === 'nardini_test' ? 'test' : 'base';
+}
+
 /** UTC ISO 8601, the form timestamps use once they leave Postgres. */
 export function toUtcIso(value: Date): string {
   if (Number.isNaN(value.getTime())) {
