@@ -47,6 +47,32 @@ const collision: CollisionDetection = (args) => {
 
 const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
+/** Screen-reader copy for one group. An unknown id has no name. */
+export function sortableAnnouncements<T extends Item>(
+  items: readonly T[],
+  itemName: (item: T) => string,
+): Announcements {
+  const ids = items.map((item) => item.id);
+  const total = items.length;
+  const position = (key: UniqueIdentifier) => ids.indexOf(String(key)) + 1;
+  const name = (key: UniqueIdentifier) => {
+    const item = items.find((entry) => entry.id === String(key));
+    return item ? itemName(item) : '';
+  };
+  return {
+    onDragStart: ({ active }) =>
+      `${name(active.id)} pega. Posição ${position(active.id)} de ${total}.`,
+    onDragOver: ({ over }) =>
+      over ? `Posição ${position(over.id)} de ${total}.` : 'Fora da lista.',
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${name(active.id)} solta na posição ${position(over.id)} de ${total}.`
+        : `${name(active.id)} solta fora da lista. Nada mudou.`,
+    onDragCancel: ({ active }) =>
+      `Movimento cancelado. ${name(active.id)} voltou para a posição ${position(active.id)}.`,
+  };
+}
+
 /**
  * One ordered group of siblings. Rows move by a drag handle (pointer,
  * touch or keyboard) and never leave the group. `onMove` receives the
@@ -83,24 +109,7 @@ export function SortableList<T extends Item>({
     }),
   );
   const ids = items.map((item) => item.id);
-  const total = items.length;
-  const position = (key: UniqueIdentifier) => ids.indexOf(String(key)) + 1;
-  const name = (key: UniqueIdentifier) => {
-    const item = items.find((entry) => entry.id === String(key));
-    return item ? itemName(item) : '';
-  };
-  const announcements: Announcements = {
-    onDragStart: ({ active }) =>
-      `${name(active.id)} pega. Posição ${position(active.id)} de ${total}.`,
-    onDragOver: ({ over }) =>
-      over ? `Posição ${position(over.id)} de ${total}.` : 'Fora da lista.',
-    onDragEnd: ({ active, over }) =>
-      over
-        ? `${name(active.id)} solta na posição ${position(over.id)} de ${total}.`
-        : `${name(active.id)} solta fora da lista. Nada mudou.`,
-    onDragCancel: ({ active }) =>
-      `Movimento cancelado. ${name(active.id)} voltou para a posição ${position(active.id)}.`,
-  };
+  const announcements = sortableAnnouncements(items, itemName);
 
   // Reordering moves DOM nodes, which can drop focus; give it back.
   useLayoutEffect(() => {
