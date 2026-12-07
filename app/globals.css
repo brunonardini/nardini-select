@@ -1222,23 +1222,36 @@ button.button {
   flex-shrink: 0;
   border: 1.5px solid var(--cafe);
   background: var(--off-white);
+  color: var(--off-white);
+}
+.checkbox-control[data-checked],
+.checkbox-control[data-indeterminate] {
+  background: var(--cafe);
 }
 .checkbox-control:focus-visible {
   outline: 2px solid var(--cafe);
   outline-offset: 4px;
 }
 .checkbox-indicator {
-  width: 0.7rem;
-  height: 0.7rem;
-  background: transparent;
+  display: flex;
 }
-.checkbox-control[data-checked] .checkbox-indicator,
-.checkbox-control[data-indeterminate] .checkbox-indicator {
-  background: var(--cafe);
+.checkbox-indicator[data-unchecked]:not([data-indeterminate]) {
+  display: none;
 }
-.checkbox-control[data-indeterminate] .checkbox-indicator {
-  width: 0.7rem;
-  height: 2px;
+.checkbox-indicator svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.checkbox-indicator .checkbox-dash,
+.checkbox-indicator[data-indeterminate] .checkbox-check {
+  display: none;
+}
+.checkbox-indicator[data-indeterminate] .checkbox-dash {
+  display: block;
 }
 .checkbox-control[data-disabled] {
   opacity: 0.5;

@@ -59,8 +59,10 @@ export const SomeTicked = meta.story({
     const canvas = within(canvasElement);
     const publish = canvas.getByRole('checkbox', { name: 'Publicar produtos' });
     await expect(publish).not.toBeChecked();
+    await expect(publish.querySelector('.checkbox-check')).toBeNull();
     await userEvent.click(publish);
     await expect(publish).toBeChecked();
+    await expect(publish.querySelector('.checkbox-check')).toBeVisible();
     await expect(args.onValueChange).toHaveBeenCalled();
   },
 });

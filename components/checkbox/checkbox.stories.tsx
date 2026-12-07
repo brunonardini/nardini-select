@@ -29,10 +29,13 @@ export const Unchecked = meta.story({
   },
 });
 
+/** Ticked: an Off-white check on a Café box, as in Base UI's checkbox. */
 export const Checked = meta.story({
   args: { checked: true },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('checkbox')).toBeChecked();
+    const checkbox = within(canvasElement).getByRole('checkbox');
+    await expect(checkbox).toBeChecked();
+    await expect(checkbox.querySelector('.checkbox-check')).toBeVisible();
   },
 });
 
@@ -54,6 +57,10 @@ export const Indeterminate = meta.story({
       'aria-checked',
       'mixed',
     );
+    await expect(canvasElement.querySelector('.checkbox-dash')).toBeVisible();
+    await expect(
+      canvasElement.querySelector('.checkbox-check'),
+    ).not.toBeVisible();
   },
 });
 

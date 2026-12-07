@@ -10,6 +10,36 @@ type Props = {
   labelHidden?: boolean;
 } & Omit<ComponentProps<typeof BaseCheckbox.Root>, 'className' | 'id'>;
 
+/**
+ * The mark inside a checkbox, following Base UI's pattern: rendered only
+ * while ticked (a check) or mixed (a bar). Pair it with a
+ * `checkbox-control` root, which turns Café when filled.
+ */
+export function CheckboxIndicator() {
+  return (
+    <BaseCheckbox.Indicator className="checkbox-indicator">
+      <svg
+        className="checkbox-check"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path d="m2.5 8.5 4 4 7-9" />
+      </svg>
+      <svg
+        className="checkbox-dash"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M3.5 8h9" />
+      </svg>
+    </BaseCheckbox.Indicator>
+  );
+}
+
 /** Brand checkbox. Base UI keeps the native input in the form. */
 export function Checkbox({
   label,
@@ -23,7 +53,7 @@ export function Checkbox({
   return (
     <label className={classes} htmlFor={id}>
       <BaseCheckbox.Root id={id} className="checkbox-control" {...props}>
-        <BaseCheckbox.Indicator className="checkbox-indicator" />
+        <CheckboxIndicator />
       </BaseCheckbox.Root>
       <span className={labelHidden ? 'sr-only' : undefined}>{label}</span>
     </label>
