@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -345,5 +352,107 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('counts several subcategories in the parent summary', () => {
+    render(
+      <ToastProvider>
+        <main>
+          <CategoriesList
+            canEdit={false}
+            categories={[
+              {
+                id: 'a',
+                name: 'Passeio',
+                parentId: null,
+                isActive: true,
+                productCount: 2,
+                childCount: 2,
+              },
+              {
+                id: 'b',
+                name: 'Coleiras',
+                parentId: 'a',
+                isActive: true,
+                productCount: 1,
+                childCount: 0,
+              },
+              {
+                id: 'd',
+                name: 'Guias',
+                parentId: 'a',
+                isActive: true,
+                productCount: 1,
+                childCount: 0,
+              },
+            ]}
+          />
+        </main>
+      </ToastProvider>,
+    );
+    expect(
+      screen.getByText('2 subcategorias · 2 produtos'),
+    ).toBeInTheDocument();
+  });
+
+  const press = (element: HTMLElement, code: string, key = code) =>
+    act(async () => {
+      fireEvent.keyDown(element, { code, key });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+  it('saves a keyboard drag in the new position', async () => {
+    move.mockResolvedValueOnce({ ok: true, position: 1, total: 2 });
+    renderList();
+    const handle = screen.getByRole('button', { name: 'Reordenar Brinquedos' });
+    handle.focus();
+    await press(handle, 'Space', ' ');
+    await press(handle, 'ArrowUp');
+    await press(handle, 'Space', ' ');
+    expect(move).toHaveBeenCalledWith({ id: 'c', position: 0 });
+    expect(await screen.findByText('Ordem salva')).toBeVisible();
+  });
+
+  it('returns focus to the moved menu when the move blurred it', async () => {
+    move.mockResolvedValueOnce({ ok: true, position: 1, total: 2 });
+    renderList();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Brinquedos' }),
+    );
+    const item = await screen.findByRole('menuitem', {
+      name: 'Mover para o início',
+    });
+    const trigger = screen.getByRole('button', { name: 'Ações de Brinquedos' });
+    const original = window.requestAnimationFrame.bind(window);
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      original((time) => {
+        trigger.blur();
+        callback(time);
+      }),
+    );
+    try {
+      await userEvent.click(item);
+      await waitFor(() => expect(trigger).toHaveFocus());
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('ignores a drag that lands while another move is still saving', async () => {
+    let finish: (value: {
+      ok: true;
+      position: number;
+      total: number;
+    }) => void = () => undefined;
+    move.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    renderList();
+    const handle = screen.getByRole('button', { name: 'Reordenar Brinquedos' });
+    handle.focus();
+    await press(handle, 'Space', ' ');
+    await menu('Passeio', 'Mover para baixo');
+    expect(move).toHaveBeenCalledTimes(1);
+    await press(handle, 'Space', ' ');
+    expect(move).toHaveBeenCalledTimes(1);
+    await act(async () => finish({ ok: true, position: 2, total: 2 }));
   });
 });
