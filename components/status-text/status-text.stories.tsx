@@ -1,35 +1,32 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect } from 'storybook/test';
 
 import { StatusText } from './status-text';
 
-const meta = {
+const meta = preview.meta({
   title: 'DataDisplay/StatusText',
   component: StatusText,
   args: { state: 'Ativo' },
-} satisfies Meta<typeof StatusText>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Active: Story = {
+export const Active = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Ativo')).toBeVisible();
   },
-};
+});
 
-export const Pending: Story = { args: { state: 'Pendente' } };
+export const Pending = meta.story({ args: { state: 'Pendente' } });
 
-export const OutdatedTerms: Story = {
+export const OutdatedTerms = meta.story({
   args: { state: 'Termos desatualizados' },
-};
+});
 
-export const Disabled: Story = { args: { state: 'Desabilitado' } };
+export const Disabled = meta.story({ args: { state: 'Desabilitado' } });
 
-export const Anonymized: Story = { args: { state: 'Anonimizado' } };
+export const Anonymized = meta.story({ args: { state: 'Anonimizado' } });
 
 /** Every state together, as the user cards show them. */
-export const AllStates: Story = {
+export const AllStates = meta.story({
   render: () => (
     <div style={{ display: 'grid', gap: 12 }}>
       {[
@@ -43,4 +40,15 @@ export const AllStates: Story = {
       ))}
     </div>
   ),
-};
+});
+
+/** Catalog states: a filled Café dot for Ativa, an Argila ring for Inativa. */
+export const CatalogStates = meta.story({
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      {['Ativa', 'Inativa'].map((state) => (
+        <StatusText key={state} state={state} />
+      ))}
+    </div>
+  ),
+});

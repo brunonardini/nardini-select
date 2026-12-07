@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect } from 'storybook/test';
 
 import { Button } from '@/components/button/button';
@@ -13,7 +13,7 @@ import { TextField } from '@/components/text-field/text-field';
 
 import { FormPage } from './form-page';
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Form Page',
   component: FormPage,
   args: {
@@ -53,24 +53,21 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof FormPage>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Desktop: Story = {
+export const Desktop = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('link', { name: 'Voltar para Papéis' }),
     ).toHaveAttribute('href', '/admin/papeis');
   },
-};
+});
 
-export const Tablet: Story = {
+export const Tablet = meta.story({
   globals: { viewport: { value: 'tablet' } },
-};
+});
 
-export const Mobile: Story = {
+export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile' } },
-};
+});

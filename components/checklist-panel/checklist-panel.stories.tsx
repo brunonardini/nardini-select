@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { ChecklistPanel } from './checklist-panel';
 
-const meta = {
+const meta = preview.meta({
   title: 'Feedback/ChecklistPanel',
   component: ChecklistPanel,
   args: {
@@ -31,12 +31,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ChecklistPanel>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { description: 'Resolva os itens abaixo para ativar o produto.' },
   play: async ({ canvasElement }) => {
     const panel = within(canvasElement).getByRole('region', {
@@ -44,9 +41,9 @@ export const Pending: Story = {
     });
     await expect(within(panel).getAllByRole('link')).toHaveLength(3);
   },
-};
+});
 
-export const Done: Story = {
+export const Done = meta.story({
   args: { items: [] },
   play: async ({ canvasElement }) => {
     await expect(
@@ -55,13 +52,13 @@ export const Done: Story = {
       ),
     ).toBeVisible();
   },
-};
+});
 
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(
       within(canvasElement).getByRole('link', { name: 'Por que escolhemos' }),
     ).toHaveFocus();
   },
-};
+});

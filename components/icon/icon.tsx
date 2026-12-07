@@ -19,6 +19,7 @@ export const iconNames = [
   'history',
   'menu',
   'more-vertical',
+  'grip',
   'close',
   'collapse',
   'chevron',
@@ -64,6 +65,16 @@ export function Icon({
         <circle cx="12" cy="5" r="1.75" />
         <circle cx="12" cy="12" r="1.75" />
         <circle cx="12" cy="19" r="1.75" />
+      </g>
+    ),
+    grip: (
+      <g fill="currentColor" stroke="none">
+        <circle cx="9" cy="6" r="1.5" />
+        <circle cx="15" cy="6" r="1.5" />
+        <circle cx="9" cy="12" r="1.5" />
+        <circle cx="15" cy="12" r="1.5" />
+        <circle cx="9" cy="18" r="1.5" />
+        <circle cx="15" cy="18" r="1.5" />
       </g>
     ),
     close: <path d="m5 5 14 14M19 5 5 19" />,

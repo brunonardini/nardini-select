@@ -3,18 +3,31 @@
 import { Menu } from '@base-ui/react/menu';
 import Link from 'next/link';
 
+import type { ComponentProps } from 'react';
+
 import { Icon } from '@/components/icon/icon';
 import { IconButton } from '@/components/icon-button/icon-button';
 
-import type { CardAction } from './card';
-import styles from './card-actions.module.css';
+import styles from './action-menu.module.css';
 
-export function CardActions({
+/** A menu entry has exactly one behavior: a callback or navigation. */
+export type ActionMenuItem = {
+  key: string;
+  label: string;
+  icon: ComponentProps<typeof Icon>['name'];
+  disabled?: boolean;
+} & ({ onClick: () => void; href?: never } | { href: string; onClick?: never });
+
+/**
+ * Icon-and-text actions of one record behind a ⋮ trigger named
+ * “Ações de <title>”. Callers hide it when there are no actions.
+ */
+export function ActionMenu({
   title,
   actions,
 }: {
   title: string;
-  actions: readonly CardAction[];
+  actions: readonly ActionMenuItem[];
 }) {
   return (
     <Menu.Root>

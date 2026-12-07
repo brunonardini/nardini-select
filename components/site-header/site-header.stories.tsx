@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, userEvent, within } from 'storybook/test';
 import { SiteHeader } from './site-header';
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/SiteHeader',
   component: SiteHeader,
   parameters: {
@@ -14,10 +14,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof SiteHeader>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const openMenu = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
@@ -30,7 +27,7 @@ const openMenu = async (canvasElement: HTMLElement) => {
   return toggle;
 };
 
-export const Desktop: Story = {
+export const Desktop = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -39,10 +36,10 @@ export const Desktop: Story = {
       canvas.queryByRole('button', { name: 'Abrir menu' }),
     ).not.toBeInTheDocument();
   },
-};
+});
 
 /** Keyboard focus on the first navigation link. */
-export const DesktopFocused: Story = {
+export const DesktopFocused = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvasElement }) => {
     await userEvent.tab();
@@ -51,18 +48,18 @@ export const DesktopFocused: Story = {
       within(canvasElement).getByRole('link', { name: 'A marca' }),
     ).toHaveFocus();
   },
-};
+});
 
-export const NarrowDesktop: Story = {
+export const NarrowDesktop = meta.story({
   globals: { viewport: { value: 'narrowDesktop' } },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole('link', { name: 'A marca' }),
     ).toBeVisible();
   },
-};
+});
 
-export const MobileMenuClosed: Story = {
+export const MobileMenuClosed = meta.story({
   globals: { viewport: { value: 'mobile' } },
   play: async ({ canvasElement }) => {
     const toggle = within(canvasElement).getByRole('button', {
@@ -70,17 +67,17 @@ export const MobileMenuClosed: Story = {
     });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
-export const MobileMenuOpen: Story = {
+export const MobileMenuOpen = meta.story({
   globals: { viewport: { value: 'mobile' } },
   play: async ({ canvasElement }) => {
     await openMenu(canvasElement);
   },
-};
+});
 
 /** Escape closes the menu and puts focus back on the toggle. */
-export const MobileMenuClosedWithEscape: Story = {
+export const MobileMenuClosedWithEscape = meta.story({
   globals: { viewport: { value: 'mobile' } },
   play: async ({ canvasElement }) => {
     const toggle = await openMenu(canvasElement);
@@ -88,4 +85,4 @@ export const MobileMenuClosedWithEscape: Story = {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveFocus();
   },
-};
+});

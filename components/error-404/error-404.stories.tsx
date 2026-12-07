@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { Button } from '../button/button';
 import { Error404 } from './error-404';
 
 const goBack = fn();
-const meta = {
+const meta = preview.meta({
   title: 'Components/Error 404',
   component: Error404,
   parameters: {
@@ -35,11 +36,10 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Error404>;
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -52,9 +52,9 @@ export const Default: Story = {
     ).toBeVisible();
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
-};
+});
 
-export const WithActions: Story = {
+export const WithActions = meta.story({
   args: {
     children: (
       <>
@@ -73,23 +73,23 @@ export const WithActions: Story = {
     );
     await expect(goBack).toHaveBeenCalled();
   },
-};
+});
 
-export const CustomDescription: Story = {
+export const CustomDescription = meta.story({
   args: {
     description:
       'Não encontramos o conteúdo solicitado. Confira o endereço ou volte ao início.',
     children: <Button href="/">Voltar ao início</Button>,
   },
-};
+});
 
-export const Mobile: Story = {
-  ...WithActions,
+export const Mobile = meta.story({
+  ...WithActions.input,
   globals: { viewport: { value: 'mobile', isRotated: false } },
-};
+});
 
-export const ConstrainedContainer: Story = {
-  ...WithActions,
+export const ConstrainedContainer = meta.story({
+  ...WithActions.input,
   decorators: [
     (Story) => (
       <div
@@ -113,9 +113,9 @@ export const ConstrainedContainer: Story = {
       },
     },
   },
-};
+});
 
-export const PendingActions: Story = {
+export const PendingActions = meta.story({
   args: {
     children: (
       <>
@@ -128,10 +128,10 @@ export const PendingActions: Story = {
       </>
     ),
   },
-};
+});
 
-export const KeyboardFocus: Story = {
-  ...WithActions,
+export const KeyboardFocus = meta.story({
+  ...WithActions.input,
   play: async ({ canvasElement }) => {
     const action = within(canvasElement).getByRole('button', {
       name: 'Voltar',
@@ -139,12 +139,12 @@ export const KeyboardFocus: Story = {
     action.focus();
     await expect(action).toHaveFocus();
   },
-};
+});
 
-export const LongDescription: Story = {
+export const LongDescription = meta.story({
   args: {
     description:
       'Procuramos em todos os cantos, mas não encontramos esta página. O endereço pode ter sido digitado incorretamente ou o conteúdo pode ter mudado de lugar. Confira o endereço ou volte ao início para continuar.',
     children: <Button href="/">Voltar ao início</Button>,
   },
-};
+});

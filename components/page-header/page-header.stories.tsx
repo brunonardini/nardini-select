@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentType } from 'react';
 import { expect, within } from 'storybook/test';
 
@@ -16,7 +17,7 @@ function frame(width: number) {
   };
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/Page Header',
   component: PageHeader,
   args: { title: 'Usuários' },
@@ -28,12 +29,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof PageHeader>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
-export const Title: Story = {
+export const Title = meta.story({
   decorators: [frame(400)],
   play: async ({ canvasElement }) => {
     const heading = within(canvasElement).getByRole('heading', {
@@ -44,9 +43,9 @@ export const Title: Story = {
     await expect(getComputedStyle(heading).fontSize).toBe('27px');
     await expect(within(canvasElement).queryByRole('button')).toBeNull();
   },
-};
+});
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   args: { action: <Button type="button">Convidar usuário</Button> },
   decorators: [frame(800)],
   play: async ({ canvasElement }) => {
@@ -61,11 +60,11 @@ export const WithAction: Story = {
     );
     await expect(getComputedStyle(heading).fontSize).toBe('34px');
   },
-};
+});
 
 /** The action wraps under the title when the container is narrow. */
-export const Narrow: Story = {
-  ...WithAction,
+export const Narrow = meta.story({
+  ...WithAction.input,
   decorators: [frame(280)],
   play: async ({ canvasElement }) => {
     const heading = within(canvasElement).getByRole('heading', {
@@ -79,9 +78,9 @@ export const Narrow: Story = {
       heading.getBoundingClientRect().bottom - 1,
     );
   },
-};
+});
 
-export const Wide: Story = {
+export const Wide = meta.story({
   decorators: [frame(1000)],
   play: async ({ canvasElement }) => {
     await expect(
@@ -90,4 +89,4 @@ export const Wide: Story = {
       ).fontSize,
     ).toBe('36px');
   },
-};
+});

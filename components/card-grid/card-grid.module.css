@@ -116,6 +116,9 @@
   background: var(--off-white);
   color: var(--cafe);
 }
+.pageButton:not(:disabled) {
+  cursor: pointer;
+}
 .pageButton svg {
   width: 18px;
   height: 18px;

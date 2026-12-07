@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { ConfirmDialog } from './confirm-dialog';
 
-const meta = {
+const meta = preview.meta({
   title: 'Feedback/ConfirmDialog',
   component: ConfirmDialog,
   args: {
@@ -14,14 +14,11 @@ const meta = {
     fields: { id: '1' },
     action: fn(),
   },
-} satisfies Meta<typeof ConfirmDialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'Cancelar convite' }),
@@ -45,9 +42,9 @@ export const Open: Story = {
       0,
     );
   },
-};
+});
 
-export const TypedConfirmation: Story = {
+export const TypedConfirmation = meta.story({
   args: {
     label: 'Anonimizar',
     title: 'Anonimizar usuário',
@@ -69,9 +66,9 @@ export const TypedConfirmation: Story = {
     );
     await expect(confirm).toBeEnabled();
   },
-};
+});
 
-export const DeleteConfirmation: Story = {
+export const DeleteConfirmation = meta.story({
   args: {
     intent: 'delete',
     label: 'Excluir papel',
@@ -97,4 +94,4 @@ export const DeleteConfirmation: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
   },
-};
+});

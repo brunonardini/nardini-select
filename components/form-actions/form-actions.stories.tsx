@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect } from 'storybook/test';
 
 import { Button } from '@/components/button/button';
@@ -18,32 +18,29 @@ function Sample({ saving = false }: { saving?: boolean }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Form Actions',
   component: Sample,
-} satisfies Meta<typeof Sample>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('link', { name: 'Cancelar' }),
     ).toHaveAttribute('href', '/admin/usuarios');
   },
-};
+});
 
-export const Saving: Story = {
+export const Saving = meta.story({
   args: { saving: true },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('button', { name: /Salvando/ }),
     ).toBeDisabled();
   },
-};
+});
 
-export const Mobile: Story = {
+export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile' } },
-};
+});

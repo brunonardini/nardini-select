@@ -24,8 +24,10 @@ describe('Checkbox', () => {
     });
 
     expect(checkbox).not.toBeChecked();
+    expect(checkbox.querySelector('.checkbox-check')).toBeNull();
     await userEvent.click(checkbox);
     expect(checkbox).toBeChecked();
+    expect(checkbox.querySelector('.checkbox-check')).toBeInTheDocument();
   });
 
   it('keeps a hidden label as the accessible name', () => {

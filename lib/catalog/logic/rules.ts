@@ -32,15 +32,41 @@ export function parentError(input: {
   return null;
 }
 
-/** The sibling to swap with, or null at either end. */
-export function neighbor<T extends { id: string }>(
-  siblings: readonly T[],
+/**
+ * The ids in their new order after moving `id` to the zero-based
+ * `position`. The position is clamped to the list; an unknown id leaves
+ * the order as it was.
+ */
+export function moveToPosition(
+  ids: readonly string[],
   id: string,
-  direction: 'up' | 'down',
-): T | null {
-  const index = siblings.findIndex((item) => item.id === id);
-  if (index < 0) return null;
-  return siblings[direction === 'up' ? index - 1 : index + 1] ?? null;
+  position: number,
+): string[] {
+  if (!ids.includes(id)) return [...ids];
+  const rest = ids.filter((other) => other !== id);
+  const target = Math.min(Math.max(Math.trunc(position), 0), rest.length);
+  return [...rest.slice(0, target), id, ...rest.slice(target)];
+}
+
+/**
+ * Moves one category among its siblings and returns the whole list, every
+ * other item keeping its place. Items are matched by `parentId`.
+ */
+export function reorderSiblings<
+  T extends { id: string; parentId: string | null },
+>(items: readonly T[], id: string, position: number): T[] {
+  const moved = items.find((item) => item.id === id);
+  if (!moved) return [...items];
+  const group = items.filter((item) => item.parentId === moved.parentId);
+  const order = moveToPosition(
+    group.map((item) => item.id),
+    id,
+    position,
+  ).map((key) => group.find((item) => item.id === key) as T);
+  let next = 0;
+  return items.map((item) =>
+    item.parentId === moved.parentId ? order[next++] : item,
+  );
 }
 
 export function productCountText(count: number): string {

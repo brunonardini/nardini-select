@@ -7,7 +7,7 @@ import type { AuthorizedContext } from '@/lib/auth/io/guard';
 import {
   CATEGORY_NAME_MAX,
   entityName,
-  neighbor,
+  moveToPosition,
   parentError,
 } from '@/lib/catalog/logic/rules';
 import { slugify, uniqueSlug } from '@/lib/catalog/logic/text';
@@ -64,6 +64,19 @@ export async function listCategories(
       root,
       ...items.filter((item) => item.parentId === root.id),
     ]);
+}
+
+async function lockGroup(trx: Transaction<DB>, parentId: string | null) {
+  let query = trx
+    .selectFrom('categories')
+    .select('id')
+    .orderBy('id')
+    .forUpdate();
+  query =
+    parentId === null
+      ? query.where('parent_id', 'is', null)
+      : query.where('parent_id', '=', parentId);
+  await query.execute();
 }
 
 async function siblings(trx: Transaction<DB>, parentId: string | null) {
@@ -181,41 +194,44 @@ export async function saveCategory(
   return { ok: true, id };
 }
 
-/** Swaps a category with its neighbor among siblings. */
+/**
+ * Moves a category to a zero-based position among its siblings. The group
+ * is locked first, so concurrent moves keep positions dense and unique;
+ * the last one wins. Returns the saved one-based position and group size.
+ */
 export async function moveCategory(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
-  input: { id: string; direction: 'up' | 'down'; now: Date },
-): Promise<CatalogResult> {
+  input: { id: string; position: number; now: Date },
+): Promise<CatalogResult<{ position: number; total: number }>> {
   const category = await trx
     .selectFrom('categories')
     .select(['id', 'parent_id'])
     .where('id', '=', input.id)
     .executeTakeFirst();
   if (!category) return refusal('form', MISSING);
-  // Renumbering keeps positions dense even after deletions.
-  const list = (await siblings(trx, category.parent_id)).map((row, index) => ({
-    id: row.id,
-    position: index + 1,
-  }));
-  const other = neighbor(list, input.id, input.direction);
-  if (!other) return { ok: true };
-  const mine = list.find((row) => row.id === input.id) as { position: number };
-  for (const row of list) {
-    const position =
-      row.id === input.id
-        ? other.position
-        : row.id === other.id
-          ? mine.position
-          : row.position;
+  await lockGroup(trx, category.parent_id);
+  const list = await siblings(trx, category.parent_id);
+  const order = moveToPosition(
+    list.map((row) => row.id),
+    input.id,
+    input.position,
+  );
+  for (const [index, id] of order.entries()) {
+    // Renumbering keeps positions dense even after deletions.
+    if (list.find((row) => row.id === id)?.position === index + 1) continue;
     await trx
       .updateTable('categories')
-      .set({ position, updated_at: input.now.toISOString() })
-      .where('id', '=', row.id)
+      .set({ position: index + 1, updated_at: input.now.toISOString() })
+      .where('id', '=', id)
       .execute();
   }
   await ctx.audit('catalog.category_saved', input.id, {});
-  return { ok: true };
+  return {
+    ok: true,
+    position: order.indexOf(input.id) + 1,
+    total: order.length,
+  };
 }
 
 export async function deleteCategory(

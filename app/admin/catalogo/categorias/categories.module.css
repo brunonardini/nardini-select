@@ -1,0 +1,14 @@
+.heading {
+  display: grid;
+  gap: 6px;
+}
+
+.lede {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.875rem;
+}
+
+.list {
+  max-width: 980px;
+}

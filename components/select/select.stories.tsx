@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Icon } from '@/components/icon/icon';
@@ -11,7 +11,7 @@ const options = [
   { value: 'estoque', label: 'Estoque' },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/Select',
   component: SelectField,
   args: {
@@ -20,14 +20,11 @@ const meta = {
     defaultValue: 'none',
     options,
   },
-} satisfies Meta<typeof SelectField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvasElement }) => {
     const combobox = within(canvasElement).getByRole('combobox', {
       name: 'Papel',
@@ -44,10 +41,10 @@ export const Open: Story = {
     await userEvent.click(option);
     await expect(combobox).toHaveTextContent('Estoque');
   },
-};
+});
 
 /** A choice that applies at once, like the page size of a listing. */
-export const AppliesOnChange: Story = {
+export const AppliesOnChange = meta.story({
   args: {
     label: 'Por página',
     name: 'por_pagina',
@@ -69,9 +66,9 @@ export const AppliesOnChange: Story = {
     );
     await expect(args.onValueChange).toHaveBeenCalledWith('12');
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: {
     defaultValue: '',
     error: 'Escolha um papel para a pessoa.',
@@ -81,9 +78,9 @@ export const WithError: Story = {
       within(canvasElement).getByRole('combobox', { name: 'Papel' }),
     ).toHaveAccessibleDescription('Escolha um papel para a pessoa.');
   },
-};
+});
 
-export const DisabledWithReason: Story = {
+export const DisabledWithReason = meta.story({
   args: {
     disabled: true,
     disabledReason: 'Você não pode alterar o próprio acesso.',
@@ -93,10 +90,10 @@ export const DisabledWithReason: Story = {
       within(canvasElement).getByRole('combobox', { name: 'Papel' }),
     ).toHaveAccessibleDescription('Você não pode alterar o próprio acesso.');
   },
-};
+});
 
 /** An IconButton beside the trigger, for creating a related record in place. */
-export const WithAction: Story = {
+export const WithAction = meta.story({
   args: {
     action: (
       <IconButton
@@ -120,4 +117,4 @@ export const WithAction: Story = {
       ),
     ).toBeLessThan(2);
   },
-};
+});

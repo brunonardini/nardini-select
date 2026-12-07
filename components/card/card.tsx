@@ -1,10 +1,12 @@
 import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
+import {
+  ActionMenu,
+  type ActionMenuItem,
+} from '@/components/action-menu/action-menu';
 import { Checkbox } from '@/components/checkbox/checkbox';
-import type { Icon } from '@/components/icon/icon';
 
-import { CardActions } from './card-actions';
 import styles from './card.module.css';
 
 export type CardFact = {
@@ -14,12 +16,7 @@ export type CardFact = {
 };
 
 /** A menu entry has exactly one behavior: a callback or navigation. */
-export type CardAction = {
-  key: string;
-  label: string;
-  icon: ComponentProps<typeof Icon>['name'];
-  disabled?: boolean;
-} & ({ onClick: () => void; href?: never } | { href: string; onClick?: never });
+export type CardAction = ActionMenuItem;
 
 /** One record in a card grid. Selection is optional and off unless wired. */
 export function Card({
@@ -70,7 +67,7 @@ export function Card({
               />
             ) : null}
             {actions?.length ? (
-              <CardActions title={title} actions={actions} />
+              <ActionMenu title={title} actions={actions} />
             ) : null}
           </div>
         ) : null}

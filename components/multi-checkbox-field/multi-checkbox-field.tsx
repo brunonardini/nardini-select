@@ -5,6 +5,7 @@ import { CheckboxGroup } from '@base-ui/react/checkbox-group';
 import { Field } from '@base-ui/react/field';
 import { Fieldset } from '@base-ui/react/fieldset';
 
+import { CheckboxIndicator } from '@/components/checkbox/checkbox';
 import { FieldMessages } from '@/components/text-field/field-messages';
 
 type MultiCheckboxOption = {
@@ -71,7 +72,7 @@ export function MultiCheckboxField({
               value={option.value}
               className="checkbox-control"
             >
-              <Checkbox.Indicator className="checkbox-indicator" />
+              <CheckboxIndicator />
             </Checkbox.Root>
             <Field.Label className="multi-checkbox-label">
               {option.label}

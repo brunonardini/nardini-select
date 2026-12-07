@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { MultiCheckboxField } from './multi-checkbox-field';
@@ -22,7 +22,7 @@ const options = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/MultiCheckboxField',
   component: MultiCheckboxField,
   args: {
@@ -39,12 +39,9 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof MultiCheckboxField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -54,22 +51,24 @@ export const Empty: Story = {
       await expect(checkbox).not.toBeChecked();
     }
   },
-};
+});
 
-export const SomeTicked: Story = {
+export const SomeTicked = meta.story({
   args: { defaultValue: ['catalog.view', 'catalog.edit'] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const publish = canvas.getByRole('checkbox', { name: 'Publicar produtos' });
     await expect(publish).not.toBeChecked();
+    await expect(publish.querySelector('.checkbox-check')).toBeNull();
     await userEvent.click(publish);
     await expect(publish).toBeChecked();
+    await expect(publish.querySelector('.checkbox-check')).toBeVisible();
     await expect(args.onValueChange).toHaveBeenCalled();
   },
-};
+});
 
 /** Options without descriptions, like a short facet list. */
-export const LabelsOnly: Story = {
+export const LabelsOnly = meta.story({
   args: {
     legend: 'Porte',
     name: 'porte',
@@ -79,9 +78,9 @@ export const LabelsOnly: Story = {
       { value: 'medio', label: 'Médio (acima de 10 até 25 kg)' },
     ],
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     value: options.map((option) => option.value),
     disabled: true,
@@ -97,9 +96,9 @@ export const Disabled: Story = {
       canvas.getByText('O papel admin tem todas as permissões.'),
     ).toBeVisible();
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: {
     legend: 'Porte',
     name: 'porte',
@@ -114,13 +113,13 @@ export const WithError: Story = {
       within(canvasElement).getByText('Escolha ao menos um porte.'),
     ).toBeVisible();
   },
-};
+});
 
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(
       within(canvasElement).getByRole('checkbox', { name: 'Ver o catálogo' }),
     ).toHaveFocus();
   },
-};
+});

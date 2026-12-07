@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { PriceField } from './price-field';
 
-const meta = {
+const meta = preview.meta({
   title: 'Form/PriceField',
   component: PriceField,
   args: {
@@ -19,21 +19,18 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof PriceField>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ args, canvasElement }) => {
     const input = within(canvasElement).getByRole('textbox', { name: 'Preço' });
     await userEvent.type(input, '89,9');
     await userEvent.tab();
     await expect(args.onValueChange).toHaveBeenLastCalledWith(8990);
   },
-};
+});
 
-export const WithValue: Story = {
+export const WithValue = meta.story({
   args: { defaultValue: 12990, description: 'Preço de venda da variante.' },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole<HTMLInputElement>('textbox', {
@@ -42,9 +39,9 @@ export const WithValue: Story = {
     // Intl puts a no-break space between the symbol and the number.
     await expect(input.value).toMatch(/^R\$\s129,90$/);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     defaultValue: 4500,
     disabled: true,
@@ -57,9 +54,9 @@ export const Disabled: Story = {
       canvas.getByText('Seu papel só pode ver o catálogo.'),
     ).toBeVisible();
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Informe um preço maior que zero.' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -70,13 +67,13 @@ export const WithError: Story = {
       canvas.getByText('Informe um preço maior que zero.'),
     ).toBeVisible();
   },
-};
+});
 
-export const Focused: Story = {
+export const Focused = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(
       within(canvasElement).getByRole('textbox', { name: 'Preço' }),
     ).toHaveFocus();
   },
-};
+});

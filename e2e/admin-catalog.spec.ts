@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -9,8 +9,11 @@ import {
   slotUser,
 } from './fixtures/auth';
 import {
+  childOrder,
+  createCategoryGroup,
   createDraft,
   createRole,
+  deleteCategoryGroup,
   deleteRole,
   productName,
   runToken,
@@ -33,6 +36,52 @@ async function pick(page: Page, label: string, option: string | RegExp) {
 
 function toast(page: Page, title: string) {
   return page.getByRole('heading', { name: title });
+}
+
+/**
+ * Drags a handle onto another row: with the mouse on desktop, with touch
+ * (through the DevTools protocol) on mobile. Moves past the 4px threshold.
+ */
+async function dragHandle(
+  page: Page,
+  from: Locator,
+  to: Locator,
+  touch: boolean,
+) {
+  const start = (await from.boundingBox())!;
+  const end = (await to.boundingBox())!;
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  const targetY = end.y + 4;
+  const steps = [y - 8, (y + targetY) / 2, targetY];
+  if (!touch) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (const step of steps) await page.mouse.move(x, step, { steps: 4 });
+    // dnd-kit picks the target on the next frame; hold before letting go.
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    return;
+  }
+  const cdp = await page.context().newCDPSession(page);
+  const point = (py: number) => [{ x, y: py, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: point(y),
+  });
+  for (const step of steps) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: point(step),
+    });
+  }
+  // dnd-kit picks the target on the next frame; hold before letting go.
+  await page.waitForTimeout(100);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await cdp.detach();
 }
 
 test('an editor creates, edits and duplicates a product', async ({
@@ -203,6 +252,59 @@ test('renaming a brand updates the product search', async ({
   }
 });
 
+test('an editor reorders subcategories by drag and by menu', async ({
+  page,
+}, testInfo) => {
+  const slot = testInfo.parallelIndex;
+  const token = runToken(slot);
+  const adminId = slotUser(slot, 'approved');
+  await setRole(adminId, ADMIN_ROLE_ID);
+  await signInAs(page, adminId);
+  const group = await createCategoryGroup(token);
+  const [a, b, c] = group.children;
+  try {
+    await page.goto('/admin/catalogo/categorias');
+    const list = page.getByRole('list', {
+      name: `Subcategorias de ${group.parent}`,
+    });
+    const handle = (name: string) =>
+      list.getByRole('button', { name: `Reordenar ${name}` });
+    await handle(c).scrollIntoViewIfNeeded();
+    await dragHandle(
+      page,
+      handle(c),
+      handle(a),
+      testInfo.project.name === 'mobile',
+    );
+    await expect(toast(page, 'Ordem salva')).toBeVisible();
+    await expect(
+      page.getByText(`${c} agora é a 1ª de 3.`, { exact: true }),
+    ).toBeVisible();
+    expect(await childOrder(group.parentId)).toEqual([c, a, b]);
+    await page.reload();
+    await expect(list.getByRole('button', { name: /^Reordenar / })).toHaveCount(
+      3,
+    );
+    expect(
+      await list
+        .getByRole('button', { name: /^Reordenar / })
+        .evaluateAll((handles) =>
+          handles.map((element) => element.getAttribute('aria-label')),
+        ),
+    ).toEqual([`Reordenar ${c}`, `Reordenar ${a}`, `Reordenar ${b}`]);
+
+    await list.getByRole('button', { name: `Ações de ${c}` }).click();
+    await page.getByRole('menuitem', { name: 'Mover para o fim' }).click();
+    await expect(
+      page.getByText(`${c} agora é a 3ª de 3.`, { exact: true }),
+    ).toBeVisible();
+    expect(await childOrder(group.parentId)).toEqual([a, b, c]);
+  } finally {
+    await deleteCategoryGroup(group.parentId);
+    await setRole(adminId, ATENDIMENTO_ROLE_ID);
+  }
+});
+
 test('a viewer role sees no edit controls, and a removed grant changes nothing', async ({
   page,
 }, testInfo) => {
@@ -257,6 +359,17 @@ test('a viewer role sees no edit controls, and a removed grant changes nothing',
     );
     await expect(
       page.getByRole('button', { name: 'Salvar alterações' }),
+    ).toHaveCount(0);
+
+    await page.goto('/admin/catalogo/categorias');
+    await expect(
+      page.getByRole('list', { name: 'Categorias principais' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^(Reordenar|Ações de) / }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Nova categoria' }),
     ).toHaveCount(0);
   } finally {
     await setRole(userId, ATENDIMENTO_ROLE_ID);

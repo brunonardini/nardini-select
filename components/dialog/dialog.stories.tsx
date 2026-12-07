@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
 import { expect, waitFor, within } from 'storybook/test';
 
 import { Button } from '../button/button';
 
 import { Dialog, DialogClose } from './dialog';
 
-const meta = {
+const meta = preview.meta({
   title: 'Feedback/Dialog',
   component: Dialog,
   args: {
@@ -19,14 +19,11 @@ const meta = {
       </div>
     ),
   },
-} satisfies Meta<typeof Dialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Closed = meta.story();
 
-export const Closed: Story = {};
-
-export const Open: Story = {
+export const Open = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'Abrir aviso' });
     const body = within(canvasElement.ownerDocument.body);
@@ -59,4 +56,4 @@ export const Open: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
   },
-};
+});

@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
@@ -20,7 +21,7 @@ function SearchField({ initial = '' }: { initial?: string }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Layout/Toolbar/Search',
   component: Search,
   args: {
@@ -43,13 +44,11 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Search>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
 /** Empty field, as wide as its parent. */
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => <SearchField />,
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole('searchbox', {
@@ -61,10 +60,10 @@ export const Empty: Story = {
       parent.getBoundingClientRect().width,
     );
   },
-};
+});
 
 /** Typed text stays in the field. */
-export const Typed: Story = {
+export const Typed = meta.story({
   render: () => <SearchField />,
   play: async ({ canvasElement }) => {
     onChange.mockClear();
@@ -75,4 +74,4 @@ export const Typed: Story = {
     await expect(field).toHaveValue('ana');
     await expect(onChange).toHaveBeenCalled();
   },
-};
+});

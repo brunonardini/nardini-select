@@ -1,11 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 
 import { Icon } from '../icon/icon';
 import { IconButton } from './icon-button';
 
 const onClick = fn();
-const meta = {
+const meta = preview.meta({
   title: 'Form/IconButton',
   component: IconButton,
   args: { 'aria-label': 'Abrir menu', icon: <Icon name="menu" />, onClick },
@@ -17,12 +18,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof IconButton>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Abrir menu' });
     await expect(button).toHaveStyle({ width: '44px', height: '44px' });
@@ -35,10 +34,10 @@ export const Default: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(onClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 /** Borderless treatment used by the Card action menu, with keyboard focus intact. */
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: { variant: 'secondary' },
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Abrir menu' });
@@ -56,9 +55,9 @@ export const Secondary: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(onClick).toHaveBeenCalledOnce();
   },
-};
+});
 
-export const SecondaryDisabled: Story = {
+export const SecondaryDisabled = meta.story({
   args: { variant: 'secondary', disabled: true },
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Abrir menu' });
@@ -67,9 +66,9 @@ export const SecondaryDisabled: Story = {
     await userEvent.click(button);
     await expect(onClick).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Small: Story = {
+export const Small = meta.story({
   args: { size: 'small' },
   play: async ({ canvas }) => {
     await expect(
@@ -79,11 +78,11 @@ export const Small: Story = {
       height: '36px',
     });
   },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const OnCafe: Story = {
+export const OnCafe = meta.story({
   args: {
     'aria-label': 'Fechar menu',
     size: 'small',
@@ -96,12 +95,12 @@ export const OnCafe: Story = {
       </div>
     ),
   ],
-};
+});
 
 /** Secondary also inherits the ink and focus colors of a dark surface. */
-export const SecondaryOnCafe: Story = {
-  ...OnCafe,
-  args: { ...OnCafe.args, variant: 'secondary' },
+export const SecondaryOnCafe = meta.story({
+  ...OnCafe.input,
+  args: { ...OnCafe.input.args, variant: 'secondary' },
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Fechar menu' });
     await expect(button).toHaveStyle({
@@ -115,4 +114,4 @@ export const SecondaryOnCafe: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(onClick).toHaveBeenCalledOnce();
   },
-};
+});

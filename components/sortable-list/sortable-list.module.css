@@ -1,0 +1,47 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+}
+
+.item[data-dragging] {
+  z-index: 2;
+}
+
+/* The lifted row: a Café outline inside its own edges. */
+.item[data-dragging] > * {
+  outline: 1.5px solid var(--cafe);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.handle[aria-pressed='true'] {
+  background: var(--cafe);
+  color: var(--off-white);
+}
+
+.handle[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.item[data-dragging] .handle {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none !important;
+  }
+}

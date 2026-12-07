@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import preview from '../../.storybook/preview';
+import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
@@ -20,7 +21,7 @@ function List({ children }: { children: ReactNode }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'DataDisplay/Card',
   component: Card,
   args: {
@@ -59,12 +60,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Card>;
-
-export default meta;
+});
 type Story = StoryObj<typeof meta>;
 
-export const Person: Story = {
+export const Person = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -74,9 +73,9 @@ export const Person: Story = {
     await expect(canvas.getByText('Estoque')).toBeVisible();
     await expect(canvas.getByText('Ativo')).toBeVisible();
   },
-};
+});
 
-export const WithoutEmail: Story = {
+export const WithoutEmail = meta.story({
   args: {
     title: 'Usuário removido',
     href: '/admin/usuarios/removido',
@@ -97,9 +96,9 @@ export const WithoutEmail: Story = {
     await expect(canvas.getByText('Sem registro')).toBeVisible();
     await expect(canvas.queryByText(/@/)).toBeNull();
   },
-};
+});
 
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     title: 'Maria Helena do Carmo Albuquerque de Souza',
     description: 'maria.helena.do.carmo.albuquerque.de.souza@exemplo.com',
@@ -112,7 +111,7 @@ export const LongContent: Story = {
       { key: 'access', label: 'Último acesso', value: 'Sem registro' },
     ],
   },
-};
+});
 
 function SelectableCard() {
   const [selected, setSelected] = useState(false);
@@ -129,7 +128,7 @@ function SelectableCard() {
   );
 }
 
-export const Selectable: Story = {
+export const Selectable = meta.story({
   render: () => <SelectableCard />,
   play: async ({ canvasElement }) => {
     const checkbox = within(canvasElement).getByRole('checkbox', {
@@ -139,9 +138,9 @@ export const Selectable: Story = {
     await expect(checkbox).toBeChecked();
     await expect(checkbox.closest('li')).toHaveAttribute('data-selected');
   },
-};
+});
 
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   render: () => <CardPlaceholder />,
   decorators: [
     (Story) => (
@@ -153,7 +152,7 @@ export const Placeholder: Story = {
       </ul>
     ),
   ],
-};
+});
 
 const profileAction: CardAction = {
   key: 'profile',
@@ -187,7 +186,7 @@ function ActionExample(args: ComponentProps<typeof Card>) {
 }
 
 /** Selection followed by the menu trigger. No menu is rendered until opened. */
-export const ActionsClosed: Story = {
+export const ActionsClosed = meta.story({
   render: (args) => <ActionExample {...args} />,
   parameters: {
     docs: {
@@ -223,11 +222,11 @@ export const ActionsClosed: Story = {
       canvas.getByRole('button', { name: 'Ações de Ana Souza' }),
     ).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 /** Both behaviors in one menu: a native navigation link and an onClick action. */
-export const ActionsOpen: Story = {
-  ...ActionsClosed,
+export const ActionsOpen = meta.story({
+  ...ActionsClosed.input,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Ações de Ana Souza' }),
@@ -241,11 +240,11 @@ export const ActionsOpen: Story = {
       within(menu).getByRole('menuitem', { name: 'Ver histórico' }),
     ).toBeVisible();
   },
-};
+});
 
 /** The callback updates local content and closes the menu without changing selection. */
-export const ActionCallback: Story = {
-  ...ActionsClosed,
+export const ActionCallback = meta.story({
+  ...ActionsClosed.input,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole('checkbox'));
     await userEvent.click(
@@ -259,11 +258,11 @@ export const ActionCallback: Story = {
     await expect(page.queryByRole('menu')).not.toBeInTheDocument();
     await expect(canvas.getByRole('checkbox')).toBeChecked();
   },
-};
+});
 
 /** Space/Enter open, arrows navigate and Escape restores focus to the trigger. */
-export const ActionsKeyboardFocus: Story = {
-  ...ActionsClosed,
+export const ActionsKeyboardFocus = meta.story({
+  ...ActionsClosed.input,
   play: async ({ canvas, canvasElement }) => {
     const trigger = canvas.getByRole('button', { name: 'Ações de Ana Souza' });
     trigger.focus();
@@ -286,12 +285,12 @@ export const ActionsKeyboardFocus: Story = {
       expect(page.getByRole('menuitem', { name: 'Ver perfil' })).toHaveFocus(),
     );
   },
-};
+});
 
 const disabledAction = fn();
 
 /** Disabled callbacks and destinations remain visible and cannot activate. */
-export const DisabledActions: Story = {
+export const DisabledActions = meta.story({
   args: {
     actions: [
       profileAction,
@@ -329,10 +328,10 @@ export const DisabledActions: Story = {
     await userEvent.click(destination);
     await expect(page.getByRole('menu')).toBeVisible();
   },
-};
+});
 
 /** The action menu is independent from the optional selection control. */
-export const ActionsWithoutSelection: Story = {
+export const ActionsWithoutSelection = meta.story({
   args: { actions: [profileAction] },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -343,10 +342,10 @@ export const ActionsWithoutSelection: Story = {
       await within(canvasElement.ownerDocument.body).findByRole('menu'),
     ).toBeVisible();
   },
-};
+});
 
 /** The popup stays inside the viewport while long titles and labels wrap. */
-export const MobileActions: Story = {
+export const MobileActions = meta.story({
   args: {
     title: 'Maria Helena do Carmo Albuquerque de Souza',
     actions: [
@@ -366,4 +365,4 @@ export const MobileActions: Story = {
       await within(canvasElement.ownerDocument.body).findByRole('menu'),
     ).toBeVisible();
   },
-};
+});

@@ -38,12 +38,12 @@ export async function saveCategoryAction(input: {
 
 export async function moveCategoryAction(input: {
   id: string;
-  direction: 'up' | 'down';
-}): Promise<CatalogResult> {
+  position: number;
+}): Promise<CatalogResult<{ position: number; total: number }>> {
   const result = await withAction(
     'moveCategory',
     EDIT,
-    z.object({ id: z.uuid(), direction: z.enum(['up', 'down']) }),
+    z.object({ id: z.uuid(), position: z.int().min(0).max(999) }),
     async (ctx, values, trx) =>
       moveCategory(ctx, trx, { ...values, now: new Date() }),
   )(input);

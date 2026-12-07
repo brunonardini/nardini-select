@@ -49,10 +49,11 @@ describe('MultiCheckboxField', () => {
     const form = screen.getByTestId<HTMLFormElement>('form');
     expect(submitted(form)).toEqual(['catalog.view']);
 
-    await userEvent.click(
-      screen.getByRole('checkbox', { name: 'Editar o catálogo' }),
-    );
+    const edit = screen.getByRole('checkbox', { name: 'Editar o catálogo' });
+    expect(edit.querySelector('.checkbox-check')).toBeNull();
+    await userEvent.click(edit);
     expect(submitted(form)).toEqual(['catalog.view', 'catalog.edit']);
+    expect(edit.querySelector('.checkbox-check')).toBeInTheDocument();
   });
 
   it('lets a controlled parent rewrite the selection', async () => {

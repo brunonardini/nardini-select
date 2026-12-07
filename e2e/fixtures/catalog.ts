@@ -109,3 +109,59 @@ export async function deleteRole(roleId: string): Promise<void> {
     await client.query('delete from roles where id = $1', [roleId]);
   });
 }
+
+/**
+ * A top-level category with three subcategories (A, B, C in that order),
+ * named after the token so each test reorders only its own group.
+ */
+export async function createCategoryGroup(token: string): Promise<{
+  parentId: string;
+  parent: string;
+  children: string[];
+}> {
+  const parent = `Grupo ${token}`;
+  const children = ['A', 'B', 'C'].map((letter) => `${letter} ${token}`);
+  return withDb(async (client) => {
+    const row = await client.query<{ id: string }>(
+      `insert into categories (name, slug, position)
+       values ($1, $2, (select coalesce(max(position), 0) + 1
+                        from categories where parent_id is null))
+       returning id`,
+      [parent, `grupo-${token}`],
+    );
+    const parentId = row.rows[0].id;
+    for (const [index, name] of children.entries()) {
+      await client.query(
+        `insert into categories (name, slug, parent_id, position)
+         values ($1, $2, $3, $4)`,
+        [
+          name,
+          `${name.toLowerCase().replace(/\s+/g, '-')}`,
+          parentId,
+          index + 1,
+        ],
+      );
+    }
+    return { parentId, parent, children };
+  });
+}
+
+/** Subcategory names of a parent, in saved order. */
+export async function childOrder(parentId: string): Promise<string[]> {
+  return withDb(async (client) => {
+    const rows = await client.query<{ name: string }>(
+      'select name from categories where parent_id = $1 order by position',
+      [parentId],
+    );
+    return rows.rows.map((row) => row.name);
+  });
+}
+
+export async function deleteCategoryGroup(parentId: string): Promise<void> {
+  await withDb(async (client) => {
+    await client.query('delete from categories where parent_id = $1', [
+      parentId,
+    ]);
+    await client.query('delete from categories where id = $1', [parentId]);
+  });
+}
