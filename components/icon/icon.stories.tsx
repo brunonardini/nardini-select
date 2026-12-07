@@ -80,7 +80,7 @@ export const Arrows = meta.story({
   render: (args) => <IconGallery {...args} names={['left', 'right', 'down']} />,
 });
 
-/** Listing controls: search, filters, sort, invitations and the next-page arrow. */
+/** Listing controls: search, filters, sort, invitations, the next-page arrow, the action menu and the drag handle. */
 export const ListIcons = meta.story({
   argTypes: { name: { control: false } },
   render: (args) => (
@@ -94,6 +94,7 @@ export const ListIcons = meta.story({
         'left',
         'right',
         'more-vertical',
+        'grip',
       ]}
     />
   ),
@@ -121,6 +122,9 @@ export const VisibilityOff = meta.story({ args: { name: 'visibility-off' } });
 
 /** Three vertical dots for an action menu. The trigger supplies the accessible name. */
 export const MoreVertical = meta.story({ args: { name: 'more-vertical' } });
+
+/** Six dots for a drag handle. The handle supplies the accessible name. */
+export const Grip = meta.story({ args: { name: 'grip' } });
 
 /** A place marker for the address. */
 export const Pin = meta.story({ args: { name: 'pin' } });

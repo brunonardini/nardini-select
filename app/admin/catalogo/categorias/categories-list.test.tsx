@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -78,14 +78,53 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
     remove.mockReset();
   });
 
+  const rootOrder = () =>
+    Array.from(
+      screen.getByRole('list', { name: 'Categorias principais' }).children,
+    ).map((item) =>
+      item.querySelector('[aria-haspopup="menu"]')?.getAttribute('aria-label'),
+    );
+
   it('shows children under their parent and hides edits from viewers', () => {
     renderList(false);
-    const items = screen.getAllByRole('listitem');
+    const roots = screen.getByRole('list', { name: 'Categorias principais' });
+    expect(within(roots).getByText('Passeio')).toBeInTheDocument();
+    const children = screen.getByRole('list', {
+      name: 'Subcategorias de Passeio',
+    });
+    expect(within(children).getByText('Coleiras')).toBeInTheDocument();
+    expect(within(children).getAllByText('Inativa')).not.toHaveLength(0);
+    expect(screen.getByText('1 subcategoria · 2 produtos')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
     expect(
-      items.map((item) => item.querySelector('span')?.textContent),
-    ).toEqual(['Passeio', '— Coleiras', 'Brinquedos']);
-    expect(screen.getByText('Inativa')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Nova categoria' })).toBeNull();
+      screen.getByText('A ordem desta lista é a ordem do menu da loja.'),
+    ).toBeInTheDocument();
+  });
+
+  it('offers a handle per category to editors', () => {
+    renderList();
+    expect(
+      screen.getByRole('button', { name: 'Reordenar Coleiras' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Reordenar Brinquedos' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the empty state with the create action', () => {
+    render(
+      <ToastProvider>
+        <main>
+          <CategoriesList categories={[]} canEdit />
+        </main>
+      </ToastProvider>,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Nenhuma categoria ainda' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Nova categoria' }),
+    ).toBeInTheDocument();
   });
 
   it('creates a subcategory', async () => {
@@ -132,7 +171,7 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
       errors: { name: 'Informe um nome de até 60 caracteres.' },
     });
     renderList();
-    await menu('— Coleiras', 'Editar');
+    await menu('Coleiras', 'Editar');
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue(
       'Coleiras',
     );
@@ -205,14 +244,86 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
     expect(await screen.findByText(text)).toBeVisible();
   });
 
-  it('moves categories among siblings', async () => {
-    move.mockResolvedValue({ ok: true });
+  it('moves a category to a position and keeps focus on its menu', async () => {
+    move.mockResolvedValueOnce({ ok: true, position: 1, total: 2 });
     renderList();
-    await menu('Brinquedos', 'Mover para cima');
-    expect(move).toHaveBeenLastCalledWith({ id: 'c', direction: 'up' });
+    await menu('Brinquedos', 'Mover para o início');
+    expect(move).toHaveBeenLastCalledWith({ id: 'c', position: 0 });
+    expect(rootOrder()).toEqual(['Ações de Brinquedos', 'Ações de Passeio']);
+    expect(await screen.findByText('Ordem salva')).toBeVisible();
+    expect(screen.getByText('Brinquedos agora é a 1ª de 2.')).toBeVisible();
+    expect(refresh).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Ações de Brinquedos' }),
+      ).toHaveFocus(),
+    );
+  });
+
+  it('disables moves past the ends of a group', async () => {
+    renderList();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Passeio' }),
+    );
+    for (const name of ['Mover para cima', 'Mover para o início']) {
+      expect(await screen.findByRole('menuitem', { name })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    }
+    expect(
+      screen.getByRole('menuitem', { name: 'Mover para o fim' }),
+    ).not.toHaveAttribute('aria-disabled');
+  });
+
+  it.each([
+    ['a refusal', { ok: false as const, errors: { form: 'Recarregue.' } }],
+    ['a failure', new Error('offline')],
+  ])('puts the order back after %s', async (_name, outcome) => {
+    if (outcome instanceof Error) move.mockRejectedValueOnce(outcome);
+    else move.mockResolvedValueOnce(outcome);
+    renderList();
     await menu('Passeio', 'Mover para baixo');
-    expect(move).toHaveBeenLastCalledWith({ id: 'a', direction: 'down' });
-    expect(await screen.findAllByText('Ordem alterada')).not.toHaveLength(0);
+    expect(move).toHaveBeenLastCalledWith({ id: 'a', position: 1 });
+    expect(
+      await screen.findByText('Não foi possível salvar a ordem'),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        'Passeio voltou para a posição anterior. Tente de novo.',
+      ),
+    ).toBeVisible();
+    expect(rootOrder()).toEqual(['Ações de Passeio', 'Ações de Brinquedos']);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('drops the local order when new categories arrive', async () => {
+    let finish: (value: {
+      ok: true;
+      position: number;
+      total: number;
+    }) => void = () => undefined;
+    move.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const view = render(
+      <ToastProvider>
+        <main>
+          <CategoriesList categories={categories} canEdit />
+        </main>
+      </ToastProvider>,
+    );
+    await menu('Brinquedos', 'Mover para cima');
+    expect(rootOrder()).toEqual(['Ações de Brinquedos', 'Ações de Passeio']);
+    expect(screen.getByText('Salvando…')).toBeVisible();
+    view.rerender(
+      <ToastProvider>
+        <main>
+          <CategoriesList categories={[...categories]} canEdit />
+        </main>
+      </ToastProvider>,
+    );
+    expect(rootOrder()).toEqual(['Ações de Passeio', 'Ações de Brinquedos']);
+    await act(async () => finish({ ok: true, position: 1, total: 2 }));
+    expect(screen.queryByText('Salvando…')).toBeNull();
   });
 
   it('deletes an unused category after confirmation', async () => {

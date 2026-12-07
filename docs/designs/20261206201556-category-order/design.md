@@ -36,7 +36,7 @@ Sibling groups are ordered independently: top-level categories among themselves,
 - **Saving.** On drop or menu move, the list shows the new order at once and the moved row is `aria-busy` while the request runs. Handles and menu move items are `aria-disabled` (still focusable) until it ends, so moves never race and focus never drops. Focus stays on the moved row's handle after a drag or keyboard move, and returns to the row's menu trigger after a menu move, on success and on failure. Success: toast “Ordem salva” / “`<nome>` agora é a `N`ª de `M`.”, with `N` and `M` from the server's answer, then a refresh. Refusal or network failure: the list returns to the server order and the toast “Não foi possível salvar a ordem” / “`<nome>` voltou para a posição anterior. Tente de novo.”
 - **Read-only** (`catalog.view` without `catalog.edit`): no handles, menus or “Nova categoria”; the rows keep the same columns.
 - **Empty:** `EmptyState` “Nenhuma categoria ainda” / “Categorias organizam o menu da loja.” with “Nova categoria” when the viewer can edit.
-- **Motion:** sibling slides take 180ms and the drop settles in 220ms, both `cubic-bezier(.2,0,0,1)`. Under `prefers-reduced-motion: reduce` the transitions are removed; the order still changes.
+- **Motion:** siblings slide out of the way, and the dropped row settles, over 180ms `cubic-bezier(.2,0,0,1)`, with `transform` only. Under `prefers-reduced-motion: reduce` the transitions are removed; the order still changes.
 
 ## Data flow
 

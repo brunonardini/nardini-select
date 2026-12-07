@@ -6,9 +6,11 @@ const markers: Record<string, string> = {
   'Termos desatualizados': styles.outdated,
   Desabilitado: styles.disabled,
   Anonimizado: styles.anonymized,
+  Ativa: styles.active,
+  Inativa: styles.disabled,
 };
 
-/** Written account state with a decorative dot. The text carries the meaning. */
+/** Written account or catalog state with a decorative dot. The text carries the meaning. */
 export function StatusText({ state }: { state: string }) {
   return (
     <span className={styles.status}>

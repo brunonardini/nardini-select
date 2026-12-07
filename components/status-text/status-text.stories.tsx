@@ -41,3 +41,14 @@ export const AllStates = meta.story({
     </div>
   ),
 });
+
+/** Catalog states: a filled Café dot for Ativa, an Argila ring for Inativa. */
+export const CatalogStates = meta.story({
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      {['Ativa', 'Inativa'].map((state) => (
+        <StatusText key={state} state={state} />
+      ))}
+    </div>
+  ),
+});

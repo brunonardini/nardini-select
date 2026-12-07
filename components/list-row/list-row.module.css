@@ -1,0 +1,162 @@
+.frame {
+  --list-rule: color-mix(in srgb, var(--argila) 55%, var(--off-white));
+  --list-band: color-mix(in srgb, var(--areia) 40%, var(--off-white));
+  container: list-frame / inline-size;
+  min-width: 0;
+}
+
+.box {
+  overflow: clip;
+  border: 1px solid var(--argila);
+  border-radius: 10px;
+  background: var(--off-white);
+}
+
+/* The first row's top rule would double the frame border. */
+.box > :first-child {
+  margin-top: -1px;
+}
+
+.header,
+.row {
+  --lead-width: 0px;
+  --end-width: 0px;
+  display: grid;
+  grid-template-columns: var(--lead-width) minmax(0, 1fr) var(--end-width);
+  align-items: center;
+  column-gap: 4px;
+  padding-inline: 8px 4px;
+}
+
+.header[data-leading],
+.row[data-leading] {
+  --lead-width: 44px;
+  padding-left: 4px;
+}
+
+.header[data-actions],
+.row[data-actions] {
+  --end-width: 44px;
+}
+
+.header {
+  display: none;
+  padding-bottom: 8px;
+  color: var(--cafe);
+  opacity: 0.8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.row {
+  position: relative;
+  min-height: 60px;
+  border-top: 1px solid var(--list-rule);
+  background: var(--off-white);
+  color: var(--cafe);
+}
+
+.row[data-nested] {
+  min-height: 52px;
+  margin-left: 22px;
+  background: var(--list-band);
+}
+
+/* Nested rows sit on a band that starts at the frame's edge. */
+.row[data-nested]::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto 0 -22px;
+  width: 22px;
+  background: var(--list-band);
+}
+
+.lead,
+.end {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.main {
+  min-width: 0;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 0.9375rem;
+  font-weight: 750;
+}
+
+.row[data-nested] .title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--argila);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.busy {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact {
+  display: none;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@container list-frame (min-width: 640px) {
+  .header,
+  .row[data-columns] {
+    grid-template-columns:
+      var(--lead-width) minmax(0, 1fr) var(--list-columns)
+      var(--end-width);
+  }
+
+  .header {
+    display: grid;
+  }
+
+  .row[data-columns] .fact {
+    display: block;
+  }
+
+  .row[data-columns] :is(.meta, .tag) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .row[data-nested] {
+    margin-left: 12px;
+  }
+
+  .row[data-nested]::before {
+    left: -12px;
+    width: 12px;
+  }
+}

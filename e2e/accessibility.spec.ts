@@ -324,6 +324,25 @@ test('catalog pages and dialogs have no detectable violations', async ({
     expect(await scan(page)).toEqual([]);
     await page.getByRole('button', { name: 'Nova categoria' }).click();
     await settled('Nova categoria');
+    // An open row menu, then a row picked up with the keyboard.
+    await page
+      .getByRole('list', { name: 'Categorias principais' })
+      .getByRole('button', { name: /^Ações de / })
+      .first()
+      .click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    const handle = page
+      .getByRole('list', { name: 'Categorias principais' })
+      .getByRole('button', { name: /^Reordenar / })
+      .first();
+    await handle.focus();
+    await page.keyboard.press('Space');
+    await expect(handle).toHaveAttribute('aria-pressed', 'true');
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(handle).not.toHaveAttribute('aria-pressed', 'true');
     await page.goto('/admin/catalogo/marcas');
     expect(await scan(page)).toEqual([]);
     await page.getByRole('button', { name: 'Nova marca' }).click();

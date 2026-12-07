@@ -1,25 +1,45 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import type { ActionMenuItem } from '@/components/action-menu/action-menu';
 import { Button } from '@/components/button/button';
-import { Card } from '@/components/card/card';
-import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
+import { EmptyState } from '@/components/empty-state/empty-state';
 import { Icon } from '@/components/icon/icon';
+import {
+  ListFrame,
+  ListRow,
+  type ListColumn,
+} from '@/components/list-row/list-row';
 import { PageHeader } from '@/components/page-header/page-header';
+import { SortableList } from '@/components/sortable-list/sortable-list';
+import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
 import type { CategoryItem } from '@/lib/catalog/io/categories';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
-import { productCountText } from '@/lib/catalog/logic/rules';
+import { productCountText, reorderSiblings } from '@/lib/catalog/logic/rules';
 
 import { deleteCategoryAction, moveCategoryAction } from './actions';
+import styles from './categories.module.css';
 import { CategoryDialog } from './category-dialog';
 
 type Editing = CategoryItem | 'new' | null;
 
-/** Category cards in shop order. Editing needs catalog.edit. */
+const COLUMNS: ListColumn[] = [
+  { key: 'products', label: 'Produtos', width: '140px' },
+  { key: 'state', label: 'Situação', width: '110px' },
+];
+
+const childText = (count: number) =>
+  count === 1 ? '1 subcategoria' : `${count} subcategorias`;
+
+/**
+ * Categories as a tree in shop order. Each sibling group reorders by drag
+ * handle, keyboard or menu; every move saves at once. Editing needs
+ * catalog.edit.
+ */
 export function CategoriesList({
   categories,
   canEdit,
@@ -31,6 +51,29 @@ export function CategoriesList({
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CategoryItem | null>(null);
+  const [saving, setSaving] = useState<string | null>(null);
+  // The order shown while a move saves; new server props replace it.
+  const [local, setLocal] = useState<{
+    source: CategoryItem[];
+    list: CategoryItem[];
+  } | null>(null);
+  const shown = local?.source === categories ? local.list : categories;
+  const listRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef<string | null>(null);
+
+  // A menu move reorders the rows; keep focus on the moved row's menu.
+  useEffect(() => {
+    const id = refocus.current;
+    if (!id) return;
+    refocus.current = null;
+    const frame = requestAnimationFrame(() => {
+      const trigger = listRef.current?.querySelector<HTMLElement>(
+        `[data-sortable-id="${id}"] [aria-haspopup="menu"]`,
+      );
+      if (trigger && document.activeElement !== trigger) trigger.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
 
   async function run(
     task: () => Promise<CatalogResult>,
@@ -56,86 +99,182 @@ export function CategoriesList({
     }
   }
 
-  const siblings = (item: CategoryItem) =>
-    categories.filter((other) => other.parentId === item.parentId);
-  const move = (item: CategoryItem, direction: 'up' | 'down') =>
-    void run(() => moveCategoryAction({ id: item.id, direction }), {
-      title: 'Ordem alterada',
-      description: `${item.name} ${direction === 'up' ? 'subiu' : 'desceu'} uma posição.`,
+  const group = (parentId: string | null) =>
+    shown.filter((item) => item.parentId === parentId);
+
+  async function move(id: string, position: number) {
+    const item = shown.find((entry) => entry.id === id);
+    if (!item || saving) return;
+    setLocal({
+      source: categories,
+      list: reorderSiblings(shown, id, position),
     });
+    setSaving(id);
+    const failed = {
+      variant: 'danger' as const,
+      title: 'Não foi possível salvar a ordem',
+      description: `${item.name} voltou para a posição anterior. Tente de novo.`,
+    };
+    try {
+      const result = await moveCategoryAction({ id, position });
+      if (result.ok) {
+        notice({
+          variant: 'success',
+          title: 'Ordem salva',
+          description: `${item.name} agora é a ${result.position}ª de ${result.total}.`,
+        });
+        router.refresh();
+      } else {
+        setLocal(null);
+        notice(failed);
+      }
+    } catch {
+      setLocal(null);
+      notice(failed);
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  function actions(item: CategoryItem): ActionMenuItem[] {
+    if (!canEdit) return [];
+    const siblings = group(item.parentId);
+    const index = siblings.findIndex((other) => other.id === item.id);
+    const first = index === 0 || saving !== null;
+    const last = index === siblings.length - 1 || saving !== null;
+    const to = (position: number) => () => {
+      refocus.current = item.id;
+      void move(item.id, position);
+    };
+    return [
+      {
+        key: 'edit',
+        label: 'Editar',
+        icon: 'edit',
+        onClick: () => setEditing(item),
+      },
+      {
+        key: 'up',
+        label: 'Mover para cima',
+        icon: 'up',
+        disabled: first,
+        onClick: to(index - 1),
+      },
+      {
+        key: 'down',
+        label: 'Mover para baixo',
+        icon: 'down',
+        disabled: last,
+        onClick: to(index + 1),
+      },
+      {
+        key: 'start',
+        label: 'Mover para o início',
+        icon: 'up',
+        disabled: first,
+        onClick: to(0),
+      },
+      {
+        key: 'end',
+        label: 'Mover para o fim',
+        icon: 'down',
+        disabled: last,
+        onClick: to(siblings.length - 1),
+      },
+      {
+        key: 'delete',
+        label: 'Excluir',
+        icon: 'trash',
+        disabled: item.productCount > 0 || item.childCount > 0,
+        onClick: () => setDeleting(item),
+      },
+    ];
+  }
+
+  function row(item: CategoryItem, handle: ReactNode) {
+    const products = productCountText(item.productCount);
+    const children = group(item.id).length;
+    const state = item.isActive ? 'Ativa' : 'Inativa';
+    return (
+      <ListRow
+        title={item.name}
+        nested={item.parentId !== null}
+        leading={handle}
+        tag={item.isActive ? undefined : 'Inativa'}
+        meta={children ? `${childText(children)} · ${products}` : products}
+        facts={[
+          { key: 'products', value: products },
+          { key: 'state', value: <StatusText state={state} /> },
+        ]}
+        actions={actions(item)}
+        busy={saving === item.id}
+      />
+    );
+  }
+
+  const onMove = canEdit
+    ? (id: string, position: number) => void move(id, position)
+    : undefined;
+  const create = canEdit ? (
+    <Button
+      type="button"
+      leadingIcon={<Icon name="category" />}
+      onClick={() => setEditing('new')}
+    >
+      Nova categoria
+    </Button>
+  ) : undefined;
 
   return (
     <>
-      <PageHeader
-        title="Categorias"
-        action={
-          canEdit ? (
-            <Button
-              type="button"
-              leadingIcon={<Icon name="category" />}
-              onClick={() => setEditing('new')}
+      {categories.length === 0 ? (
+        <EmptyState title="Nenhuma categoria ainda">
+          <p>Categorias organizam o menu da loja.</p>
+          {create}
+        </EmptyState>
+      ) : (
+        <>
+          <div className={styles.heading}>
+            <PageHeader title="Categorias" action={create} />
+            <p className={styles.lede}>
+              A ordem desta lista é a ordem do menu da loja.
+            </p>
+          </div>
+          <div className={styles.list} ref={listRef}>
+            <ListFrame
+              heading="Categoria"
+              columns={COLUMNS}
+              leading={canEdit}
+              actions={canEdit}
             >
-              Nova categoria
-            </Button>
-          ) : undefined
-        }
-      />
-      <CardGrid>
-        <CardGridList>
-          {categories.map((item) => {
-            const group = siblings(item);
-            const index = group.findIndex((other) => other.id === item.id);
-            return (
-              <Card
-                key={item.id}
-                title={item.parentId ? `— ${item.name}` : item.name}
-                description={item.isActive ? undefined : 'Inativa'}
-                facts={[
-                  {
-                    key: 'products',
-                    label: 'Produtos',
-                    value: productCountText(item.productCount),
-                  },
-                ]}
-                actions={
-                  canEdit
-                    ? [
-                        {
-                          key: 'edit',
-                          label: 'Editar',
-                          icon: 'edit',
-                          onClick: () => setEditing(item),
-                        },
-                        {
-                          key: 'up',
-                          label: 'Mover para cima',
-                          icon: 'up',
-                          disabled: index === 0,
-                          onClick: () => move(item, 'up'),
-                        },
-                        {
-                          key: 'down',
-                          label: 'Mover para baixo',
-                          icon: 'down',
-                          disabled: index === group.length - 1,
-                          onClick: () => move(item, 'down'),
-                        },
-                        {
-                          key: 'delete',
-                          label: 'Excluir',
-                          icon: 'trash',
-                          disabled:
-                            item.productCount > 0 || item.childCount > 0,
-                          onClick: () => setDeleting(item),
-                        },
-                      ]
-                    : []
-                }
+              <SortableList
+                id="categories"
+                label="Categorias principais"
+                items={group(null)}
+                itemName={(item) => item.name}
+                onMove={onMove}
+                busy={saving !== null}
+                renderItem={(root, handle) => (
+                  <>
+                    {row(root, handle)}
+                    {group(root.id).length ? (
+                      <SortableList
+                        id={`categories-${root.id}`}
+                        label={`Subcategorias de ${root.name}`}
+                        items={group(root.id)}
+                        itemName={(item) => item.name}
+                        onMove={onMove}
+                        busy={saving !== null}
+                        renderItem={row}
+                      />
+                    ) : null}
+                  </>
+                )}
               />
-            );
-          })}
-        </CardGridList>
-      </CardGrid>
+            </ListFrame>
+          </div>
+        </>
+      )}
       {editing ? (
         <CategoryDialog
           category={editing === 'new' ? null : editing}
