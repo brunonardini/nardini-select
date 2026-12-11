@@ -365,6 +365,8 @@ test('catalog pages and dialogs have no detectable violations', async ({
     await page.getByRole('button', { name: /^Ações de Tamanho: P/ }).click();
     await page.getByRole('menuitem', { name: 'Editar' }).click();
     await settled('Editar variante');
+    await page.getByRole('button', { name: 'Adicionar imagem' }).click();
+    await settled('Adicionar imagem');
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);
   }

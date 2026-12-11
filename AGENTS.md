@@ -37,6 +37,7 @@ Run `nvm use` at the start of every terminal session, before any `node`, `npm`, 
 | Grants         | `npm run db:grants`                                                                                           |
 | Retention      | `npm run db:retain` (deletes expired audit events and invitations as `audit_maintainer`)                      |
 | Search reindex | `npm run catalog:reindex` (rebuilds the product search text after a migration or a manual fix)                |
+| Image sweep    | `npm run catalog:sweep -- --store <name\|local> [--delete]` (unused product photos older than 24 hours)       |
 
 Testing:
 

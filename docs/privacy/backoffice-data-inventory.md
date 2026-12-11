@@ -32,9 +32,11 @@ Anonymization is irreversible. An administrator types the disabled user's full n
 
 ## Catálogo
 
-`/admin/catalogo` holds products, variants, brands and categories. It collects no customer data and stores nothing about a person besides the existing audit trail. Each change is recorded as a `catalog.*` audit event (`catalog.product_created`, `catalog.product_duplicated`, `catalog.product_updated`, `catalog.variant_saved`, `catalog.variant_price_changed`, `catalog.variant_deactivated`, `catalog.variant_removed`, `catalog.category_saved`, `catalog.category_deleted`, `catalog.brand_saved`, `catalog.brand_deleted`). Their metadata holds only ids, changed field names and prices in centavos, never free text. They fall under the audit events entry above: same purpose, legal basis and retention.
+`/admin/catalogo` holds products, variants, brands and categories. It collects no customer data and stores nothing about a person besides the existing audit trail. Each change is recorded as a `catalog.*` audit event (`catalog.product_created`, `catalog.product_duplicated`, `catalog.product_updated`, `catalog.variant_saved`, `catalog.variant_price_changed`, `catalog.variant_deactivated`, `catalog.variant_removed`, `catalog.image_added`, `catalog.image_updated`, `catalog.image_removed`, `catalog.category_saved`, `catalog.category_deleted`, `catalog.brand_saved`, `catalog.brand_deleted`). Their metadata holds only ids, changed field names and prices in centavos, never free text. They fall under the audit events entry above: same purpose, legal basis and retention.
 
-Staff write free text about products: description, curator note ("Por que escolhemos"), care, label texts and personalization labels. The curator note hint asks staff not to write people's names. The listing keeps its search, filters and page in the address bar; a product search term names products, brands or SKUs, not people.
+Staff write free text about products: description, curator note ("Por que escolhemos"), care, label texts, personalization labels and photo alt text. The curator note and alt text hints ask staff not to write people's names.
+
+Product photos are product shots, not personal data, but a phone photo can carry the place it was taken. The upload route drops all photo metadata (EXIF, including GPS location) before it stores anything; only WebP copies without metadata reach Netlify Blobs. Photos are served only to signed-in staff with `catalog.view`. A removed photo's files stay until `npm run catalog:sweep` deletes them, at least 24 hours later. The listing keeps its search, filters and page in the address bar; a product search term names products, brands or SKUs, not people.
 
 ## Browser storage
 
