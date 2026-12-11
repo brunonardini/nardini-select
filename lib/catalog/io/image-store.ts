@@ -184,6 +184,8 @@ export function filesystemImageStore(root: string): ImageStore {
 
 export type ImageStoreEnv = {
   NETLIFY?: string;
+  /** Set by Netlify in each function; @netlify/blobs reads it too. */
+  NETLIFY_BLOBS_CONTEXT?: string;
   CONTEXT?: string;
   CATALOG_IMAGE_STORE?: string;
   /** Inlined by next.config.ts from the build, see there. */
@@ -202,6 +204,7 @@ export function createImageStore(
 ): ImageStore {
   const backend = imageBackend({
     netlify: env.NETLIFY,
+    blobsContext: Boolean(env.NETLIFY_BLOBS_CONTEXT),
     runtime: env.CATALOG_IMAGE_RUNTIME,
   });
   if (backend === 'filesystem') return filesystemImageStore(root);
@@ -232,6 +235,10 @@ let current: ImageStore | null = null;
 export function imageStore(): ImageStore {
   current ??= createImageStore({
     NETLIFY: process.env.NETLIFY,
+    NETLIFY_BLOBS_CONTEXT:
+      process.env.NETLIFY_BLOBS_CONTEXT ||
+      ((globalThis as { netlifyBlobsContext?: string }).netlifyBlobsContext ??
+        undefined),
     CONTEXT: process.env.CONTEXT,
     CATALOG_IMAGE_STORE: process.env.CATALOG_IMAGE_STORE,
     CATALOG_IMAGE_RUNTIME: process.env.CATALOG_IMAGE_RUNTIME,

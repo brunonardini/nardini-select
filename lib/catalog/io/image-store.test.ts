@@ -224,6 +224,29 @@ describe('createImageStore', () => {
     ]);
   });
 
+  it('uses Netlify Blobs in a CLI-built function without NETLIFY', () => {
+    const opened: unknown[] = [];
+    createImageStore(
+      {
+        NETLIFY_BLOBS_CONTEXT: 'eyJzaXRlSUQiOiJ4In0=',
+        CATALOG_IMAGE_RUNTIME: 'local',
+        CATALOG_IMAGE_CONTEXT: 'deploy-preview',
+        CATALOG_IMAGE_STORE: 'catalog-images-stg',
+      },
+      (options) => {
+        opened.push(options);
+        return fakeBlobs().client;
+      },
+    );
+    expect(opened).toEqual([
+      {
+        name: 'catalog-images-stg',
+        consistency: 'strong',
+        region: 'us-east-2',
+      },
+    ]);
+  });
+
   it('refuses a missing or crossed store name', () => {
     const open = () => fakeBlobs().client;
     expect(() =>

@@ -33,10 +33,13 @@ const nextConfig: NextConfig = {
     '/admin/api/catalogo/**/*': ['./node_modules/@img/**/*'],
   },
   env: {
-    // Read by lib/catalog/io/image-store.ts. Netlify sets NETLIFY and
-    // CONTEXT for the build; inlining them keeps the image store on Netlify
-    // Blobs, and checked against the context, whatever the function sees.
-    CATALOG_IMAGE_RUNTIME: process.env.NETLIFY ? 'netlify' : 'local',
+    // Read by lib/catalog/io/image-store.ts. A Netlify build has CONTEXT;
+    // the CLI deploy on CircleCI sets CONTEXT but not NETLIFY. Inlining
+    // them keeps the image store on Netlify Blobs, checked against the
+    // context, whatever the function sees. Local and E2E builds have
+    // neither and use the local directory.
+    CATALOG_IMAGE_RUNTIME:
+      process.env.NETLIFY || process.env.CONTEXT ? 'netlify' : 'local',
     CATALOG_IMAGE_CONTEXT: process.env.CONTEXT ?? '',
     NEXT_PUBLIC_SENTRY_ENVIRONMENT: environment,
     ...(versionRelease && { NEXT_PUBLIC_SENTRY_RELEASE: versionRelease }),

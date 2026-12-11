@@ -225,13 +225,12 @@ describe('store names', () => {
   });
 
   it('chooses the backend', () => {
-    expect(imageBackend({ netlify: 'true', runtime: undefined })).toBe(
-      'netlify',
-    );
-    expect(imageBackend({ netlify: undefined, runtime: 'netlify' })).toBe(
-      'netlify',
-    );
-    expect(imageBackend({ netlify: '', runtime: 'local' })).toBe('filesystem');
+    const none = { netlify: undefined, blobsContext: false, runtime: 'local' };
+    expect(imageBackend({ ...none, netlify: 'true' })).toBe('netlify');
+    expect(imageBackend({ ...none, runtime: 'netlify' })).toBe('netlify');
+    // A CLI deploy builds without NETLIFY; the function still has Blobs.
+    expect(imageBackend({ ...none, blobsContext: true })).toBe('netlify');
+    expect(imageBackend({ ...none, netlify: '' })).toBe('filesystem');
   });
 });
 

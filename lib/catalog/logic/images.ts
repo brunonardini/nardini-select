@@ -230,12 +230,17 @@ export function checkStoreName(input: {
   return { ok: true, name: input.name };
 }
 
-/** Netlify Blobs on Netlify, a local directory everywhere else. */
+/**
+ * Netlify Blobs on Netlify, a local directory everywhere else. Any one
+ * Netlify signal wins: `NETLIFY` at run time, the Blobs context Netlify
+ * gives each function, or the build flag next.config.ts inlines.
+ */
 export function imageBackend(input: {
   netlify: string | undefined;
+  blobsContext: boolean;
   runtime: string | undefined;
 }): 'netlify' | 'filesystem' {
-  return input.netlify || input.runtime === 'netlify'
+  return input.netlify || input.blobsContext || input.runtime === 'netlify'
     ? 'netlify'
     : 'filesystem';
 }

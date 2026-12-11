@@ -100,7 +100,7 @@ Product photos live in Netlify Blobs, in a site-wide store named by `CATALOG_IMA
 | Deploy previews (the `staging` alias) | `catalog-images-stg` |
 | Branch deploys | `catalog-images-stg` |
 
-Set the variable in all three contexts before the first deploy that uploads photos. The app checks the name on first use, not at build time: production must use `catalog-images-prod` and every other context `catalog-images-stg`. A missing or crossed name refuses the upload or read with 503 and reports to Sentry. The build inlines `NETLIFY` and `CONTEXT` (`next.config.ts`), so the check holds whatever the function itself sees. The store keeps its data in `us-east-2`, beside the functions. Outside Netlify (development, E2E) photos go to the gitignored `.data/catalog-images/`.
+Set the variable in all three contexts before the first deploy that uploads photos. The app checks the name on first use, not at build time: production must use `catalog-images-prod` and every other context `catalog-images-stg`. A missing or crossed name refuses the upload or read with 503 and reports to Sentry. The app uses Netlify Blobs when any Netlify signal is present: `NETLIFY` or the Blobs context Netlify gives each function at run time, or `NETLIFY`/`CONTEXT` at build time, which `next.config.ts` inlines. The CLI deploy on CircleCI sets `CONTEXT` but not `NETLIFY`, so both signals matter. The store keeps its data in `us-east-2`, beside the functions. Outside Netlify (development, E2E) photos go to the gitignored `.data/catalog-images/`.
 
 The upload route runs `sharp`, which `next.config.ts` ships with its native libvips files (`outputFileTracingIncludes`). The build runs on the CircleCI Linux x64 image, so the deployed function gets the matching binaries.
 
