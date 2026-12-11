@@ -193,6 +193,31 @@ export const auditCatalog = {
     version: 1,
     metadata: z.object({ variant_id: uuid }).strict(),
   },
+  'catalog.image_added': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ image_id: uuid }).strict(),
+  },
+  'catalog.image_updated': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z
+      .object({
+        image_id: uuid,
+        fields: z
+          .array(z.enum(['file', 'alt_text', 'variant', 'position']))
+          .min(1),
+      })
+      .strict(),
+  },
+  'catalog.image_removed': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ image_id: uuid }).strict(),
+  },
   'catalog.category_saved': {
     actor: 'user',
     entity: 'category',
