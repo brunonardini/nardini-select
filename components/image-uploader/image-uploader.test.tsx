@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -25,6 +25,22 @@ describe('ImageUploader', () => {
     await userEvent.upload(input, file);
     expect(onFileChange).toHaveBeenCalledWith(file);
     expect(screen.getByText('JPEG, PNG, WebP ou AVIF.')).toBeVisible();
+  });
+
+  it('reports no file when the picker is cleared', () => {
+    const onFileChange = vi.fn();
+    render(
+      <ImageUploader
+        label="Foto"
+        accept="image/*"
+        file={null}
+        onFileChange={onFileChange}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Foto'), {
+      target: { files: [] },
+    });
+    expect(onFileChange).toHaveBeenCalledWith(null);
   });
 
   it('shows progress and locks the input while sending', () => {

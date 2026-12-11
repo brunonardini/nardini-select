@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToastProvider } from '@/components/toast/toast';
 
-import { saveProductAction, saveVariantAction } from '../actions';
+import {
+  saveProductAction,
+  saveVariantAction,
+  removeImageAction,
+} from '../actions';
 import { saveCategoryAction } from '../categorias/actions';
 import { saveBrandAction } from '../marcas/actions';
 import { PRODUCT_ID, product, SIZE_ID } from './fixtures';
@@ -20,9 +24,13 @@ vi.mock('../actions', () => ({
   saveProductAction: vi.fn(),
   saveVariantAction: vi.fn(),
   removeVariantAction: vi.fn(),
+  updateImageAction: vi.fn(),
+  moveImageAction: vi.fn(),
+  removeImageAction: vi.fn(),
 }));
 
 const save = vi.mocked(saveProductAction);
+const removeImage = vi.mocked(removeImageAction);
 
 function renderForm(detail = product(), canEdit = true) {
   render(
@@ -381,6 +389,46 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(
       screen.getByText('O tipo só muda enquanto o produto é rascunho.'),
     ).toBeVisible();
+  });
+
+  it('saves the next main form with the version an image change returned', async () => {
+    removeImage.mockResolvedValueOnce({ ok: true, version: 9 });
+    save.mockResolvedValueOnce({ ok: true, version: 10 });
+    renderForm(
+      product(
+        {},
+        {
+          images: [
+            {
+              id: 'img1',
+              blobKey: 'a'.repeat(64),
+              width: 1600,
+              height: 1200,
+              altText: 'Pacote de bifinho',
+              variantId: null,
+            },
+          ],
+        },
+      ),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Pacote de bifinho' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Remover' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Remover imagem' }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    );
+    await waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith(
+        expect.objectContaining({ version: 9 }),
+      ),
+    );
   });
 
   it('is read-only for a viewer', () => {

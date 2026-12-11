@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,6 +84,12 @@ async function menu(title: string, item: string) {
     await screen.findByRole('menuitem', { name: item }, { timeout: 5000 }),
   );
 }
+
+const press = (element: HTMLElement, code: string, key = code) =>
+  act(async () => {
+    fireEvent.keyDown(element, { code, key });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 
 const photo = () => new File(['x'], 'bola.jpg', { type: 'image/jpeg' });
 
@@ -368,6 +381,108 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
     await menu('Embalagem', 'Editar');
     const dialog = await screen.findByRole('dialog', { name: 'Editar imagem' });
     expect(dialog.querySelector('.image-uploader-preview img')).not.toBeNull();
+  });
+
+  it('shows rows without handles or menus to a viewer', () => {
+    renderSection({ canEdit: false });
+    expect(screen.getAllByText('Bola azul de frente')[0]).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Reordenar / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Ações de / })).toBeNull();
+  });
+
+  it('saves a keyboard drag in the new position', async () => {
+    move.mockResolvedValueOnce({ ok: true, version: 5 });
+    renderSection();
+    const handle = screen.getByRole('button', { name: 'Reordenar Embalagem' });
+    handle.focus();
+    await press(handle, 'Space', ' ');
+    await press(handle, 'ArrowUp');
+    await press(handle, 'Space', ' ');
+    expect(move).toHaveBeenCalledWith({
+      productId: PRODUCT_ID,
+      version: 4,
+      imageId: 'c',
+      // Without layout, jsdom sends the dragged row to the top.
+      position: 0,
+    });
+    expect(
+      await screen.findByText('Embalagem agora é a imagem principal.'),
+    ).toBeVisible();
+  });
+
+  it('ignores a drag that lands while another move is still saving', async () => {
+    let finish: (value: { ok: true; version: number }) => void = () =>
+      undefined;
+    move.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    renderSection();
+    const handle = screen.getByRole('button', { name: 'Reordenar Embalagem' });
+    handle.focus();
+    await press(handle, 'Space', ' ');
+    await menu('Bola azul de frente', 'Mover para baixo');
+    expect(move).toHaveBeenCalledTimes(1);
+    await press(handle, 'ArrowUp');
+    await press(handle, 'Space', ' ');
+    expect(move).toHaveBeenCalledTimes(1);
+    await act(async () => finish({ ok: true, version: 5 }));
+  });
+
+  it('adds a photo for one variant and closes the dialog on cancel', async () => {
+    resize.mockResolvedValueOnce(new Blob(['small'], { type: 'image/jpeg' }));
+    upload.mockResolvedValueOnce({ ok: true, version: 5, imageId: 'n' });
+    renderSection({ images: [] });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Adicionar imagem' }),
+    );
+    let dialog = await screen.findByRole('dialog');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Adicionar imagem' }),
+    );
+    dialog = await screen.findByRole('dialog');
+    await userEvent.upload(within(dialog).getByLabelText('Foto'), photo());
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: 'Texto alternativo' }),
+      'Bola no tamanho M',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('combobox', { name: 'Variante' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Tamanho: M' }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Enviar imagem' }),
+    );
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(5));
+    expect(upload).toHaveBeenCalledWith(
+      expect.objectContaining({ variantId: VARIANT }),
+    );
+  });
+
+  it('keeps a photo when its removal is canceled or refused', async () => {
+    remove.mockResolvedValueOnce({ ok: false, errors: {} });
+    renderSection();
+    await menu('Embalagem', 'Remover');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Remover imagem' }),
+      ).toBeNull(),
+    );
+    expect(remove).not.toHaveBeenCalled();
+
+    await menu('Embalagem', 'Remover');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Remover imagem' }),
+    );
+    expect(await screen.findByText('Tente novamente.')).toBeVisible();
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('removes a photo after confirmation', async () => {

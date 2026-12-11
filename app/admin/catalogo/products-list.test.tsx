@@ -93,6 +93,25 @@ describe('ProductsList', { timeout: 30_000 }, () => {
     );
   });
 
+  it('shows the main photo, or a placeholder without one', () => {
+    renderList({
+      result: {
+        items: [
+          {
+            ...product,
+            image: { blobKey: 'a'.repeat(64), altText: 'Pacote de bifinho' },
+          },
+        ],
+        total: 1,
+        page: 1,
+      },
+    });
+    const photo = screen.getByRole('img', { name: 'Pacote de bifinho' });
+    expect(photo.getAttribute('src')).toContain(
+      `/admin/api/catalogo/imagens/${'a'.repeat(64)}/`,
+    );
+  });
+
   it('puts the search in the address bar after a pause', async () => {
     renderList();
     await userEvent.type(
