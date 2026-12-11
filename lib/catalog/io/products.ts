@@ -44,6 +44,7 @@ import {
   refusal,
   type CatalogResult,
 } from './shared';
+import { copyImages, loadImages, mainImages, type ImageRow } from './images';
 import { loadVariants, type VariantRow } from './variants';
 
 type Reader = Awaited<ReturnType<typeof getDatabase>> | Transaction<DB>;
@@ -58,6 +59,7 @@ export type ProductCard = {
   minPrice: number | null;
   maxPrice: number | null;
   variantCount: number;
+  image: { blobKey: string; altText: string } | null;
 };
 
 /** Each word must appear, so “kong classic” finds “Classic KONG”. */
@@ -153,6 +155,10 @@ export async function listProducts(
     .limit(query.pageSize)
     .offset((page - 1) * query.pageSize)
     .execute();
+  const images = await mainImages(
+    db,
+    rows.map((row) => row.id),
+  );
 
   return {
     total,
@@ -167,6 +173,7 @@ export async function listProducts(
       minPrice: row.min_price === null ? null : Number(row.min_price),
       maxPrice: row.max_price === null ? null : Number(row.max_price),
       variantCount: Number(row.variant_count),
+      image: images.get(row.id) ?? null,
     })),
   };
 }
@@ -179,6 +186,7 @@ export type ProductDetail = {
   updatedAt: string;
   form: Omit<ProductInput, 'confirmTypeChange'>;
   variants: VariantRow[];
+  images: ImageRow[];
 };
 
 const EMPTY_LABEL: LabelValues = {
@@ -389,6 +397,7 @@ export async function getProduct(
       })),
     },
     variants: await loadVariants(db, id),
+    images: await loadImages(db, id),
   };
 }
 
@@ -784,6 +793,7 @@ export async function duplicateProduct(
     .where('product_id', '=', input.id)
     .orderBy('position')
     .execute();
+  const variantIds = new Map<string, string>();
   for (const variant of variants) {
     const { id: sourceId, product_id: _product, ...rest } = variant;
     void _product;
@@ -799,6 +809,7 @@ export async function duplicateProduct(
       })
       .returning('id')
       .executeTakeFirstOrThrow();
+    variantIds.set(sourceId, row.id);
     const links = await trx
       .selectFrom('variant_option_values')
       .selectAll()
@@ -829,6 +840,13 @@ export async function duplicateProduct(
         .execute();
     }
   }
+
+  await copyImages(trx, {
+    sourceId: input.id,
+    copyId: copy.id,
+    variantIds,
+    now: input.now,
+  });
 
   await refreshSearchText(trx, [copy.id]);
   await ctx.audit('catalog.product_duplicated', copy.id, {

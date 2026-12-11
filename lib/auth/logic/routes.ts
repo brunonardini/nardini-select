@@ -73,6 +73,14 @@ export const guardedRoutes: readonly GuardedRoute[] = [
   ...catalogRoute('app/admin/catalogo/categorias/actions.ts', 'catalog.edit'),
   ...catalogRoute('app/admin/catalogo/marcas/page.tsx', 'catalog.view'),
   ...catalogRoute('app/admin/catalogo/marcas/actions.ts', 'catalog.edit'),
+  ...catalogRoute(
+    'app/admin/api/catalogo/[id]/imagens/route.ts',
+    'catalog.edit',
+  ),
+  ...catalogRoute(
+    'app/admin/api/catalogo/imagens/[key]/[width]/route.ts',
+    'catalog.view',
+  ),
   {
     file: 'app/admin/api/avatar/[userId]/route.ts',
     allow: pendingOrActive,

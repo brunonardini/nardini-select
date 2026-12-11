@@ -9,6 +9,11 @@ import {
   duplicateProduct,
   saveProduct,
 } from '@/lib/catalog/io/products';
+import {
+  moveImageRow,
+  removeImage,
+  updateImage,
+} from '@/lib/catalog/io/images';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { removeVariant, saveVariant } from '@/lib/catalog/io/variants';
 import { productInputSchema } from '@/lib/catalog/logic/product-input';
@@ -113,6 +118,77 @@ export async function removeVariantAction(input: {
     schema,
     async (ctx, values, trx) =>
       removeVariant(ctx, trx, { ...values, now: new Date() }),
+  )(parsed);
+  if (result.ok) refresh(parsed.productId);
+  return result;
+}
+
+const imageTarget = {
+  productId: z.uuid(),
+  version: z.number().int().min(1),
+  imageId: z.uuid(),
+};
+
+/** Alt text and variant of a photo; a new file goes through the route. */
+export async function updateImageAction(input: {
+  productId: string;
+  version: number;
+  imageId: string;
+  altText: string;
+  variantId: string;
+}): Promise<CatalogResult<{ version: number }>> {
+  const schema = z.object({
+    ...imageTarget,
+    altText: z.string().max(1000),
+    variantId: z.string().max(64),
+  });
+  const parsed = schema.parse(input);
+  const result = await withAction(
+    'updateImage',
+    EDIT,
+    schema,
+    async (ctx, values, trx) =>
+      updateImage(ctx, trx, { ...values, now: new Date() }),
+  )(parsed);
+  if (result.ok) refresh(parsed.productId);
+  return result;
+}
+
+export async function moveImageAction(input: {
+  productId: string;
+  version: number;
+  imageId: string;
+  move: 'up' | 'down' | 'first';
+}): Promise<CatalogResult<{ version: number }>> {
+  const schema = z.object({
+    ...imageTarget,
+    move: z.enum(['up', 'down', 'first']),
+  });
+  const parsed = schema.parse(input);
+  const result = await withAction(
+    'moveImage',
+    EDIT,
+    schema,
+    async (ctx, values, trx) =>
+      moveImageRow(ctx, trx, { ...values, now: new Date() }),
+  )(parsed);
+  if (result.ok) refresh(parsed.productId);
+  return result;
+}
+
+export async function removeImageAction(input: {
+  productId: string;
+  version: number;
+  imageId: string;
+}): Promise<CatalogResult<{ version: number }>> {
+  const schema = z.object(imageTarget);
+  const parsed = schema.parse(input);
+  const result = await withAction(
+    'removeImage',
+    EDIT,
+    schema,
+    async (ctx, values, trx) =>
+      removeImage(ctx, trx, { ...values, now: new Date() }),
   )(parsed);
   if (result.ok) refresh(parsed.productId);
   return result;
