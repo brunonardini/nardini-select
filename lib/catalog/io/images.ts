@@ -9,7 +9,6 @@ import {
   IMAGE_LIMIT,
   LIMIT_MESSAGE,
   moveImage,
-  type ImageMove,
 } from '@/lib/catalog/logic/images';
 import { getDatabase } from '@/lib/db/io/client';
 import { isUuid } from '@/lib/users/logic/rules';
@@ -295,7 +294,7 @@ export async function updateImage(
   return { ok: true, version };
 }
 
-/** Moves one photo up, down, or to the front (the main photo). */
+/** Moves one photo to a zero-based position; 0 makes it the main photo. */
 export async function moveImageRow(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
@@ -303,7 +302,7 @@ export async function moveImageRow(
     productId: string;
     version: number;
     imageId: string;
-    move: ImageMove;
+    position: number;
     now: Date;
   },
 ): Promise<CatalogResult<{ version: number }>> {
@@ -316,7 +315,7 @@ export async function moveImageRow(
   const order = moveImage(
     images.map((image) => image.id),
     input.imageId,
-    input.move,
+    input.position,
   );
   if (!order) return { ok: true, version: input.version };
   await renumber(trx, input.productId, order);

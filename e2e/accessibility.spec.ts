@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 import { INVITE_TOKENS } from '../db/seeds/tokens';
 
@@ -7,6 +8,7 @@ import { sessionCookie, setRole, setTerms, slotUser } from './fixtures/auth';
 import { ADMIN_ROLE_ID, ATENDIMENTO_ROLE_ID } from '../db/seeds/ids';
 import { SESSION_COOKIE_NAME } from '../lib/auth/logic/session';
 import { withAdminFailure } from './fixtures/admin-failure';
+import { createDraft, productVersion, runToken } from './fixtures/catalog';
 
 // WCAG 2.2 level A and AA, plus axe best practices.
 const tags = [
@@ -367,6 +369,60 @@ test('catalog pages and dialogs have no detectable violations', async ({
     await settled('Editar variante');
     await page.getByRole('button', { name: 'Adicionar imagem' }).click();
     await settled('Adicionar imagem');
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the product image list and edit dialog have no detectable violations', async ({
+  page,
+}) => {
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    const draft = await createDraft(runToken(test.info().parallelIndex));
+    for (const alt of ['Foto da frente', 'Foto de lado']) {
+      const response = await page.request.post(
+        `/admin/api/catalogo/${draft.productId}/imagens`,
+        {
+          headers: { Origin: 'http://localhost:3200' },
+          multipart: {
+            file: {
+              name: 'foto.png',
+              mimeType: 'image/png',
+              buffer: await sharp({
+                create: {
+                  width: 200,
+                  height: 200,
+                  channels: 3,
+                  background: { r: 193, g: 117, b: 74 },
+                },
+              })
+                .png()
+                .toBuffer(),
+            },
+            version: String(await productVersion(draft.productId)),
+            altText: alt,
+            variantId: '',
+          },
+        },
+      );
+      expect(response.status()).toBe(200);
+    }
+    await page.goto(`/admin/catalogo/${draft.productId}`);
+    await expect(
+      page
+        .getByRole('list', { name: 'Imagens do produto' })
+        .getByRole('listitem'),
+    ).toHaveCount(2);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Ações de Foto de lado' }).click();
+    await page.getByRole('menuitem', { name: 'Editar' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar imagem' });
+    await expect(dialog).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);
   }

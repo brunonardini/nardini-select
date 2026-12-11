@@ -180,17 +180,18 @@ describe('checkAltText', () => {
 describe('moveImage', () => {
   const ids = ['a', 'b', 'c'];
 
-  it('moves up, down and to the front', () => {
-    expect(moveImage(ids, 'b', 'up')).toEqual(['b', 'a', 'c']);
-    expect(moveImage(ids, 'b', 'down')).toEqual(['a', 'c', 'b']);
-    expect(moveImage(ids, 'c', 'first')).toEqual(['c', 'a', 'b']);
+  it('moves to a position', () => {
+    expect(moveImage(ids, 'b', 0)).toEqual(['b', 'a', 'c']);
+    expect(moveImage(ids, 'b', 2)).toEqual(['a', 'c', 'b']);
+    expect(moveImage(ids, 'c', 0)).toEqual(['c', 'a', 'b']);
   });
 
   it('returns null when nothing moves', () => {
-    expect(moveImage(ids, 'a', 'up')).toBeNull();
-    expect(moveImage(ids, 'a', 'first')).toBeNull();
-    expect(moveImage(ids, 'c', 'down')).toBeNull();
-    expect(moveImage(ids, 'z', 'down')).toBeNull();
+    expect(moveImage(ids, 'a', 0)).toBeNull();
+    expect(moveImage(ids, 'a', -1)).toBeNull();
+    expect(moveImage(ids, 'c', 3)).toBeNull();
+    expect(moveImage(ids, 'a', 1.5)).toBeNull();
+    expect(moveImage(ids, 'z', 1)).toBeNull();
   });
 });
 

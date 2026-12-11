@@ -105,16 +105,16 @@ test.describe('catalog images', () => {
     const [row] = await imageRows(draft.productId);
     // The browser fitted the long edge in 2400px; the server kept 1600.
     expect(row.width).toBe(1600);
-    const card = page.getByRole('listitem').filter({
-      hasText: 'Imagem 1 (principal)',
-    });
-    await expect(
-      card.getByRole('img', { name: 'Bola terracota sobre fundo claro' }),
-    ).toBeVisible();
+    const card = page
+      .getByRole('list', { name: 'Imagens do produto' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Bola terracota sobre fundo claro' });
+    await expect(card.getByText('Principal')).toBeVisible();
+    await expect(card.locator('img')).toBeVisible();
     await expect
       .poll(() =>
         card
-          .getByRole('img')
+          .locator('img')
           .evaluate((element) => (element as HTMLImageElement).naturalWidth),
       )
       .toBeGreaterThan(0);
@@ -141,7 +141,9 @@ test.describe('catalog images', () => {
 
     await page.goto(`/admin/catalogo/${draft.productId}`);
     await page
-      .getByRole('button', { name: 'Ações de Imagem 1 (principal)' })
+      .getByRole('button', {
+        name: 'Ações de Bola terracota sobre fundo claro',
+      })
       .click();
     await page.getByRole('menuitem', { name: 'Remover' }).click();
     await page.getByRole('button', { name: 'Remover imagem' }).click();
@@ -154,6 +156,72 @@ test.describe('catalog images', () => {
       `/admin/api/catalogo/imagens/${row.blob_key}/320`,
     );
     expect(shared.status()).toBe(200);
+  });
+
+  test('an editor reorders photos with the keyboard and sees the current one when editing', async ({
+    page,
+  }, testInfo) => {
+    const draft = await createDraft(runToken(testInfo.parallelIndex));
+    for (const [alt, red] of [
+      ['Foto da frente', 200],
+      ['Foto de lado', 40],
+    ] as const) {
+      const added = await post(
+        page,
+        draft.productId,
+        {
+          name: 'foto.png',
+          mimeType: 'image/png',
+          buffer: await sharp({
+            create: {
+              width: 300,
+              height: 300,
+              channels: 3,
+              background: { r: red, g: 90, b: 60 },
+            },
+          })
+            .png()
+            .toBuffer(),
+        },
+        { altText: alt },
+      );
+      expect(added.status()).toBe(200);
+    }
+    await page.goto(`/admin/catalogo/${draft.productId}`);
+    const list = page.getByRole('list', { name: 'Imagens do produto' });
+    const rows = list.getByRole('listitem');
+    await expect(rows.first()).toContainText('Foto da frente');
+    await expect(rows.first().getByText('Principal')).toBeVisible();
+
+    const handle = list.getByRole('button', { name: 'Reordenar Foto de lado' });
+    await handle.scrollIntoViewIfNeeded();
+    await handle.focus();
+    await page.keyboard.press('Space');
+    await expect(handle).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('ArrowUp');
+    // dnd-kit settles the target on the next frame before the drop.
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Space');
+    await expect(
+      page.getByRole('heading', { name: 'Ordem salva' }),
+    ).toBeVisible();
+    await expect(rows.first()).toContainText('Foto de lado');
+    await expect(rows.first().getByText('Principal')).toBeVisible();
+    expect((await imageRows(draft.productId))[0].alt_text).toBe('Foto de lado');
+
+    await list.getByRole('button', { name: 'Ações de Foto da frente' }).click();
+    await page.getByRole('menuitem', { name: 'Editar' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar imagem' });
+    const preview = dialog.locator('.image-uploader-preview img');
+    await expect(preview).toBeVisible();
+    await expect
+      .poll(() =>
+        preview.evaluate(
+          (element) => (element as HTMLImageElement).naturalWidth,
+        ),
+      )
+      .toBeGreaterThan(0);
   });
 
   test('the server strips EXIF and GPS and trusts bytes, not names', async ({

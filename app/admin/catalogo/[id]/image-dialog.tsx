@@ -24,6 +24,7 @@ import {
 } from '@/lib/catalog/logic/images';
 
 import { updateImageAction } from '../actions';
+import { CatalogImage } from '../catalog-image';
 import { uploadImage } from './upload-image';
 
 const ALL = 'todas';
@@ -158,6 +159,17 @@ export function ImageDialog({
                 label={image ? 'Substituir foto' : 'Foto'}
                 accept={ACCEPT}
                 file={file}
+                current={
+                  image ? (
+                    <CatalogImage
+                      blobKey={image.blobKey}
+                      alt=""
+                      width={image.width}
+                      height={image.height}
+                      sizes="96px"
+                    />
+                  ) : undefined
+                }
                 onFileChange={(next) => {
                   setFile(next);
                   setStatus('idle');

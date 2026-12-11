@@ -158,11 +158,11 @@ export async function moveImageAction(input: {
   productId: string;
   version: number;
   imageId: string;
-  move: 'up' | 'down' | 'first';
+  position: number;
 }): Promise<CatalogResult<{ version: number }>> {
   const schema = z.object({
     ...imageTarget,
-    move: z.enum(['up', 'down', 'first']),
+    position: z.number().int().min(0).max(100),
   });
   const parsed = schema.parse(input);
   const result = await withAction(

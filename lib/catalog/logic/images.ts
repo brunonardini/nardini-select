@@ -187,20 +187,22 @@ export function checkAltText(
   return { ok: true, value: text };
 }
 
-export type ImageMove = 'up' | 'down' | 'first';
-
-/** The new order of image ids, or null when nothing moves. */
+/**
+ * The new order of image ids with `id` at the zero-based `position`, or
+ * null when nothing moves. Position 0 is the main photo.
+ */
 export function moveImage(
   ids: readonly string[],
   id: string,
-  move: ImageMove,
+  position: number,
 ): string[] | null {
   const from = ids.indexOf(id);
-  if (from < 0) return null;
-  const to = move === 'first' ? 0 : move === 'up' ? from - 1 : from + 1;
-  if (to < 0 || to >= ids.length || to === from) return null;
+  if (from < 0 || !Number.isInteger(position)) return null;
+  if (position < 0 || position >= ids.length || position === from) {
+    return null;
+  }
   const next = ids.filter((item) => item !== id);
-  next.splice(to, 0, id);
+  next.splice(position, 0, id);
   return next;
 }
 

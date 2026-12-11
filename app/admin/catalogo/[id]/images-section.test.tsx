@@ -89,14 +89,22 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
 
   it('lists photos with the main one first and their variant', () => {
     renderSection();
-    const [first, second] = screen.getAllByRole('listitem');
-    expect(first).toHaveTextContent('Imagem 1 (principal)');
-    expect(first).toHaveTextContent('Todas as variantes');
-    expect(within(first).getByRole('img')).toHaveAttribute(
-      'alt',
-      'Bola azul de frente',
+    const list = screen.getByRole('list', { name: 'Imagens do produto' });
+    const [first, second] = within(list).getAllByRole('listitem');
+    expect(first).toHaveTextContent('Bola azul de frente');
+    expect(within(first).getByText('Principal')).toHaveAttribute(
+      'data-tone',
+      'strong',
     );
+    expect(first).toHaveTextContent('Todas as variantes');
+    expect(first.querySelector('img')).not.toBeNull();
     expect(second).toHaveTextContent('Tamanho: M');
+    expect(within(second).queryByText('Principal')).toBeNull();
+    expect(
+      within(first).getByRole('button', {
+        name: 'Reordenar Bola azul de frente',
+      }),
+    ).toBeVisible();
   });
 
   it('shows no controls to a viewer and an empty state', () => {
@@ -239,7 +247,7 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce({ ok: true, version: 7 });
     renderSection();
-    await menu('Imagem 2', 'Editar');
+    await menu('Bola azul com o cão', 'Editar');
     const dialog = await screen.findByRole('dialog', { name: 'Editar imagem' });
     const alt = within(dialog).getByRole('textbox', {
       name: 'Texto alternativo',
@@ -278,7 +286,7 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
     resize.mockResolvedValueOnce(new Blob(['small'], { type: 'image/jpeg' }));
     upload.mockResolvedValueOnce({ ok: true, version: 8, imageId: 'a' });
     renderSection();
-    await menu('Imagem 1 (principal)', 'Editar');
+    await menu('Bola azul de frente', 'Editar');
     const dialog = await screen.findByRole('dialog');
     await userEvent.upload(
       within(dialog).getByLabelText('Substituir foto'),
@@ -293,36 +301,79 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
     );
   });
 
-  it('moves photos and makes one the main photo', async () => {
+  it('moves photos by menu and makes one the main photo', async () => {
     move
       .mockResolvedValueOnce({ ok: true, version: 5 })
-      .mockResolvedValueOnce({ ok: true, version: 6 })
-      .mockResolvedValueOnce({ ok: false, errors: { form: 'Alterado.' } })
-      .mockRejectedValueOnce(new Error('network'));
+      .mockResolvedValueOnce({ ok: true, version: 6 });
     renderSection();
-    await menu('Imagem 3', 'Tornar principal');
-    expect(
-      await screen.findByText('Imagem 3 agora é a imagem principal.'),
-    ).toBeVisible();
-    await menu('Imagem 1 (principal)', 'Mover para baixo');
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(6));
-    await menu('Imagem 2', 'Mover para cima');
-    expect(await screen.findByText('Alterado.')).toBeVisible();
-    await menu('Imagem 2', 'Mover para cima');
-    await waitFor(() => expect(move).toHaveBeenCalledTimes(4));
-    expect(move.mock.calls[0][0]).toEqual({
+    const rows = () =>
+      within(screen.getByRole('list', { name: 'Imagens do produto' }))
+        .getAllByRole('listitem')
+        .map((row) => row.textContent);
+    await menu('Embalagem', 'Tornar principal');
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(5));
+    expect(move).toHaveBeenLastCalledWith({
       productId: PRODUCT_ID,
       version: 4,
       imageId: 'c',
-      move: 'first',
+      position: 0,
     });
-    expect(onSaved).toHaveBeenCalledTimes(2);
+    expect(
+      await screen.findByText('Embalagem agora é a imagem principal.'),
+    ).toBeVisible();
+    expect(rows()[0]).toContain('Embalagem');
+    expect(rows()[0]).toContain('Principal');
+
+    await menu('Bola azul de frente', 'Mover para baixo');
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(6));
+    expect(move).toHaveBeenLastCalledWith(
+      expect.objectContaining({ imageId: 'a', position: 2 }),
+    );
+  });
+
+  it('puts a photo back when its move is refused or fails', async () => {
+    move
+      .mockResolvedValueOnce({ ok: false, errors: { form: 'Alterado.' } })
+      .mockRejectedValueOnce(new Error('network'));
+    renderSection();
+    const firstRow = () =>
+      within(
+        screen.getByRole('list', { name: 'Imagens do produto' }),
+      ).getAllByRole('listitem')[0];
+    await menu('Bola azul com o cão', 'Mover para cima');
+    expect(await screen.findByText('Alterado.')).toBeVisible();
+    await waitFor(() =>
+      expect(firstRow()).toHaveTextContent('Bola azul de frente'),
+    );
+    await menu('Bola azul com o cão', 'Tornar principal');
+    await waitFor(() => expect(move).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(firstRow()).toHaveTextContent('Bola azul de frente'),
+    );
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('keeps the main photo from moving up', async () => {
+    renderSection();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Bola azul de frente' }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Tornar principal' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('shows the stored photo in the edit dialog', async () => {
+    renderSection();
+    await menu('Embalagem', 'Editar');
+    const dialog = await screen.findByRole('dialog', { name: 'Editar imagem' });
+    expect(dialog.querySelector('.image-uploader-preview img')).not.toBeNull();
   });
 
   it('removes a photo after confirmation', async () => {
     remove.mockResolvedValueOnce({ ok: true, version: 5 });
     renderSection();
-    await menu('Imagem 2', 'Remover');
+    await menu('Bola azul com o cão', 'Remover');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Remover imagem' }),
     );
