@@ -55,6 +55,7 @@ import {
   type BrandOption,
   type CategoryOption,
 } from '../catalog-choice';
+import { ImagesSection } from './images-section';
 import { VariantsSection } from './variants-section';
 import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
@@ -699,6 +700,21 @@ export function ProductForm({
         }
         variants={product.variants}
         canRemove={!frozen}
+        canEdit={canEdit}
+        onSaved={(next) => {
+          setVersion(next);
+          router.refresh();
+        }}
+      />
+
+      <ImagesSection
+        productId={product.id}
+        version={version}
+        images={product.images}
+        variants={product.variants.map((variant) => ({
+          id: variant.id,
+          title: variant.title,
+        }))}
         canEdit={canEdit}
         onSaved={(next) => {
           setVersion(next);

@@ -27,6 +27,7 @@ const product = {
   productType: 'alimento',
   minPrice: 2990,
   maxPrice: 6490,
+  image: null,
   variantCount: 2,
 };
 

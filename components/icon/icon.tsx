@@ -38,6 +38,7 @@ export const iconNames = [
   'edit',
   'category',
   'brand',
+  'image',
 ] as const;
 
 /** Line icon in `currentColor`, hidden from assistive technology. */
@@ -150,6 +151,13 @@ export function Icon({
     category: <path d="M4 5h7v7H4zm9 0h7v7h-7zM4 14h7v6H4zm9 0h7v6h-7z" />,
     brand: <path d="M3 12V4h8l10 10-8 8L3 12Zm5-4h.01" />,
     edit: <path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3" />,
+    image: (
+      <>
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+        <circle cx="9" cy="10" r="1.75" />
+        <path d="m4 18 5.5-5.5 4 4 2.5-2.5L20 18" />
+      </>
+    ),
     pin: (
       <>
         <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
