@@ -150,63 +150,65 @@ export function ImageDialog({
             {errors.form}
           </Alert>
         ) : null}
-        <FormGrid>
-          <FormField>
-            <ImageUploader
-              id="image-file"
-              label={image ? 'Substituir foto' : 'Foto'}
-              accept={ACCEPT}
-              file={file}
-              onFileChange={(next) => {
-                setFile(next);
-                setStatus('idle');
-                setErrors(({ file: _file, ...rest }) => rest);
-              }}
-              status={status === 'uploading' && !file ? 'idle' : status}
-              progress={progress}
-              description={
-                image
-                  ? 'Opcional. A nova foto ocupa o mesmo lugar.'
-                  : 'JPEG, PNG, WebP ou AVIF. A foto é reduzida e perde os dados de localização.'
-              }
-              error={errors.file}
-              onRetry={() => file && void send(file)}
-            />
-          </FormField>
-          <FormField>
-            <TextField
-              id="image-altText"
-              label="Texto alternativo"
-              value={altText}
-              onChange={(event) => setAltText(event.target.value)}
-              maxLength={ALT_MAX}
-              description="Descreva a foto para quem não pode vê-la, sem nomes de pessoas."
-              error={errors.altText}
-              disabled={pending}
-              autoComplete="off"
-            />
-          </FormField>
-          <FormField>
-            <SelectField
-              id="image-variantId"
-              label="Variante"
-              name="variantId"
-              defaultValue={variantId || ALL}
-              options={[
-                { value: ALL, label: 'Todas as variantes' },
-                ...variants.map((variant) => ({
-                  value: variant.id,
-                  label: variant.title,
-                })),
-              ]}
-              onValueChange={(value) =>
-                setVariantId(value === ALL ? '' : value)
-              }
-              error={errors.variantId}
-              disabled={pending}
-            />
-          </FormField>
-        </FormGrid>
+        <fieldset disabled={pending} className="form-fieldset">
+          <FormGrid>
+            <FormField>
+              <ImageUploader
+                id="image-file"
+                label={image ? 'Substituir foto' : 'Foto'}
+                accept={ACCEPT}
+                file={file}
+                onFileChange={(next) => {
+                  setFile(next);
+                  setStatus('idle');
+                  setErrors(({ file: _file, ...rest }) => rest);
+                }}
+                status={status === 'uploading' && !file ? 'idle' : status}
+                progress={progress}
+                description={
+                  image
+                    ? 'Opcional. A nova foto ocupa o mesmo lugar.'
+                    : 'JPEG, PNG, WebP ou AVIF. A foto é reduzida e perde os dados de localização.'
+                }
+                error={errors.file}
+                onRetry={() => file && void send(file)}
+              />
+            </FormField>
+            <FormField>
+              <TextField
+                id="image-altText"
+                label="Texto alternativo"
+                value={altText}
+                onChange={(event) => setAltText(event.target.value)}
+                maxLength={ALT_MAX}
+                description="Descreva a foto para quem não pode vê-la, sem nomes de pessoas."
+                error={errors.altText}
+                disabled={pending}
+                autoComplete="off"
+              />
+            </FormField>
+            <FormField>
+              <SelectField
+                id="image-variantId"
+                label="Variante"
+                name="variantId"
+                defaultValue={variantId || ALL}
+                options={[
+                  { value: ALL, label: 'Todas as variantes' },
+                  ...variants.map((variant) => ({
+                    value: variant.id,
+                    label: variant.title,
+                  })),
+                ]}
+                onValueChange={(value) =>
+                  setVariantId(value === ALL ? '' : value)
+                }
+                error={errors.variantId}
+                disabled={pending}
+              />
+            </FormField>
+          </FormGrid>
+        </fieldset>
         <div className="dialog-actions">
           <DialogClose>Cancelar</DialogClose>
           <Button

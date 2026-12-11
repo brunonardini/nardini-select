@@ -1347,6 +1347,12 @@ button.button {
   border-radius: 8px;
   background: var(--areia);
 }
+@media (max-width: 479px) {
+  .image-uploader-preview {
+    width: 64px;
+    height: 64px;
+  }
+}
 .image-uploader-preview img {
   object-fit: cover;
 }
