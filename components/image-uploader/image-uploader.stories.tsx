@@ -81,3 +81,27 @@ export const Disabled = meta.story({
     ).toBeVisible();
   },
 });
+
+export const WithCurrentPhoto = meta.story({
+  name: 'With current photo',
+  args: {
+    label: 'Substituir foto',
+    description: 'Opcional. A nova foto ocupa o mesmo lugar.',
+    current: (
+      <span
+        data-testid="current-photo"
+        style={{
+          display: 'block',
+          width: '100%',
+          height: '100%',
+          background:
+            'linear-gradient(135deg, var(--terracota), var(--argila))',
+        }}
+      />
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByTestId('current-photo')).toBeInTheDocument();
+    await expect(canvas.getByLabelText('Substituir foto')).toBeEnabled();
+  },
+});

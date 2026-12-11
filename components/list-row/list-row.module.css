@@ -97,15 +97,23 @@
 }
 
 .tag {
-  display: inline-block;
   margin-left: 8px;
-  padding: 1px 8px;
-  border: 1px solid var(--argila);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 650;
-  white-space: nowrap;
   vertical-align: 1px;
+}
+
+.main[data-media] {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.media {
+  display: flex;
+  flex: none;
+}
+
+.text {
+  min-width: 0;
 }
 
 .busy {

@@ -3,7 +3,7 @@
 import { Field } from '@base-ui/react/field';
 import { Progress } from '@base-ui/react/progress';
 import Image from 'next/image';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
@@ -20,6 +20,8 @@ type Props = {
   /** The picked file; the caller owns it, so it can prepare and send it. */
   file: File | null;
   onFileChange: (file: File | null) => void;
+  /** The stored photo, previewed until a new file is picked. */
+  current?: ReactNode;
   status?: UploadStatus;
   /** Percent sent while uploading; `null` shows an indeterminate bar. */
   progress?: number | null;
@@ -66,6 +68,7 @@ export function ImageUploader({
   accept,
   file,
   onFileChange,
+  current,
   status = 'idle',
   progress = null,
   description,
@@ -89,7 +92,7 @@ export function ImageUploader({
           {preview ? (
             <Image src={preview} alt="" fill unoptimized sizes="96px" />
           ) : (
-            <Icon name="image" />
+            (current ?? <Icon name="image" />)
           )}
         </div>
         <Field.Control

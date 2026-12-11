@@ -152,3 +152,42 @@ export const InFrame = meta.story({
     </ListFrame>
   ),
 });
+
+const thumb = (
+  <span
+    aria-hidden="true"
+    style={{
+      display: 'block',
+      width: 56,
+      height: 56,
+      borderRadius: 8,
+      background: 'var(--areia)',
+    }}
+  />
+);
+
+/** A photo row: handle, preview, a strong “Principal” badge and the menu. Without facts the badge stays at every width. */
+export const WithMedia = meta.story({
+  render: (args) => (
+    <ListFrame heading="Imagem" leading actions>
+      <ListRow {...args} />
+    </ListFrame>
+  ),
+  args: {
+    title: 'Bola azul de frente',
+    leading: handle('Bola azul de frente'),
+    media: thumb,
+    tag: 'Principal',
+    tagTone: 'strong',
+    meta: 'Todas as variantes',
+    actions,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Principal')).toBeVisible();
+    await expect(canvas.getByText('Principal')).toHaveAttribute(
+      'data-tone',
+      'strong',
+    );
+    await expect(canvas.getByText('Todas as variantes')).toBeVisible();
+  },
+});

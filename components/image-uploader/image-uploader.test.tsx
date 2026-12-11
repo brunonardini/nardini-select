@@ -102,4 +102,17 @@ describe('ImageUploader', () => {
     ).toBeNull();
     expect(screen.getByLabelText('Foto')).toBeDisabled();
   });
+
+  it('previews the stored photo until a new file is picked', () => {
+    const { container } = render(
+      <ImageUploader
+        label="Substituir foto"
+        accept="image/*"
+        file={null}
+        onFileChange={vi.fn()}
+        current={<img src="/atual.webp" alt="" data-testid="current" />}
+      />,
+    );
+    expect(container.querySelector('[data-testid="current"]')).not.toBeNull();
+  });
 });
