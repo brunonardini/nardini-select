@@ -85,6 +85,7 @@ footer in this description isn't part of the commit.
 - [ ] Preview is its own workflow on branches other than `main`: `preview-setup`, then a manual hold, then a reset and seed of `nardini_stg`, then the `staging` alias. It does not wait for `validate`, and those jobs are not required checks
 - [ ] The `retention` workflow is scheduled Monday and Friday at 06:00 UTC on `main`, deletes expired audit events and invitations with `AUDIT_MAINTAINER_URL`, and does not migrate or deploy
 - [ ] App variables are set in Netlify for Production and Deploy Previews, pipeline-only variables in CircleCI, and both are documented in `docs/deployment.md` (never set `SENTRY_RELEASE` in Netlify)
+- [ ] `CATALOG_IMAGE_STORE` stays `catalog-images-prod` in production and `catalog-images-stg` in deploy previews and branch deploys; uploads strip photo metadata, and the sweep never deletes from the production store outside CircleCI on `main`
 - [ ] The three `Sentry.init` calls are still in sync
 - [ ] Upgrading `@playwright/test` also updates the Playwright image tag in `.circleci/config.yml`
 - [ ] Changing the Node.js version updates `.nvmrc`, `engines` in `package.json`, and the `cimg/node` image in `.circleci/config.yml` together

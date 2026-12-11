@@ -115,6 +115,19 @@ export interface ProductFacets {
   value_key: string;
 }
 
+export interface ProductImages {
+  alt_text: string;
+  blob_key: string;
+  created_at: Generated<string>;
+  height: number;
+  id: Generated<string>;
+  position: Generated<number>;
+  product_id: string;
+  updated_at: Generated<string>;
+  variant_id: string | null;
+  width: number;
+}
+
 export interface ProductOptions {
   id: Generated<string>;
   name: string;
@@ -275,6 +288,7 @@ export interface DB {
   label_details: LabelDetails;
   personalization_fields: PersonalizationFields;
   product_facets: ProductFacets;
+  product_images: ProductImages;
   product_option_values: ProductOptionValues;
   product_options: ProductOptions;
   product_variants: ProductVariants;

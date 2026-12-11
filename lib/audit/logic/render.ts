@@ -96,6 +96,12 @@ export function renderAudit(
       return 'desativou uma variante de um produto';
     case 'catalog.variant_removed':
       return 'excluiu uma variante de um produto';
+    case 'catalog.image_added':
+      return 'adicionou uma imagem a um produto';
+    case 'catalog.image_updated':
+      return 'alterou uma imagem de um produto';
+    case 'catalog.image_removed':
+      return 'removeu uma imagem de um produto';
     case 'catalog.category_saved':
       return 'salvou uma categoria';
     case 'catalog.category_deleted':

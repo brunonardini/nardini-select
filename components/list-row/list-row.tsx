@@ -4,6 +4,7 @@ import {
   ActionMenu,
   type ActionMenuItem,
 } from '@/components/action-menu/action-menu';
+import { Badge, type BadgeTone } from '@/components/badge/badge';
 
 import styles from './list-row.module.css';
 
@@ -59,14 +60,17 @@ export function ListFrame({
 
 /**
  * One record of a list: optional leading control (such as a drag handle),
- * the title with a tag and a meta line, the fact columns and the ⋮ menu.
- * Nested rows sit indented on a tinted band.
+ * optional media (such as a photo preview), the title with a tag and a
+ * meta line, the fact columns and the ⋮ menu. Nested rows sit indented on
+ * a tinted band.
  */
 export function ListRow({
   title,
   nested = false,
   leading,
+  media,
   tag,
+  tagTone = 'neutral',
   meta,
   facts = [],
   actions = [],
@@ -75,7 +79,11 @@ export function ListRow({
   title: string;
   nested?: boolean;
   leading?: ReactNode;
+  /** A preview beside the title, such as a photo thumbnail. */
+  media?: ReactNode;
+  /** A Badge after the title. Hidden once the facts become columns. */
   tag?: string;
+  tagTone?: BadgeTone;
   meta?: string;
   facts?: readonly ListFact[];
   actions?: readonly ActionMenuItem[];
@@ -91,11 +99,18 @@ export function ListRow({
       aria-busy={busy || undefined}
     >
       <span className={styles.lead}>{leading}</span>
-      <div className={styles.main}>
-        <span className={styles.title}>{title}</span>
-        {tag ? <span className={styles.tag}>{tag}</span> : null}
-        {busy ? <span className={styles.busy}>Salvando…</span> : null}
-        {meta ? <span className={styles.meta}>{meta}</span> : null}
+      <div className={styles.main} data-media={media ? true : undefined}>
+        {media ? <span className={styles.media}>{media}</span> : null}
+        <div className={styles.text}>
+          <span className={styles.title}>{title}</span>
+          {tag ? (
+            <Badge className={styles.tag} tone={tagTone}>
+              {tag}
+            </Badge>
+          ) : null}
+          {busy ? <span className={styles.busy}>Salvando…</span> : null}
+          {meta ? <span className={styles.meta}>{meta}</span> : null}
+        </div>
       </div>
       {facts.map((fact) => (
         <span key={fact.key} className={styles.fact}>

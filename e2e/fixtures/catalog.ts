@@ -165,3 +165,47 @@ export async function deleteCategoryGroup(parentId: string): Promise<void> {
     await client.query('delete from categories where id = $1', [parentId]);
   });
 }
+
+/** Photo rows pointing at a made-up key, to fill a product up to a limit. */
+export async function addImageRows(
+  productId: string,
+  count: number,
+): Promise<void> {
+  await withDb(async (client) => {
+    for (let index = 0; index < count; index += 1) {
+      await client.query(
+        `insert into product_images
+           (product_id, blob_key, width, height, alt_text, position)
+         values ($1, $2, 1600, 1200, $3, $4)`,
+        [productId, 'f'.repeat(64), `Foto ${index + 1}`, index + 1],
+      );
+    }
+  });
+}
+
+export async function imageRows(
+  productId: string,
+): Promise<{ blob_key: string; alt_text: string; width: number }[]> {
+  return withDb(async (client) => {
+    const rows = await client.query<{
+      blob_key: string;
+      alt_text: string;
+      width: number;
+    }>(
+      `select blob_key, alt_text, width from product_images
+        where product_id = $1 order by position`,
+      [productId],
+    );
+    return rows.rows;
+  });
+}
+
+export async function productVersion(productId: string): Promise<number> {
+  return withDb(async (client) => {
+    const row = await client.query<{ version: number }>(
+      'select version from products where id = $1',
+      [productId],
+    );
+    return row.rows[0].version;
+  });
+}

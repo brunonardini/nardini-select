@@ -27,6 +27,9 @@ tmp/
 # Claude Code: per-user settings
 .claude/settings.local.json
 
+# Local catalog photos (the image store outside Netlify)
+/.data/
+
 # Tests
 /coverage/
 /test-results/

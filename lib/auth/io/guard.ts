@@ -210,23 +210,55 @@ export function withAction<T, R>(
           await getViewer(),
         );
         return transaction(async (trx) => {
-          const fresh = await loadUser(trx, viewer.id);
-          const current =
-            fresh && !fresh.disabled_at && !fresh.anonymized_at
-              ? toViewer(
-                  fresh,
-                  await loadGrants(trx, fresh.role_id),
-                  viewer.sessionCreatedAt,
-                )
-              : null;
-          const decision = decideAccess(current, options, new Date());
-          if (decision.kind !== 'allow' || !current) {
-            throw new Error('Access changed before the action committed.');
-          }
+          const current = await recheck(trx, viewer, options);
           return handler(createContext(current, trx), parsed, trx);
         });
       },
     );
+}
+
+/** Thrown when the viewer lost access between the request and its write. */
+export class AccessChangedError extends Error {
+  constructor() {
+    super('Access changed before the action committed.');
+    this.name = 'AccessChangedError';
+  }
+}
+
+/** Loads the viewer again inside the transaction, like the guard did. */
+async function recheck(
+  trx: Transaction<DB>,
+  viewer: Viewer,
+  options: AccessOptions,
+): Promise<Viewer> {
+  const fresh = await loadUser(trx, viewer.id);
+  const current =
+    fresh && !fresh.disabled_at && !fresh.anonymized_at
+      ? toViewer(
+          fresh,
+          await loadGrants(trx, fresh.role_id),
+          viewer.sessionCreatedAt,
+        )
+      : null;
+  const decision = decideAccess(current, options, new Date());
+  if (decision.kind !== 'allow' || !current) throw new AccessChangedError();
+  return current;
+}
+
+/**
+ * Runs a route's writes in one transaction. Access is checked again
+ * inside it, as `withAction` does, and the context can record audit
+ * events. Throws `AccessChangedError` when access was lost.
+ */
+export async function routeTransaction<R>(
+  ctx: AuthorizedContext,
+  options: AccessOptions,
+  handler: (ctx: AuthorizedContext, trx: Transaction<DB>) => Promise<R>,
+): Promise<R> {
+  return transaction(async (trx) => {
+    const current = await recheck(trx, ctx.viewer, options);
+    return handler(createContext(current, trx), trx);
+  });
 }
 
 export function withRoute(

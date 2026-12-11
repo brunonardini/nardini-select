@@ -1,0 +1,17 @@
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--argila);
+  border-radius: 999px;
+  color: var(--cafe);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge[data-tone='strong'] {
+  border-color: var(--cafe);
+  background: var(--cafe);
+  color: var(--off-white);
+}

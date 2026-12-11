@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button/button';
+import { Icon } from '@/components/icon/icon';
 import { Card } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
@@ -34,6 +35,7 @@ import {
   typeLabel,
 } from '@/lib/catalog/logic/types';
 
+import { CatalogImage } from './catalog-image';
 import { duplicateProductAction } from './actions';
 import styles from './catalog.module.css';
 
@@ -290,6 +292,22 @@ function ProductItem({
     <Card
       title={product.name}
       href={`/admin/catalogo/${product.id}`}
+      leading={
+        product.image ? (
+          <CatalogImage
+            className="catalog-image-thumb"
+            blobKey={product.image.blobKey}
+            alt={product.image.altText}
+            width={96}
+            height={96}
+            sizes="56px"
+          />
+        ) : (
+          <span className="catalog-image-thumb catalog-image-empty">
+            <Icon name="image" />
+          </span>
+        )
+      }
       description={`${product.brand} · ${product.category}`}
       facts={[
         {

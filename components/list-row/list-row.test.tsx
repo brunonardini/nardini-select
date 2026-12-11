@@ -37,6 +37,26 @@ describe('ListRow', () => {
     );
   });
 
+  it('shows media beside the title and a strong badge', () => {
+    render(
+      <ListFrame heading="Imagem">
+        <ListRow
+          title="Bola azul"
+          media={<img src="/x.webp" alt="Bola azul de frente" />}
+          tag="Principal"
+          tagTone="strong"
+        />
+      </ListFrame>,
+    );
+    expect(
+      screen.getByRole('img', { name: 'Bola azul de frente' }),
+    ).toBeVisible();
+    expect(screen.getByText('Principal')).toHaveAttribute(
+      'data-tone',
+      'strong',
+    );
+  });
+
   it('marks a saving row busy and leaves out empty parts', () => {
     const { container } = render(
       <ListFrame heading="Categoria">

@@ -44,6 +44,7 @@ Configure these variables in Netlify for Production and Deploy Previews.
 | `GOOGLE_CLIENT_ID` | Google OAuth client for admin sign-in. |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret. |
 | `BOOTSTRAP_ADMIN_EMAIL` | Google account that becomes the first admin while `users` is empty. |
+| `CATALOG_IMAGE_STORE` | Netlify Blobs store for product photos. See Product images below. |
 
 In CircleCI, set `CODECOV_TOKEN` for the unit coverage upload. Keep credential values out of Git.
 
@@ -88,6 +89,22 @@ Set `BOOTSTRAP_ADMIN_EMAIL` to the owner's Google account before the first sign-
 | Development | `http://localhost:4473/api/auth/callback/google` |
 
 `<site-name>` is the site name in Netlify (Site configuration, Site details). Keep both Netlify protections: Stopped builds, and `ignore` in `netlify.toml`.
+
+## Product images
+
+Product photos live in Netlify Blobs, in a site-wide store named by `CATALOG_IMAGE_STORE` (Functions scope). Stores are shared by every deploy of the site, so each context names its own:
+
+| Netlify context | `CATALOG_IMAGE_STORE` |
+| --- | --- |
+| Production | `catalog-images-prod` |
+| Deploy previews (the `staging` alias) | `catalog-images-stg` |
+| Branch deploys | `catalog-images-stg` |
+
+Set the variable in all three contexts before the first deploy that uploads photos. The app checks the name on first use, not at build time: production must use `catalog-images-prod` and every other context `catalog-images-stg`. A missing or crossed name refuses the upload or read with 503 and reports to Sentry. The app uses Netlify Blobs when any Netlify signal is present: `NETLIFY` or the Blobs context Netlify gives each function at run time, or `NETLIFY`/`CONTEXT` at build time, which `next.config.ts` inlines. The CLI deploy on CircleCI sets `CONTEXT` but not `NETLIFY`, so both signals matter. The store keeps its data in `us-east-2`, beside the functions. Outside Netlify (development, E2E) photos go to the gitignored `.data/catalog-images/`.
+
+The upload route runs `sharp`, which `next.config.ts` ships with its native libvips files (`outputFileTracingIncludes`). The build runs on the CircleCI Linux x64 image, so the deployed function gets the matching binaries.
+
+Removing a photo deletes only its row; blob keys are content hashes, so duplicates and copied products share them. `npm run catalog:sweep -- --store <name>` lists blobs no row references that are older than 24 hours, and deletes them only with `--delete`. It reads `DATABASE_URL` for the rows and, for a Netlify store, `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN`. `--store local` sweeps `.data/catalog-images/`. The sweep refuses `catalog-images-prod` unless it runs in CircleCI on `main` (for example an SSH rerun of a job with the `nardini-select-prod-deploy` context, plus `DATABASE_URL` for `nardini_prod`). Run it by hand, dry run first. A preview reset (`db:reset` of `nardini_stg`) leaves every `catalog-images-stg` blob unreferenced, so the next sweep of that store removes them.
 
 ## Retention
 

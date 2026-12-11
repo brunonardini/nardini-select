@@ -27,6 +27,7 @@ const product = {
   productType: 'alimento',
   minPrice: 2990,
   maxPrice: 6490,
+  image: null,
   variantCount: 2,
 };
 
@@ -89,6 +90,25 @@ describe('ProductsList', { timeout: 30_000 }, () => {
     expect(card).toHaveTextContent('2 variantes');
     expect(screen.getByRole('status')).toHaveTextContent(
       '1 produto encontrado',
+    );
+  });
+
+  it('shows the main photo, or a placeholder without one', () => {
+    renderList({
+      result: {
+        items: [
+          {
+            ...product,
+            image: { blobKey: 'a'.repeat(64), altText: 'Pacote de bifinho' },
+          },
+        ],
+        total: 1,
+        page: 1,
+      },
+    });
+    const photo = screen.getByRole('img', { name: 'Pacote de bifinho' });
+    expect(photo.getAttribute('src')).toContain(
+      `/admin/api/catalogo/imagens/${'a'.repeat(64)}/`,
     );
   });
 

@@ -25,7 +25,22 @@ const nextConfig: NextConfig = {
       headers: securityHeaders,
     }));
   },
+  // `sharp` is a default server external package, loaded from node_modules
+  // at run time. Its native binding loads libvips through the dynamic
+  // linker, which the tracer cannot follow, so the upload route ships the
+  // installed @img packages (the Linux x64 build on CircleCI) explicitly.
+  outputFileTracingIncludes: {
+    '/admin/api/catalogo/**/*': ['./node_modules/@img/**/*'],
+  },
   env: {
+    // Read by lib/catalog/io/image-store.ts. A Netlify build has CONTEXT;
+    // the CLI deploy on CircleCI sets CONTEXT but not NETLIFY. Inlining
+    // them keeps the image store on Netlify Blobs, checked against the
+    // context, whatever the function sees. Local and E2E builds have
+    // neither and use the local directory.
+    CATALOG_IMAGE_RUNTIME:
+      process.env.NETLIFY || process.env.CONTEXT ? 'netlify' : 'local',
+    CATALOG_IMAGE_CONTEXT: process.env.CONTEXT ?? '',
     NEXT_PUBLIC_SENTRY_ENVIRONMENT: environment,
     ...(versionRelease && { NEXT_PUBLIC_SENTRY_RELEASE: versionRelease }),
   },
