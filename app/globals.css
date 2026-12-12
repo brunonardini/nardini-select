@@ -1286,7 +1286,6 @@ button.button {
   min-height: calc(3lh + 27px);
   resize: vertical;
   field-sizing: content;
-  font: inherit;
   line-height: 1.5;
 }
 .text-area-control:disabled {
@@ -1559,6 +1558,9 @@ button.button {
   border: 1.5px solid var(--cafe);
   background: var(--off-white);
   color: var(--cafe);
+  /* Inputs do not inherit the page font. One line of text keeps 48px. */
+  font: inherit;
+  line-height: 1.25;
 }
 .text-field-control:focus-visible,
 .select-trigger:focus-visible {
@@ -1687,7 +1689,6 @@ button.button {
   background: var(--areia);
 }
 .combobox-input .text-field-control {
-  font: inherit;
   padding-inline-end: 48px;
 }
 .combobox-trigger {

@@ -14,9 +14,13 @@ const meta = preview.meta({
 
 export const Empty = meta.story({
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole('textbox', { name: 'Nome completo' }),
-    ).toBeVisible();
+    const input = within(canvasElement).getByRole('textbox', {
+      name: 'Nome completo',
+    });
+    await expect(input).toBeVisible();
+    // Browsers give inputs their own font, and iOS zooms in below 16px.
+    const { fontFamily } = getComputedStyle(document.body);
+    await expect(input).toHaveStyle({ fontFamily, fontSize: '16px' });
   },
 });
 
