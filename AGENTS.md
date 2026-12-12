@@ -19,7 +19,7 @@ Run `nvm use` at the start of every terminal session, before any `node`, `npm`, 
 | Build          | `npm run build`                                                                                               |
 | Typecheck      | `npm run typecheck` (`next typegen`, then `tsc`; `next-env.d.ts` is generated and gitignored)                 |
 | Format         | `npm run format:check` / `npm run format`                                                                     |
-| Lint           | `npm run lint` (ESLint with `eslint-config-next`)                                                             |
+| Lint           | `npm run lint` (ESLint with `eslint-config-next` and TSDoc syntax; any warning fails)                         |
 | Unused code    | `npm run knip` (Knip: unused files, dependencies, and exports)                                                |
 | Unit tests     | `npm test` (`npm run test:watch` while working, `npm run test:coverage` for coverage)                         |
 | E2E tests      | `npm run test:e2e`                                                                                            |
@@ -62,6 +62,9 @@ Knip:
 ## Conventions
 
 - Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run knip`, and `npm test` before finishing a change. CI (CircleCI) runs lint, Prettier, Knip, TypeScript type checking, unit tests, and E2E tests on every push, and releases from `main` (see Releases and deploys).
+- TypeScript is strict, with `noUncheckedIndexedAccess`: indexed access includes `undefined`. In application code, narrow the value or restructure the code; use `!` only when the surrounding code guarantees the value, such as an index into a fixed-length array. Tests may use `!` freely.
+- Node runs the `db/` scripts and the `lib/` modules they import as TypeScript, without a build, so `erasableSyntaxOnly` forbids enums, parameter properties, and namespaces with runtime code. Type-only imports use `import type` or `type` (`verbatimModuleSyntax`).
+- Doc comments use valid TSDoc syntax (`tsdoc/syntax`). `@throws` and `@param` are optional.
 - Prettier with single quotes; code lives in `app/` (routes and page composition), `components/` (reusable components), `lib/` (domain logic and adapters), and `db/` (migrations, provision, and seeds).
 - Language: website and business content is Portuguese (pt-BR): page copy, product and brand texts, and the approved content specs in `design/`. Everything else is English: documentation (including the README), AI agent instructions, code, code comments, commit messages, and PR titles and descriptions.
 - `WHATSAPP_NUMBER` comes from `.env` and is read only on the server (`app/contato/whatsapp/route.ts`). Never show the phone number in page text, images, or client components.
