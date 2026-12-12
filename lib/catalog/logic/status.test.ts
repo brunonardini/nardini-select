@@ -31,6 +31,7 @@ function facts(overrides: Partial<ChecklistFacts> = {}): ChecklistFacts {
     label: null,
     optionNames: [],
     variants: [variant],
+    components: [],
     images: [{ altText: 'Brinquedo vermelho' }],
     personalizationCount: 0,
     madeToOrder: false,
@@ -207,6 +208,41 @@ describe('publicationChecklist', () => {
   });
 });
 
+describe('kit checklist', () => {
+  const kit = facts({
+    productType: 'kit',
+    facets: {},
+    components: [
+      { quantity: 1, available: true },
+      { quantity: 1, available: true },
+    ],
+  });
+
+  it('is complete with two units, one variant and no facets', () => {
+    expect(keys(kit)).toEqual([]);
+    expect(
+      keys({ ...kit, components: [{ quantity: 2, available: true }] }),
+    ).toEqual([]);
+  });
+
+  it('needs two units, every component active and a single variant', () => {
+    expect(publicationChecklist({ ...kit, components: [] })).toEqual([
+      {
+        key: 'components',
+        label: 'Pelo menos duas unidades nos componentes',
+        href: '#product-components',
+      },
+    ]);
+    expect(
+      keys({ ...kit, components: [{ quantity: 1, available: false }] }),
+    ).toEqual(['components', 'componentsActive']);
+    expect(keys({ ...kit, variants: [variant, variant] })).toEqual([
+      'kitVariant',
+    ]);
+    expect(keys({ ...kit, variants: [] })).toEqual(['variants']);
+  });
+});
+
 const pending = [{ key: 'images', label: 'Uma imagem', href: '#x' }];
 
 describe('statusChange', () => {
@@ -217,6 +253,7 @@ describe('statusChange', () => {
         status: 'draft',
         activatedAt: null,
         pending: [],
+        activeKits: [],
       }),
     ).toEqual({ ok: true, to: 'active' });
     expect(
@@ -225,6 +262,7 @@ describe('statusChange', () => {
         status: 'archived',
         activatedAt: '2026-12-01',
         pending: [],
+        activeKits: [],
       }),
     ).toEqual({ ok: true, to: 'active' });
   });
@@ -236,6 +274,7 @@ describe('statusChange', () => {
         status: 'draft',
         activatedAt: null,
         pending: [...pending, { key: 'note', label: 'Nota', href: '#n' }],
+        activeKits: [],
       }),
     ).toEqual({
       ok: false,
@@ -255,6 +294,7 @@ describe('statusChange', () => {
         status: 'active',
         activatedAt: '2026-12-01',
         pending: [],
+        activeKits: [],
       }),
     ).toEqual(stale);
     expect(
@@ -263,6 +303,7 @@ describe('statusChange', () => {
         status: 'draft',
         activatedAt: null,
         pending: [],
+        activeKits: [],
       }),
     ).toEqual(stale);
     expect(
@@ -271,6 +312,7 @@ describe('statusChange', () => {
         status: 'archived',
         activatedAt: '2026-12-01',
         pending: [],
+        activeKits: [],
       }),
     ).toEqual(stale);
   });
@@ -282,8 +324,25 @@ describe('statusChange', () => {
         status: 'active',
         activatedAt: '2026-12-01',
         pending,
+        activeKits: [],
       }),
     ).toEqual({ ok: true, to: 'archived' });
+  });
+
+  it('refuses to archive a product an active kit uses', () => {
+    expect(
+      statusChange({
+        action: 'archive',
+        status: 'active',
+        activatedAt: '2026-12-01',
+        pending: [],
+        activeKits: ['Kit passeio'],
+      }),
+    ).toEqual({
+      ok: false,
+      message:
+        'Este produto faz parte do kit ativo “Kit passeio”. Altere ou arquive o kit antes.',
+    });
   });
 
   it('deletes only a draft that was never active', () => {
@@ -293,6 +352,7 @@ describe('statusChange', () => {
         status: 'draft',
         activatedAt: null,
         pending,
+        activeKits: [],
       }),
     ).toEqual({ ok: true, to: null });
     const refused = {
@@ -305,6 +365,7 @@ describe('statusChange', () => {
         status: 'draft',
         activatedAt: '2026-12-01',
         pending: [],
+        activeKits: [],
       }),
     ).toEqual(refused);
     expect(
@@ -313,6 +374,7 @@ describe('statusChange', () => {
         status: 'archived',
         activatedAt: '2026-12-01',
         pending: [],
+        activeKits: [],
       }),
     ).toEqual(refused);
   });

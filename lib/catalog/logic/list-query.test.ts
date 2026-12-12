@@ -15,7 +15,7 @@ describe('product list query', () => {
     const query = parseProductQuery({
       estado: 'perdido',
       categoria: 'x',
-      tipo: 'kit',
+      tipo: 'remedio',
       ordem: 'preco',
       direcao: 'lado',
       pagina: '0',

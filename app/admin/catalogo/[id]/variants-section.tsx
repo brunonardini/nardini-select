@@ -11,8 +11,8 @@ import { Icon } from '@/components/icon/icon';
 import { useNotice } from '@/components/toast/toast';
 import type { VariantForm, VariantRow } from '@/lib/catalog/io/variants';
 import { formatPrice } from '@/lib/catalog/logic/numbers';
-import type { ProductType } from '@/lib/catalog/logic/types';
-import { VARIANT_LIMIT } from '@/lib/catalog/logic/variant-input';
+import { hasComponents, type ProductType } from '@/lib/catalog/logic/types';
+import { variantLimit } from '@/lib/catalog/logic/variant-input';
 
 import { removeVariantAction } from '../actions';
 import { emptyVariant, VariantDialog } from './variant-dialog';
@@ -48,6 +48,7 @@ export function VariantsSection({
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [removing, setRemoving] = useState<VariantRow | null>(null);
+  const limit = variantLimit(productType);
   const unsaved = optionsChanged || savedType !== productType;
 
   async function remove(variant: VariantRow) {
@@ -83,7 +84,11 @@ export function VariantsSection({
     <div className="catalog-variants">
       <FormSection
         title="Variantes"
-        description="Cada variante é uma unidade vendida, com SKU, código de barras, preço e medidas próprias. Ela é salva pelo próprio botão, sem o Salvar alterações do produto."
+        description={
+          hasComponents(productType)
+            ? 'Um kit tem uma variante só, com SKU, preço, peso e caixa de envio do conjunto. Ela é salva pelo próprio botão, sem o Salvar alterações do produto.'
+            : 'Cada variante é uma unidade vendida, com SKU, código de barras, preço e medidas próprias. Ela é salva pelo próprio botão, sem o Salvar alterações do produto.'
+        }
       >
         {unsaved && canEdit ? (
           <p className="text-field-description">
@@ -133,7 +138,7 @@ export function VariantsSection({
                             key: 'duplicate',
                             label: 'Duplicar',
                             icon: 'copy',
-                            disabled: variants.length >= VARIANT_LIMIT,
+                            disabled: variants.length >= limit,
                             onClick: () =>
                               setEditing({
                                 mode: 'duplicate',
@@ -165,7 +170,7 @@ export function VariantsSection({
               type="button"
               variant="outline"
               leadingIcon={<Icon name="plus" />}
-              disabled={unsaved || variants.length >= VARIANT_LIMIT}
+              disabled={unsaved || variants.length >= limit}
               onClick={() =>
                 setEditing({
                   mode: 'new',

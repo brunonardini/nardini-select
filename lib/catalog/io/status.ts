@@ -6,7 +6,8 @@ import type { DB } from '@/db/schema';
 import type { AuthorizedContext } from '@/lib/auth/io/guard';
 import { statusChange, type StatusAction } from '@/lib/catalog/logic/status';
 
-import { loadChecklist } from './checklist';
+import { checkPublication } from './checklist';
+import { activeKitsUsing } from './kits';
 import {
   bumpVersion,
   lockProduct,
@@ -26,12 +27,13 @@ export async function changeProductStatus(
   const locked = await lockProduct(trx, input.id, input.version);
   if (!locked.ok) return locked.result;
   const product = locked.product;
-  const pending = (await loadChecklist(trx, input.id)) ?? [];
+  const pending = await checkPublication(trx, input.id);
   const change = statusChange({
     action: input.action,
     status: product.status,
     activatedAt: product.activated_at,
     pending,
+    activeKits: await activeKitsUsing(trx, { productId: input.id }),
   });
   if (!change.ok) {
     return { ...refusal('form', change.message), pending };

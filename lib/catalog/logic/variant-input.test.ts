@@ -176,6 +176,22 @@ describe('variant input', () => {
     });
   });
 
+  it('keeps a kit to a single variant', () => {
+    const kit = {
+      ...context,
+      productType: 'kit' as const,
+      options: [],
+      others: [],
+    };
+    const values = input({ optionValues: {} });
+    expect(checkVariantInput(values, { ...kit, count: 0 }).ok).toBe(true);
+    expect(checkVariantInput(values, { ...kit, isNew: false }).ok).toBe(true);
+    expect(checkVariantInput(values, kit)).toEqual({
+      ok: false,
+      errors: { form: 'Um kit tem uma variante só, com o preço do kit.' },
+    });
+  });
+
   it('refuses a repeated combination, a bad price and a size without dog weight', () => {
     expect(
       checkVariantInput(

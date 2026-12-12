@@ -39,7 +39,17 @@ describe('catalog seed', () => {
     }
   });
 
+  it('builds the kit from variants seeded before it', () => {
+    const index = SEED_PRODUCTS.findIndex((product) => product.components);
+    const skus = SEED_PRODUCTS.slice(0, index).flatMap((product) =>
+      product.variants.map((variant) => variant.sku),
+    );
+    for (const [sku] of SEED_PRODUCTS[index].components ?? []) {
+      expect(skus).toContain(sku);
+    }
+  });
+
   it('seeds one product of each type', () => {
-    expect(new Set(SEED_PRODUCTS.map((product) => product.type)).size).toBe(8);
+    expect(new Set(SEED_PRODUCTS.map((product) => product.type)).size).toBe(9);
   });
 });

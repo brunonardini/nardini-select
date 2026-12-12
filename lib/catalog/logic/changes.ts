@@ -1,6 +1,6 @@
 import { facetLabel, facetsFor, type FacetSelection } from './facets';
 import type { ProductValues } from './product-input';
-import { hasFit, hasLabel, type ProductType } from './types';
+import { hasComponents, hasFit, hasLabel, type ProductType } from './types';
 
 /** Field and section names the audit event `catalog.product_updated` records. */
 export const PRODUCT_FIELDS = [
@@ -66,7 +66,12 @@ export function changedFields(
 export function typeChangeLosses(
   from: ProductType,
   to: ProductType,
-  data: { label: boolean; fit: boolean; facets: FacetSelection },
+  data: {
+    label: boolean;
+    fit: boolean;
+    components: boolean;
+    facets: FacetSelection;
+  },
 ): string[] {
   const losses: string[] = [];
   if (data.label && hasLabel(from) && !hasLabel(to)) {
@@ -74,6 +79,9 @@ export function typeChangeLosses(
   }
   if (data.fit && hasFit(from) && !hasFit(to)) {
     losses.push('Medidas do corpo das variantes');
+  }
+  if (data.components && hasComponents(from) && !hasComponents(to)) {
+    losses.push('Componentes do kit');
   }
   const kept = facetsFor(to).map((facet) => facet.key as string);
   for (const [key, values] of Object.entries(data.facets)) {
@@ -86,7 +94,8 @@ export function typeChangeLosses(
 
 /**
  * What the edit form would lose on a type change: label fields count
- * when any is filled, measurements when any variant has them.
+ * when any is filled; `saved` tells whether any variant has measurements
+ * and whether the kit has components.
  */
 export function formLosses(
   from: ProductType,
@@ -97,13 +106,13 @@ export function formLosses(
     dosage: readonly unknown[];
     facets: FacetSelection;
   },
-  fit: boolean,
+  saved: { fit: boolean; components: boolean },
 ): string[] {
   const label =
     Object.values(form.label).some((value) => value.trim() !== '') ||
     form.nutrients.some((row) => row.value.trim() !== '') ||
     form.dosage.length > 0;
-  return typeChangeLosses(from, to, { label, fit, facets: form.facets });
+  return typeChangeLosses(from, to, { label, ...saved, facets: form.facets });
 }
 
 /** Name of a duplicated product, within the name limit. */

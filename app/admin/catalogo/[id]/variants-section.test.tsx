@@ -62,6 +62,18 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
     onSaved.mockReset();
   });
 
+  it('keeps a kit to one variant', () => {
+    renderSection({
+      productType: 'kit',
+      savedType: 'kit',
+      variants: [variant()],
+    });
+    expect(screen.getByText(/Um kit tem uma variante só/)).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Nova variante' }),
+    ).toBeDisabled();
+  });
+
   it('lists variants with SKU, price and state', () => {
     renderSection();
     const [first, second] = screen.getAllByRole('listitem');

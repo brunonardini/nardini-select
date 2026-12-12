@@ -8,6 +8,7 @@ import {
   saveProductAction,
   saveVariantAction,
   removeImageAction,
+  removeComponentAction,
 } from '../actions';
 import { saveCategoryAction } from '../categorias/actions';
 import { activateProductAction } from '../status-actions';
@@ -34,6 +35,8 @@ vi.mock('../actions', () => ({
   updateImageAction: vi.fn(),
   moveImageAction: vi.fn(),
   removeImageAction: vi.fn(),
+  saveComponentAction: vi.fn(),
+  removeComponentAction: vi.fn(),
 }));
 
 const save = vi.mocked(saveProductAction);
@@ -667,5 +670,48 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(
       screen.getByRole('combobox', { name: 'Categoria' }),
     ).toHaveTextContent('Camas');
+  });
+
+  it('shows the components of a kit and saves with their version', async () => {
+    vi.mocked(removeComponentAction).mockResolvedValue({
+      ok: true,
+      version: 9,
+    });
+    save.mockResolvedValueOnce({ ok: true, version: 10 });
+    renderForm(
+      product(
+        { productType: 'kit', facets: {} },
+        {
+          components: [
+            {
+              variantId: 'a1d70000-0000-4000-8000-000000000001',
+              title: 'Bola',
+              sku: 'BOLA',
+              quantity: 1,
+              available: true,
+            },
+          ],
+        },
+      ),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Bola' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Remover' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Remover componente' }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await saveForm();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(payload().version).toBe(9);
+
+    // Leaving the kit type names the components as lost.
+    await pick('Tipo', /^Outro/);
+    expect(
+      await screen.findByRole('dialog', { name: 'Mudar para Outro?' }),
+    ).toHaveTextContent('Componentes do kit');
   });
 });

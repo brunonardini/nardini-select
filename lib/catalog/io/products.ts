@@ -29,6 +29,7 @@ import {
   uniqueSlug,
 } from '@/lib/catalog/logic/text';
 import {
+  hasComponents,
   hasFit,
   hasLabel,
   isProductType,
@@ -46,6 +47,7 @@ import {
   type CatalogResult,
 } from './shared';
 import { loadChecklist } from './checklist';
+import { copyComponents, loadComponents, type ComponentRow } from './kits';
 import { copyImages, loadImages, mainImages, type ImageRow } from './images';
 import { loadVariants, type VariantRow } from './variants';
 
@@ -188,6 +190,8 @@ export type ProductDetail = {
   updatedAt: string;
   form: Omit<ProductInput, 'confirmTypeChange'>;
   variants: VariantRow[];
+  /** What a kit is made of; empty for every other type. */
+  components: ComponentRow[];
   images: ImageRow[];
   /** What the saved product lacks before it can go live. */
   checklist: ChecklistItem[];
@@ -401,6 +405,7 @@ export async function getProduct(
       })),
     },
     variants: await loadVariants(db, id),
+    components: await loadComponents(db, id),
     images: await loadImages(db, id),
     checklist: (await loadChecklist(db, id)) ?? [],
   };
@@ -604,6 +609,13 @@ async function writeDetails(
           .select('id')
           .where('product_id', '=', productId),
       )
+      .execute();
+  }
+
+  if (!hasComponents(values.productType)) {
+    await trx
+      .deleteFrom('kit_components')
+      .where('kit_product_id', '=', productId)
       .execute();
   }
 
@@ -846,6 +858,7 @@ export async function duplicateProduct(
     }
   }
 
+  await copyComponents(trx, { sourceId: input.id, copyId: copy.id });
   await copyImages(trx, {
     sourceId: input.id,
     copyId: copy.id,

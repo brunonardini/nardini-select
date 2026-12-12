@@ -86,6 +86,12 @@ export interface Invitations {
   used_by_user_id: string | null;
 }
 
+export interface KitComponents {
+  kit_product_id: string;
+  quantity: number;
+  variant_id: string;
+}
+
 export interface LabelDetails {
   classification: string | null;
   composition: Generated<string>;
@@ -285,6 +291,7 @@ export interface DB {
   dosage_rows: DosageRows;
   food_nutrients: FoodNutrients;
   invitations: Invitations;
+  kit_components: KitComponents;
   label_details: LabelDetails;
   personalization_fields: PersonalizationFields;
   product_facets: ProductFacets;

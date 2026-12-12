@@ -4,6 +4,7 @@ import { FormPage } from '@/components/form-page/form-page';
 import { requirePage } from '@/lib/auth/io/guard';
 import { listBrands } from '@/lib/catalog/io/brands';
 import { listCategories } from '@/lib/catalog/io/categories';
+import { listComponentChoices } from '@/lib/catalog/io/kits';
 import { getProduct } from '@/lib/catalog/io/products';
 import { statusLabel } from '@/lib/catalog/logic/types';
 import { isUuid } from '@/lib/users/logic/rules';
@@ -28,6 +29,10 @@ export default async function ProductPage({
     listBrands(ctx),
   ]);
   const canEdit = can(ctx.viewer, 'catalog.edit');
+  const componentChoices =
+    canEdit && product.form.productType === 'kit'
+      ? await listComponentChoices(ctx)
+      : [];
   const canPublish = can(ctx.viewer, 'catalog.publish');
 
   return (
@@ -37,7 +42,7 @@ export default async function ProductPage({
       title={product.form.name}
       lede={
         canEdit
-          ? `${statusLabel(product.status)}. Edite os dados e salve; variantes têm o próprio botão de salvar.`
+          ? `${statusLabel(product.status)}. Edite os dados e salve; variantes, componentes e imagens têm o próprio botão de salvar.`
           : `${statusLabel(product.status)}. Seu papel pode ver o catálogo, sem alterar.`
       }
     >
@@ -50,6 +55,7 @@ export default async function ProductPage({
           parentId,
         }))}
         brands={brands.map(({ id: brandId, name }) => ({ id: brandId, name }))}
+        componentChoices={componentChoices}
         canEdit={canEdit}
         canPublish={canPublish}
       />

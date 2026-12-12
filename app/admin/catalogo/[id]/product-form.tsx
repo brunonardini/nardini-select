@@ -22,6 +22,7 @@ import { SelectField } from '@/components/select/select';
 import { TextAreaField } from '@/components/text-area-field/text-area-field';
 import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
+import type { ComponentChoice } from '@/lib/catalog/io/kits';
 import type { ProductDetail } from '@/lib/catalog/io/products';
 import { formLosses } from '@/lib/catalog/logic/changes';
 import { facetsFor } from '@/lib/catalog/logic/facets';
@@ -44,6 +45,7 @@ import {
 } from '@/lib/catalog/logic/product-input';
 import {
   classificationsFor,
+  hasComponents,
   hasLabel,
   isProductType,
   PRODUCT_TYPES,
@@ -60,6 +62,7 @@ import {
   type BrandOption,
   type CategoryOption,
 } from '../catalog-choice';
+import { ComponentsSection } from './components-section';
 import { ImagesSection } from './images-section';
 import { PublicationPanel } from './publication-panel';
 import { VariantsSection } from './variants-section';
@@ -103,12 +106,15 @@ export function ProductForm({
   product,
   categories,
   brands,
+  componentChoices = [],
   canEdit,
   canPublish = false,
 }: {
   product: ProductDetail;
   categories: CategoryOption[];
   brands: BrandOption[];
+  /** Variants a kit can take; only a saved kit needs them. */
+  componentChoices?: ComponentChoice[];
   canEdit: boolean;
   canPublish?: boolean;
 }) {
@@ -148,9 +154,12 @@ export function ProductForm({
       type,
       next,
       { ...form, facets: form.facets },
-      product.variants.some((variant) =>
-        Object.values(variant.form.fit).some((value) => value !== ''),
-      ),
+      {
+        fit: product.variants.some((variant) =>
+          Object.values(variant.form.fit).some((value) => value !== ''),
+        ),
+        components: product.components.length > 0,
+      },
     );
     if (losses.length === 0) {
       set('productType', next);
@@ -717,6 +726,23 @@ export function ProductForm({
           ) : null}
         </FormActions>
       </form>
+
+      {hasComponents(type) ? (
+        <div id={SECTION_ANCHORS.components}>
+          <ComponentsSection
+            productId={product.id}
+            version={version}
+            unsaved={product.form.productType !== type}
+            components={product.components}
+            choices={componentChoices}
+            canEdit={canEdit}
+            onSaved={(next) => {
+              setVersion(next);
+              router.refresh();
+            }}
+          />
+        </div>
+      ) : null}
 
       <div id={SECTION_ANCHORS.variants}>
         <VariantsSection
