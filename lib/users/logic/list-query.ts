@@ -113,7 +113,7 @@ export function pageSizeFrom(value: unknown): PageSize | null {
 
 function stateFrom(value: unknown): StateSlug | null {
   const raw = text(value);
-  return raw in STATE_SLUGS ? (raw as StateSlug) : null;
+  return Object.hasOwn(STATE_SLUGS, raw) ? (raw as StateSlug) : null;
 }
 
 function roleFrom(value: unknown): string | null {

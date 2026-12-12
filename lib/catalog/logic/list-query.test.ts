@@ -36,6 +36,11 @@ describe('product list query', () => {
     expect(productFilterCount(query)).toBe(0);
   });
 
+  it('ignores a status that only names an inherited object key', () => {
+    expect(parseProductQuery({ estado: 'toString' }).status).toBeNull();
+    expect(parseProductQuery({ estado: 'constructor' }).status).toBeNull();
+  });
+
   it('reads and writes every value', () => {
     const query = parseProductQuery({
       busca: [' kong ', 'ignored'],
