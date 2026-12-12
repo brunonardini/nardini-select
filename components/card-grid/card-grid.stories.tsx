@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState, type ComponentType } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -76,7 +75,6 @@ const meta = preview.meta({
     },
   },
 });
-type Story = StoryObj<typeof meta>;
 
 export const List = meta.story({
   decorators: [frame(800)],

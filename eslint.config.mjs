@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import storybook from 'eslint-plugin-storybook';
+import tsdoc from 'eslint-plugin-tsdoc';
 
 const databaseIo = {
   group: [
@@ -60,6 +61,16 @@ const eslintConfig = defineConfig([
     // CommonJS scripts load modules with require() by design.
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // Tests pass plain images as fixtures; nothing is served to a browser.
+    files: ['**/*.test.tsx'],
+    rules: { '@next/next/no-img-element': 'off' },
+  },
+  {
+    files: ['**/*.{ts,tsx,mts}'],
+    plugins: { tsdoc },
+    rules: { 'tsdoc/syntax': 'error' },
   },
   {
     files: ['**/*.{ts,tsx,mts}'],

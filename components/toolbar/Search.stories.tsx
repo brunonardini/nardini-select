@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
@@ -45,7 +44,6 @@ const meta = preview.meta({
     },
   },
 });
-type Story = StoryObj<typeof meta>;
 
 /** Empty field, as wide as its parent. */
 export const Empty = meta.story({

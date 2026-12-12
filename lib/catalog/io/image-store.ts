@@ -184,7 +184,7 @@ export function filesystemImageStore(root: string): ImageStore {
 
 export type ImageStoreEnv = {
   NETLIFY?: string;
-  /** Set by Netlify in each function; @netlify/blobs reads it too. */
+  /** Set by Netlify in each function; `@netlify/blobs` reads it too. */
   NETLIFY_BLOBS_CONTEXT?: string;
   CONTEXT?: string;
   CATALOG_IMAGE_STORE?: string;
