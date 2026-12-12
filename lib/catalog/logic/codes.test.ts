@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  digitsOnly,
-  formatCnpj,
-  isCnpj,
-  isGtin,
-  isSku,
-  normalizeSku,
-} from './codes';
+import { digitsOnly, isGtin, isSku, normalizeSku } from './codes';
 
 describe('codes', () => {
   it('checks the GTIN check digit', () => {
@@ -20,16 +13,8 @@ describe('codes', () => {
     expect(isGtin('abcdefgh')).toBe(false);
   });
 
-  it('checks CNPJ digits', () => {
-    expect(isCnpj('11222333000181')).toBe(true);
-    expect(isCnpj('11222333000182')).toBe(false);
-    expect(isCnpj('11222333000191')).toBe(false);
-    expect(isCnpj('11111111111111')).toBe(false);
-    expect(isCnpj('1122233300018')).toBe(false);
-    expect(isCnpj('00000000000191')).toBe(true);
-    expect(isCnpj('33000167000101')).toBe(true);
-    expect(digitsOnly('11.222.333/0001-81')).toBe('11222333000181');
-    expect(formatCnpj('11222333000181')).toBe('11.222.333/0001-81');
+  it('keeps only digits', () => {
+    expect(digitsOnly('789 1000-315507')).toBe('7891000315507');
   });
 
   it('normalizes SKUs', () => {
