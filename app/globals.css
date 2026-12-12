@@ -1686,6 +1686,41 @@ button.button {
 .select-item[data-highlighted] {
   background: var(--areia);
 }
+.combobox-input .text-field-control {
+  font: inherit;
+  padding-inline-end: 48px;
+}
+.combobox-trigger {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 44px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--cafe);
+  cursor: pointer;
+}
+.combobox-trigger[data-disabled] {
+  color: rgb(82 46 36 / 60%);
+  cursor: not-allowed;
+}
+.combobox-popup {
+  max-width: var(--available-width);
+}
+.combobox-item {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.combobox-indicator {
+  display: flex;
+}
+.combobox-empty {
+  margin: 0;
+  padding: 12px 14px;
+}
 .dialog-backdrop {
   position: fixed;
   inset: 0;
