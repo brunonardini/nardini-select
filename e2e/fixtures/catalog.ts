@@ -209,3 +209,85 @@ export async function productVersion(productId: string): Promise<number> {
     return row.rows[0].version;
   });
 }
+
+/**
+ * A draft that passes the publication checklist: facets, curator note,
+ * label, one sellable variant and one photo row. Pass `status` to store
+ * it already active or archived.
+ */
+export async function createCompleteProduct(
+  token: string,
+  status: 'draft' | 'active' | 'archived' = 'draft',
+): Promise<{ productId: string; name: string; imageId: string }> {
+  const draft = await createDraft(token);
+  return withDb(async (client) => {
+    const id = draft.productId;
+    await client.query(
+      `update products
+          set curator_note = 'Feito só com frango, sem conservantes.',
+              status = $2,
+              activated_at = case when $2 = 'draft' then null else now() end,
+              archived_at = case when $2 = 'archived' then now() else null end
+        where id = $1`,
+      [id, status],
+    );
+    for (const [facet, value] of [
+      ['porte', 'todos'],
+      ['fase_vida', 'todas'],
+      ['tipo_alimento', 'petisco'],
+    ]) {
+      await client.query(
+        `insert into product_facets (product_id, facet_key, value_key)
+         values ($1, $2, $3)`,
+        [id, facet, value],
+      );
+    }
+    await client.query(
+      `insert into label_details (product_id, classification, composition)
+       values ($1, 'petisco', 'Peito de frango desidratado.')`,
+      [id],
+    );
+    await client.query(
+      `insert into product_variants
+         (product_id, sku, price_cents, net_content, net_content_unit,
+          shipping_weight_g, box_length_mm, box_width_mm, box_height_mm,
+          position)
+       values ($1, $2, 2990, 100, 'g', 150, 200, 120, 40, 1)`,
+      [id, `SKU-${token}`],
+    );
+    const image = await client.query<{ id: string }>(
+      `insert into product_images
+         (product_id, blob_key, width, height, alt_text, position)
+       values ($1, $2, 1600, 1200, 'Pacote de bifinho de frango', 1)
+       returning id`,
+      [id, 'e'.repeat(64)],
+    );
+    return { productId: id, name: draft.name, imageId: image.rows[0].id };
+  });
+}
+
+/** Status and timestamps as stored, or null once the product is gone. */
+export async function productStatus(productId: string): Promise<{
+  status: string;
+  activated_at: Date | null;
+  archived_at: Date | null;
+} | null> {
+  return withDb(async (client) => {
+    const row = await client.query<{
+      status: string;
+      activated_at: Date | null;
+      archived_at: Date | null;
+    }>('select status, activated_at, archived_at from products where id = $1', [
+      productId,
+    ]);
+    return row.rows[0] ?? null;
+  });
+}
+
+export async function deleteImageRows(productId: string): Promise<void> {
+  await withDb(async (client) => {
+    await client.query('delete from product_images where product_id = $1', [
+      productId,
+    ]);
+  });
+}

@@ -69,6 +69,7 @@ export const guardedRoutes: readonly GuardedRoute[] = [
   ...catalogRoute('app/admin/catalogo/novo/page.tsx', 'catalog.edit'),
   ...catalogRoute('app/admin/catalogo/[id]/page.tsx', 'catalog.view'),
   ...catalogRoute('app/admin/catalogo/actions.ts', 'catalog.edit'),
+  ...catalogRoute('app/admin/catalogo/status-actions.ts', 'catalog.publish'),
   ...catalogRoute('app/admin/catalogo/categorias/page.tsx', 'catalog.view'),
   ...catalogRoute('app/admin/catalogo/categorias/actions.ts', 'catalog.edit'),
   ...catalogRoute('app/admin/catalogo/marcas/page.tsx', 'catalog.view'),

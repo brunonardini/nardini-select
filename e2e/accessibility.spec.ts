@@ -8,7 +8,12 @@ import { sessionCookie, setRole, setTerms, slotUser } from './fixtures/auth';
 import { ADMIN_ROLE_ID, ATENDIMENTO_ROLE_ID } from '../db/seeds/ids';
 import { SESSION_COOKIE_NAME } from '../lib/auth/logic/session';
 import { withAdminFailure } from './fixtures/admin-failure';
-import { createDraft, productVersion, runToken } from './fixtures/catalog';
+import {
+  createCompleteProduct,
+  createDraft,
+  productVersion,
+  runToken,
+} from './fixtures/catalog';
 
 // WCAG 2.2 level A and AA, plus axe best practices.
 const tags = [
@@ -422,6 +427,45 @@ test('the product image list and edit dialog have no detectable violations', asy
     await page.getByRole('menuitem', { name: 'Editar' }).click();
     const dialog = page.getByRole('dialog', { name: 'Editar imagem' });
     await expect(dialog).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the publication panel and its dialogs have no detectable violations', async ({
+  page,
+}) => {
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    const token = runToken(test.info().parallelIndex);
+    // A draft with pending items and the delete confirmation.
+    const draft = await createDraft(token);
+    await page.goto(`/admin/catalogo/${draft.productId}`);
+    await expect(
+      page.getByRole('region', { name: 'Pendências para publicar' }),
+    ).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Excluir rascunho' }).click();
+    const remove = page.getByRole('dialog', { name: 'Excluir rascunho' });
+    await expect(remove).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(remove).toHaveCount(0);
+
+    // An active product and the archive confirmation.
+    const product = await createCompleteProduct(`${token}a`, 'active');
+    await page.goto(`/admin/catalogo/${product.productId}`);
+    await expect(
+      page.getByText('Nada pendente. O produto continua completo.'),
+    ).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Arquivar' }).click();
+    const archive = page.getByRole('dialog', { name: 'Arquivar produto' });
+    await expect(archive).toHaveCSS('opacity', '1');
     expect(await scan(page)).toEqual([]);
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);

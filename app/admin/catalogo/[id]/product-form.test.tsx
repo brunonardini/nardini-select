@@ -10,6 +10,7 @@ import {
   removeImageAction,
 } from '../actions';
 import { saveCategoryAction } from '../categorias/actions';
+import { activateProductAction } from '../status-actions';
 import { saveBrandAction } from '../marcas/actions';
 import { PRODUCT_ID, product, SIZE_ID } from './fixtures';
 import { errorLabel, fieldId, ProductForm } from './product-form';
@@ -18,6 +19,12 @@ const push = vi.fn();
 const refresh = vi.fn();
 const router = { push, refresh };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('../status-actions', () => ({
+  activateProductAction: vi.fn(),
+  archiveProductAction: vi.fn(),
+  restoreProductAction: vi.fn(),
+  deleteDraftAction: vi.fn(),
+}));
 vi.mock('../categorias/actions', () => ({ saveCategoryAction: vi.fn() }));
 vi.mock('../marcas/actions', () => ({ saveBrandAction: vi.fn() }));
 vi.mock('../actions', () => ({
@@ -32,7 +39,7 @@ vi.mock('../actions', () => ({
 const save = vi.mocked(saveProductAction);
 const removeImage = vi.mocked(removeImageAction);
 
-function renderForm(detail = product(), canEdit = true) {
+function renderForm(detail = product(), canEdit = true, canPublish = false) {
   render(
     <ToastProvider>
       <main>
@@ -47,6 +54,7 @@ function renderForm(detail = product(), canEdit = true) {
             { id: 'b2', name: 'Mordida Firme' },
           ]}
           canEdit={canEdit}
+          canPublish={canPublish}
         />
       </main>
     </ToastProvider>,
@@ -71,6 +79,57 @@ async function saveForm() {
 function payload() {
   return save.mock.calls.at(-1)?.[0] as Record<string, unknown>;
 }
+
+describe('active product guard', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lists what an active product would lack after a refused save', async () => {
+    save.mockResolvedValue({
+      ok: false,
+      errors: {
+        form: 'Um produto ativo precisa continuar completo. Falta: Por que escolhemos. Corrija ou arquive o produto antes.',
+      },
+      pending: [
+        {
+          key: 'curatorNote',
+          label: 'Por que escolhemos',
+          href: '#product-curatorNote',
+        },
+      ],
+    });
+    renderForm(product({}, { status: 'active', activatedAt: '2026-12-01' }));
+    await saveForm();
+    const panel = await screen.findByRole('region', {
+      name: 'O que ficaria faltando',
+    });
+    expect(
+      within(panel).getByRole('link', { name: 'Por que escolhemos' }),
+    ).toHaveAttribute('href', '#product-curatorNote');
+    expect(
+      screen.getByText(/Um produto ativo precisa continuar completo/),
+    ).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('publication', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('saves with the version a status change returned', async () => {
+    vi.mocked(activateProductAction).mockResolvedValue({
+      ok: true,
+      version: 9,
+      status: 'active',
+    });
+    save.mockResolvedValue({ ok: true, version: 10 });
+    renderForm(product(), true, true);
+    await userEvent.click(screen.getByRole('button', { name: 'Ativar' }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await saveForm();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(payload().version).toBe(9);
+  });
+});
 
 describe('field helpers', () => {
   it('turns error keys into field ids and section names', () => {

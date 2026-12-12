@@ -88,6 +88,14 @@ export function renderAudit(
       return 'duplicou um produto';
     case 'catalog.product_updated':
       return 'alterou um produto';
+    case 'catalog.product_status_changed':
+      return metadata.to === 'archived'
+        ? 'arquivou um produto'
+        : metadata.from === 'archived'
+          ? 'restaurou um produto'
+          : 'ativou um produto';
+    case 'catalog.product_deleted':
+      return 'excluiu um rascunho de produto';
     case 'catalog.variant_saved':
       return 'salvou uma variante de um produto';
     case 'catalog.variant_price_changed':

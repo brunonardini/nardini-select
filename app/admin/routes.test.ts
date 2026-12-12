@@ -17,7 +17,9 @@ describe('admin routes', () => {
   it('guards every admin page, action, and route that is not public', () => {
     const files = walk(path.join(process.cwd(), 'app/admin'))
       .map((file) => path.relative(process.cwd(), file))
-      .filter((file) => /\/(?:page\.tsx|actions\.ts|route\.ts)$/.test(file));
+      .filter((file) =>
+        /\/(?:page\.tsx|(?:[\w-]+-)?actions\.ts|route\.ts)$/.test(file),
+      );
     const guarded = new Set(guardedRoutes.map((route) => route.file));
     const permissions = new Map(
       guardedRoutes.map((route) => [route.file, route.permission]),

@@ -11,6 +11,8 @@ const uuid = z
 
 const empty = z.object({}).strict();
 
+const productStatus = z.enum(['draft', 'active', 'archived']);
+
 const permissionKey = z.enum(
   permissionKeys as unknown as [PermissionKey, ...PermissionKey[]],
 );
@@ -162,6 +164,21 @@ export const auditCatalog = {
     metadata: z
       .object({ fields: z.array(z.enum(PRODUCT_FIELDS)).min(1) })
       .strict(),
+  },
+  'catalog.product_status_changed': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z
+      .object({ from: productStatus, to: productStatus })
+      .strict()
+      .refine((value) => value.from !== value.to),
+  },
+  'catalog.product_deleted': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: empty,
   },
   'catalog.variant_saved': {
     actor: 'user',

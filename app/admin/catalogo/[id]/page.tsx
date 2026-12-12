@@ -28,6 +28,7 @@ export default async function ProductPage({
     listBrands(ctx),
   ]);
   const canEdit = can(ctx.viewer, 'catalog.edit');
+  const canPublish = can(ctx.viewer, 'catalog.publish');
 
   return (
     <FormPage
@@ -50,6 +51,7 @@ export default async function ProductPage({
         }))}
         brands={brands.map(({ id: brandId, name }) => ({ id: brandId, name }))}
         canEdit={canEdit}
+        canPublish={canPublish}
       />
     </FormPage>
   );

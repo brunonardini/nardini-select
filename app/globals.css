@@ -1984,3 +1984,23 @@ button.button {
 .choice label {
   min-height: 44px;
 }
+.catalog-publication {
+  margin-bottom: 32px;
+}
+.catalog-publication > section {
+  display: grid;
+  gap: 16px;
+}
+.catalog-publication-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 700;
+}
+.catalog-publication-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

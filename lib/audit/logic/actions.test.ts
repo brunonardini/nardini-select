@@ -42,6 +42,8 @@ const metadata: Record<AuditAction, Record<string, unknown>> = {
   'catalog.product_created': {},
   'catalog.product_duplicated': { source_id: USER },
   'catalog.product_updated': { fields: ['name', 'facets'] },
+  'catalog.product_status_changed': { from: 'draft', to: 'active' },
+  'catalog.product_deleted': {},
   'catalog.variant_saved': { variant_id: USER },
   'catalog.variant_price_changed': {
     variant_id: USER,
@@ -98,6 +100,21 @@ describe('audit catalog', () => {
         variant_id: USER,
         from_cents: 0,
         to_cents: 10,
+      }),
+    ).toThrow();
+  });
+
+  it('accepts only real status changes', () => {
+    expect(() =>
+      parseAuditMetadata('catalog.product_status_changed', {
+        from: 'active',
+        to: 'active',
+      }),
+    ).toThrow();
+    expect(() =>
+      parseAuditMetadata('catalog.product_status_changed', {
+        from: 'draft',
+        to: 'published',
       }),
     ).toThrow();
   });
@@ -199,6 +216,8 @@ describe('renderAudit', () => {
       ['catalog.product_created', 'criou um produto'],
       ['catalog.product_duplicated', 'duplicou um produto'],
       ['catalog.product_updated', 'alterou um produto'],
+      ['catalog.product_status_changed', 'ativou um produto'],
+      ['catalog.product_deleted', 'excluiu um rascunho de produto'],
       ['catalog.variant_saved', 'salvou uma variante de um produto'],
       ['catalog.variant_deactivated', 'desativou uma variante de um produto'],
       ['catalog.variant_removed', 'excluiu uma variante de um produto'],
@@ -213,6 +232,20 @@ describe('renderAudit', () => {
     for (const [action, sentence] of catalogSentences) {
       expect(renderAudit(action, metadata[action], {})).toBe(sentence);
     }
+    expect(
+      renderAudit(
+        'catalog.product_status_changed',
+        { from: 'active', to: 'archived' },
+        {},
+      ),
+    ).toBe('arquivou um produto');
+    expect(
+      renderAudit(
+        'catalog.product_status_changed',
+        { from: 'archived', to: 'active' },
+        {},
+      ),
+    ).toBe('restaurou um produto');
     expect(
       renderAudit(
         'catalog.variant_price_changed',
