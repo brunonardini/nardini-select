@@ -57,6 +57,7 @@ export function product(
     updatedAt: '2026-12-01T12:00:00.000Z',
     variants: [variant()],
     images: [],
+    checklist: [],
     ...extra,
     form: {
       id: PRODUCT_ID,

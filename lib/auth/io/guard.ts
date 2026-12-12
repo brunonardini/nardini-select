@@ -209,12 +209,34 @@ export function withAction<T, R>(
           decideAccess(await getViewer(), options, new Date()),
           await getViewer(),
         );
-        return transaction(async (trx) => {
-          const current = await recheck(trx, viewer, options);
-          return handler(createContext(current, trx), parsed, trx);
-        });
+        return answerRollback<R>(() =>
+          transaction(async (trx) => {
+            const current = await recheck(trx, viewer, options);
+            return handler(createContext(current, trx), parsed, trx);
+          }),
+        );
       },
     );
+}
+
+/**
+ * Thrown inside an action or route transaction to roll every write back
+ * and answer with `result` instead, as a refusal rather than an error.
+ */
+export class RollbackError<R = unknown> extends Error {
+  constructor(readonly result: R) {
+    super('The transaction was rolled back with a refusal.');
+    this.name = 'RollbackError';
+  }
+}
+
+async function answerRollback<R>(run: () => Promise<R>): Promise<R> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof RollbackError) return error.result as R;
+    throw error;
+  }
 }
 
 /** Thrown when the viewer lost access between the request and its write. */
@@ -255,10 +277,12 @@ export async function routeTransaction<R>(
   options: AccessOptions,
   handler: (ctx: AuthorizedContext, trx: Transaction<DB>) => Promise<R>,
 ): Promise<R> {
-  return transaction(async (trx) => {
-    const current = await recheck(trx, ctx.viewer, options);
-    return handler(createContext(current, trx), trx);
-  });
+  return answerRollback<R>(() =>
+    transaction(async (trx) => {
+      const current = await recheck(trx, ctx.viewer, options);
+      return handler(createContext(current, trx), trx);
+    }),
+  );
 }
 
 export function withRoute(

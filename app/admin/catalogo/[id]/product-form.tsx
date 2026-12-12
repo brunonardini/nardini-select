@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from 'react';
 
 import { Alert } from '@/components/alert/alert';
 import { Button } from '@/components/button/button';
+import { ChecklistPanel } from '@/components/checklist-panel/checklist-panel';
 import { Checkbox } from '@/components/checkbox/checkbox';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormActions } from '@/components/form-actions/form-actions';
@@ -31,6 +32,10 @@ import {
 } from '@/lib/catalog/logic/nutrients';
 import { maxOptions } from '@/lib/catalog/logic/options';
 import {
+  SECTION_ANCHORS,
+  type ChecklistItem,
+} from '@/lib/catalog/logic/status';
+import {
   AMOUNT_UNITS,
   DOSAGE_MAX,
   NAME_MAX,
@@ -56,6 +61,7 @@ import {
   type CategoryOption,
 } from '../catalog-choice';
 import { ImagesSection } from './images-section';
+import { PublicationPanel } from './publication-panel';
 import { VariantsSection } from './variants-section';
 import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
@@ -98,11 +104,13 @@ export function ProductForm({
   categories,
   brands,
   canEdit,
+  canPublish = false,
 }: {
   product: ProductDetail;
   categories: CategoryOption[];
   brands: BrandOption[];
   canEdit: boolean;
+  canPublish?: boolean;
 }) {
   const router = useRouter();
   const notice = useNotice();
@@ -116,6 +124,7 @@ export function ProductForm({
   } | null>(null);
   const [typeKey, setTypeKey] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [refused, setRefused] = useState<ChecklistItem[]>([]);
   const [pending, setPending] = useState(false);
 
   const type = (
@@ -169,6 +178,7 @@ export function ProductForm({
         router.push(LISTING);
       } else {
         setErrors(result.errors);
+        setRefused(result.pending ?? []);
         requestAnimationFrame(() => summary.current?.focus());
       }
     } catch {
@@ -188,6 +198,19 @@ export function ProductForm({
 
   return (
     <>
+      <PublicationPanel
+        productId={product.id}
+        name={product.form.name}
+        version={version}
+        status={product.status}
+        activatedAt={product.activatedAt}
+        checklist={product.checklist}
+        canPublish={canPublish}
+        onChanged={(next) => {
+          setVersion(next);
+          router.refresh();
+        }}
+      />
       <form
         onSubmit={submit}
         noValidate
@@ -203,6 +226,13 @@ export function ProductForm({
             >
               {errors.form ?? 'Corrija os campos indicados.'}
             </Alert>
+            {refused.length > 0 ? (
+              <ChecklistPanel
+                title="O que ficaria faltando"
+                items={refused}
+                doneText=""
+              />
+            ) : null}
             {errorKeys.length > 0 ? (
               <ul className="form-error-links">
                 {errorKeys.map((key) => (
@@ -525,51 +555,53 @@ export function ProductForm({
             />
           ) : null}
 
-          <FormSection title="Encomenda e devolução">
-            <FormGrid>
-              <FormField span={6} align="control">
-                <Checkbox
-                  label="Feito sob encomenda"
-                  checked={form.madeToOrder}
-                  onCheckedChange={(checked) =>
-                    setForm((current) => ({
-                      ...current,
-                      madeToOrder: checked,
-                      returnable: checked ? false : current.returnable,
-                    }))
-                  }
-                  disabled={disabled}
-                />
-              </FormField>
-              {form.madeToOrder ? (
-                <FormField span={6}>
-                  <TextField
-                    {...field('leadTimeDays')}
-                    label="Prazo de produção (dias)"
-                    value={form.leadTimeDays}
-                    onChange={(event) =>
-                      set('leadTimeDays', event.target.value)
+          <div id={SECTION_ANCHORS.order}>
+            <FormSection title="Encomenda e devolução">
+              <FormGrid>
+                <FormField span={6} align="control">
+                  <Checkbox
+                    label="Feito sob encomenda"
+                    checked={form.madeToOrder}
+                    onCheckedChange={(checked) =>
+                      setForm((current) => ({
+                        ...current,
+                        madeToOrder: checked,
+                        returnable: checked ? false : current.returnable,
+                      }))
                     }
-                    inputMode="numeric"
                     disabled={disabled}
-                    disabledReason={reason}
                   />
                 </FormField>
-              ) : null}
-              <FormField>
-                <Checkbox
-                  label="Aceita devolução"
-                  checked={form.returnable}
-                  onCheckedChange={(checked) => set('returnable', checked)}
-                  disabled={disabled}
-                />
-                <p className="text-field-description">
-                  Peças personalizadas podem ficar sem direito de
-                  arrependimento; os outros produtos aceitam devolução.
-                </p>
-              </FormField>
-            </FormGrid>
-          </FormSection>
+                {form.madeToOrder ? (
+                  <FormField span={6}>
+                    <TextField
+                      {...field('leadTimeDays')}
+                      label="Prazo de produção (dias)"
+                      value={form.leadTimeDays}
+                      onChange={(event) =>
+                        set('leadTimeDays', event.target.value)
+                      }
+                      inputMode="numeric"
+                      disabled={disabled}
+                      disabledReason={reason}
+                    />
+                  </FormField>
+                ) : null}
+                <FormField>
+                  <Checkbox
+                    label="Aceita devolução"
+                    checked={form.returnable}
+                    onCheckedChange={(checked) => set('returnable', checked)}
+                    disabled={disabled}
+                  />
+                  <p className="text-field-description">
+                    Peças personalizadas podem ficar sem direito de
+                    arrependimento; os outros produtos aceitam devolução.
+                  </p>
+                </FormField>
+              </FormGrid>
+            </FormSection>
+          </div>
 
           <FormSection
             title="Personalização"
@@ -686,41 +718,46 @@ export function ProductForm({
         </FormActions>
       </form>
 
-      <VariantsSection
-        productId={product.id}
-        version={version}
-        productType={type}
-        savedType={product.form.productType}
-        options={product.form.options.filter(
-          (option): option is { id: string; name: string } =>
-            option.id !== null,
-        )}
-        optionsChanged={
-          JSON.stringify(form.options) !== JSON.stringify(product.form.options)
-        }
-        variants={product.variants}
-        canRemove={!frozen}
-        canEdit={canEdit}
-        onSaved={(next) => {
-          setVersion(next);
-          router.refresh();
-        }}
-      />
+      <div id={SECTION_ANCHORS.variants}>
+        <VariantsSection
+          productId={product.id}
+          version={version}
+          productType={type}
+          savedType={product.form.productType}
+          options={product.form.options.filter(
+            (option): option is { id: string; name: string } =>
+              option.id !== null,
+          )}
+          optionsChanged={
+            JSON.stringify(form.options) !==
+            JSON.stringify(product.form.options)
+          }
+          variants={product.variants}
+          canRemove={!frozen}
+          canEdit={canEdit}
+          onSaved={(next) => {
+            setVersion(next);
+            router.refresh();
+          }}
+        />
+      </div>
 
-      <ImagesSection
-        productId={product.id}
-        version={version}
-        images={product.images}
-        variants={product.variants.map((variant) => ({
-          id: variant.id,
-          title: variant.title,
-        }))}
-        canEdit={canEdit}
-        onSaved={(next) => {
-          setVersion(next);
-          router.refresh();
-        }}
-      />
+      <div id={SECTION_ANCHORS.images}>
+        <ImagesSection
+          productId={product.id}
+          version={version}
+          images={product.images}
+          variants={product.variants.map((variant) => ({
+            id: variant.id,
+            title: variant.title,
+          }))}
+          canEdit={canEdit}
+          onSaved={(next) => {
+            setVersion(next);
+            router.refresh();
+          }}
+        />
+      </div>
 
       {pendingType ? (
         <ConfirmDialog

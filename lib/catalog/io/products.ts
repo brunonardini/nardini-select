@@ -21,6 +21,7 @@ import {
   type ProductValues,
 } from '@/lib/catalog/logic/product-input';
 import { entityName } from '@/lib/catalog/logic/rules';
+import type { ChecklistItem } from '@/lib/catalog/logic/status';
 import {
   fold,
   RESERVED_SLUGS,
@@ -44,6 +45,7 @@ import {
   refusal,
   type CatalogResult,
 } from './shared';
+import { loadChecklist } from './checklist';
 import { copyImages, loadImages, mainImages, type ImageRow } from './images';
 import { loadVariants, type VariantRow } from './variants';
 
@@ -187,6 +189,8 @@ export type ProductDetail = {
   form: Omit<ProductInput, 'confirmTypeChange'>;
   variants: VariantRow[];
   images: ImageRow[];
+  /** What the saved product lacks before it can go live. */
+  checklist: ChecklistItem[];
 };
 
 const EMPTY_LABEL: LabelValues = {
@@ -398,6 +402,7 @@ export async function getProduct(
     },
     variants: await loadVariants(db, id),
     images: await loadImages(db, id),
+    checklist: (await loadChecklist(db, id)) ?? [],
   };
 }
 

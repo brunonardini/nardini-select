@@ -3,14 +3,28 @@ import 'server-only';
 import type { Transaction } from 'kysely';
 
 import type { DB } from '@/db/schema';
+import { RollbackError } from '@/lib/auth/io/guard';
 import { STALE_MESSAGE } from '@/lib/catalog/logic/changes';
+import {
+  incompleteMessage,
+  type ChecklistItem,
+} from '@/lib/catalog/logic/status';
 import { searchText } from '@/lib/catalog/logic/text';
+
+import { loadChecklist } from './checklist';
 
 type FieldErrors = Record<string, string>;
 
 /** What every catalog action returns to its form. */
 export type CatalogResult<T = object> =
-  ({ ok: true } & T) | { ok: false; errors: FieldErrors; stale?: boolean };
+  | ({ ok: true } & T)
+  | {
+      ok: false;
+      errors: FieldErrors;
+      stale?: boolean;
+      /** What an active product would lack after the refused change. */
+      pending?: ChecklistItem[];
+    };
 
 export function refusal(key: string, message: string): CatalogResult<never> {
   return { ok: false, errors: { [key]: message } };
@@ -48,7 +62,12 @@ export async function lockProduct(
   return { ok: true as const, product };
 }
 
-/** Increments the version after a change and returns the new one. */
+/**
+ * Increments the version after a change and returns the new one. Every
+ * product change ends here, so this is where an active product is held
+ * to the publication checklist: a change that would leave it incomplete
+ * is rolled back and refused with the pending items.
+ */
 export async function bumpVersion(
   trx: Transaction<DB>,
   id: string,
@@ -61,8 +80,19 @@ export async function bumpVersion(
       updated_at: now.toISOString(),
     }))
     .where('id', '=', id)
-    .returning('version')
+    .returning(['version', 'status'])
     .executeTakeFirstOrThrow();
+  if (row.status === 'active') {
+    const pending = (await loadChecklist(trx, id)) ?? [];
+    if (pending.length > 0) {
+      const refused: CatalogResult = {
+        ok: false,
+        errors: { form: incompleteMessage(pending) },
+        pending,
+      };
+      throw new RollbackError(refused);
+    }
+  }
   return row.version;
 }
 

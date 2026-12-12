@@ -47,6 +47,9 @@ describe('route table', () => {
     expect(find('app/admin/catalogo/actions.ts')?.permission).toBe(
       'catalog.edit',
     );
+    expect(find('app/admin/catalogo/status-actions.ts')?.permission).toBe(
+      'catalog.publish',
+    );
   });
 
   it('does not list the acceptance page as public', () => {
