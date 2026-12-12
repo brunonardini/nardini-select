@@ -224,8 +224,11 @@ export function withAction<T, R>(
  * and answer with `result` instead, as a refusal rather than an error.
  */
 export class RollbackError<R = unknown> extends Error {
-  constructor(readonly result: R) {
+  readonly result: R;
+
+  constructor(result: R) {
     super('The transaction was rolled back with a refusal.');
+    this.result = result;
     this.name = 'RollbackError';
   }
 }

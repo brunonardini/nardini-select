@@ -23,6 +23,6 @@ export function displayNameFromProfile(
 ): string {
   const trimmed = name?.trim() ?? '';
   if (trimmed) return trimmed;
-  const local = email.split('@')[0].trim();
+  const local = email.replace(/@[\s\S]*$/, '').trim();
   return local || 'Convidado';
 }

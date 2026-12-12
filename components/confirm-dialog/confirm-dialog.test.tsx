@@ -94,6 +94,6 @@ describe('ConfirmDialog', () => {
     await user.type(screen.getByRole('textbox'), 'Papel de teste');
     await user.click(confirm());
     expect(action).toHaveBeenCalledOnce();
-    expect(action.mock.calls[0][0].get('id')).toBe('1');
+    expect(action.mock.calls[0]![0].get('id')).toBe('1');
   });
 });

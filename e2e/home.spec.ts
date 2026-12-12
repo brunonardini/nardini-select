@@ -175,7 +175,7 @@ test('WhatsApp route redirects to wa.me with a greeting', async ({
   const response = await request.get('/contato/whatsapp', { maxRedirects: 0 });
 
   expect(response.status()).toBe(307);
-  const location = new URL(response.headers().location);
+  const location = new URL(response.headers().location!);
   expect(location.origin + location.pathname).toBe(
     'https://wa.me/5511999999999',
   );

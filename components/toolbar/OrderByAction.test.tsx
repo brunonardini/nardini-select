@@ -31,7 +31,7 @@ describe('OrderByAction', () => {
     await user.click(screen.getByRole('button', { name: 'Ordenar' }));
     await user.click(screen.getByRole('button', { name: 'Aplicar ordem' }));
     expect(onSubmit).toHaveBeenCalledOnce();
-    const data = onSubmit.mock.calls[0][0] as FormData;
+    const data = onSubmit.mock.calls[0]![0] as FormData;
     expect(data.get('ordem')).toBe('pessoa');
     expect(
       screen.queryByRole('heading', { name: 'Ordenar equipe' }),

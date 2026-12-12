@@ -84,7 +84,7 @@ describe('UserForm', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     );
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/usuarios'));
-    const data = action.mock.calls[0][1];
+    const data = action.mock.calls[0]![1];
     expect(data.get('id')).toBe(user.id);
     expect(data.get('full_name')).toBe('Mariana Costa Ribeiro');
     expect(await screen.findByText('Alterações salvas')).toBeVisible();

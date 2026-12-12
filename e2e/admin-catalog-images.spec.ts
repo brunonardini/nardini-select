@@ -102,7 +102,7 @@ test.describe('catalog images', () => {
     ).toBeVisible();
     await expect(dialog).toHaveCount(0);
 
-    const [row] = await imageRows(draft.productId);
+    const row = (await imageRows(draft.productId))[0]!;
     // The browser fitted the long edge in 2400px; the server kept 1600.
     expect(row.width).toBe(1600);
     const card = page
@@ -208,7 +208,9 @@ test.describe('catalog images', () => {
     ).toBeVisible();
     await expect(rows.first()).toContainText('Foto de lado');
     await expect(rows.first().getByText('Principal')).toBeVisible();
-    expect((await imageRows(draft.productId))[0].alt_text).toBe('Foto de lado');
+    expect((await imageRows(draft.productId))[0]!.alt_text).toBe(
+      'Foto de lado',
+    );
 
     await list.getByRole('button', { name: 'Ações de Foto da frente' }).click();
     await page.getByRole('menuitem', { name: 'Editar' }).click();
@@ -237,7 +239,7 @@ test.describe('catalog images', () => {
       buffer: source,
     });
     expect(response.status()).toBe(200);
-    const [row] = await imageRows(draft.productId);
+    const row = (await imageRows(draft.productId))[0]!;
     const served = await page.request.get(
       `/admin/api/catalogo/imagens/${row.blob_key}/1600`,
     );
@@ -334,7 +336,7 @@ test.describe('catalog images', () => {
       buffer: await solid(500, 500).png().toBuffer(),
     });
     expect(added.status()).toBe(200);
-    const [row] = await imageRows(draft.productId);
+    const row = (await imageRows(draft.productId))[0]!;
     const read = (path: string) =>
       page.request.get(`/admin/api/catalogo/imagens/${path}`);
 

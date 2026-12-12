@@ -10,6 +10,12 @@ export type RoleSections = {
   'schema-grants': string;
 };
 
+export type RolePasswords = {
+  APP_MIGRATOR_PASSWORD: string;
+  APP_RUNTIME_PASSWORD: string;
+  AUDIT_MAINTAINER_PASSWORD: string;
+};
+
 export function requiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set.`);
@@ -48,8 +54,7 @@ export function readRoleSections(): RoleSections {
   }
 
   const sections = {} as RoleSections;
-  for (let index = 0; index < matches.length; index += 1) {
-    const match = matches[index];
+  for (const [index, match] of matches.entries()) {
     const start = (match.index ?? 0) + match[0].length;
     const end = matches[index + 1]?.index ?? sql.length;
     const name = match[1] as keyof RoleSections;
@@ -60,7 +65,7 @@ export function readRoleSections(): RoleSections {
 
 export function roleSql(
   sections: RoleSections,
-  passwords: Record<string, string>,
+  passwords: RolePasswords,
 ): string {
   return sections.roles
     .replaceAll(

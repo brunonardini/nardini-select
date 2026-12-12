@@ -162,10 +162,10 @@ export function blobName(key: string, width: ImageWidth): string {
 export function parseBlobName(
   name: string,
 ): { key: string; width: ImageWidth } | null {
-  const match = /^([^/]+)\/([^/]+)\.webp$/.exec(name);
-  if (!match || !isBlobKey(match[1])) return null;
-  const width = parseImageWidth(match[2]);
-  return width ? { key: match[1], width } : null;
+  const [, key, size] = /^([^/]+)\/([^/]+)\.webp$/.exec(name) ?? [];
+  if (!key || !size || !isBlobKey(key)) return null;
+  const width = parseImageWidth(size);
+  return width ? { key, width } : null;
 }
 
 /** The smallest derivative at least as wide as asked, else the largest. */
@@ -274,12 +274,11 @@ export function parseSweepArgs(
 ): { ok: true; options: SweepOptions } | { ok: false; message: string } {
   let store: string | null = null;
   let remove = false;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
+  const rest = [...args];
+  for (let arg = rest.shift(); arg !== undefined; arg = rest.shift()) {
     if (arg === '--delete') remove = true;
     else if (arg === '--store') {
-      store = args[index + 1] ?? null;
-      index += 1;
+      store = rest.shift() ?? null;
     } else if (arg.startsWith('--store=')) store = arg.slice(8);
     else return { ok: false, message: `Unknown argument: ${arg}` };
   }

@@ -171,7 +171,7 @@ test.describe('catalog publication', () => {
       },
     );
     expect(replaced.status()).toBe(200);
-    const [row] = await imageRows(product.productId);
+    const row = (await imageRows(product.productId))[0]!;
     expect(row.alt_text).toBe('Pacote novo de bifinho de frango');
     expect(row.blob_key).not.toBe('e'.repeat(64));
     expect((await productStatus(product.productId))?.status).toBe('active');

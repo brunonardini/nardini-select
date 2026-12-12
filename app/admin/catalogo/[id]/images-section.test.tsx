@@ -103,7 +103,10 @@ describe('ImagesSection', { timeout: 30_000 }, () => {
   it('lists photos with the main one first and their variant', () => {
     renderSection();
     const list = screen.getByRole('list', { name: 'Imagens do produto' });
-    const [first, second] = within(list).getAllByRole('listitem');
+    const [first, second] = within(list).getAllByRole('listitem') as [
+      HTMLElement,
+      HTMLElement,
+    ];
     expect(first).toHaveTextContent('Bola azul de frente');
     expect(within(first).getByText('Principal')).toHaveAttribute(
       'data-tone',
