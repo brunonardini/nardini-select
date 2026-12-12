@@ -19,7 +19,7 @@ function Sample({ saving = false }: { saving?: boolean }) {
 }
 
 const meta = preview.meta({
-  title: 'Form/Form Actions',
+  title: 'Forms/FormActions',
   component: Sample,
 });
 

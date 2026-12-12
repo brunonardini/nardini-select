@@ -7,7 +7,7 @@ import { IconButton } from './icon-button';
 
 const onClick = fn();
 const meta = preview.meta({
-  title: 'Form/IconButton',
+  title: 'Actions/IconButton',
   component: IconButton,
   args: { 'aria-label': 'Abrir menu', icon: <Icon name="menu" />, onClick },
   parameters: {

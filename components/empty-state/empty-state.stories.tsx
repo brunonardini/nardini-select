@@ -4,7 +4,7 @@ import { expect, within } from 'storybook/test';
 import { EmptyState } from './empty-state';
 
 const meta = preview.meta({
-  title: 'Layout/EmptyState',
+  title: 'Feedback/EmptyState',
   component: EmptyState,
   args: { title: 'Cadastro em aprovação' },
   parameters: {

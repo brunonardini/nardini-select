@@ -7,7 +7,7 @@ import { StatusText } from '@/components/status-text/status-text';
 import { ReadOnlyField } from './read-only-field';
 
 const meta = preview.meta({
-  title: 'Form/Read Only Field',
+  title: 'Forms/ReadOnlyField',
   component: ReadOnlyField,
   args: { label: 'E-mail', children: 'mariana.costa@gmail.com' },
   decorators: [

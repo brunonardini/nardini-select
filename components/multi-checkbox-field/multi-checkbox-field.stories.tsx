@@ -23,7 +23,7 @@ const options = [
 ];
 
 const meta = preview.meta({
-  title: 'Form/MultiCheckboxField',
+  title: 'Forms/MultiCheckboxField',
   component: MultiCheckboxField,
   args: {
     legend: 'Catálogo',

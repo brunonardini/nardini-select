@@ -6,7 +6,7 @@ import { SelectField } from '@/components/select/select';
 import { OrderByAction } from './OrderByAction';
 
 const meta = preview.meta({
-  title: 'Layout/Toolbar/Order By Action',
+  title: 'Backoffice/Toolbar/OrderByAction',
   component: OrderByAction,
   args: {
     label: 'Ordenar',

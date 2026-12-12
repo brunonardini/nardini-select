@@ -6,7 +6,7 @@ import { Error500 } from './error-500';
 
 const retry = fn();
 const meta = preview.meta({
-  title: 'Components/Error 500',
+  title: 'Feedback/Error500',
   component: Error500,
   parameters: {
     layout: 'fullscreen',

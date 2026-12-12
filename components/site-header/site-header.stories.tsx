@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { SiteHeader } from './site-header';
 
 const meta = preview.meta({
-  title: 'Layout/SiteHeader',
+  title: 'Storefront/SiteHeader',
   component: SiteHeader,
   parameters: {
     layout: 'fullscreen',

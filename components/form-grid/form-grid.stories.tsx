@@ -77,7 +77,7 @@ function Sample() {
 }
 
 const meta = preview.meta({
-  title: 'Form/Form Grid',
+  title: 'Forms/FormGrid',
   component: Sample,
   parameters: {
     viewport: {

@@ -6,7 +6,7 @@ import { Button } from '../button/button';
 import { Dialog, DialogClose } from './dialog';
 
 const meta = preview.meta({
-  title: 'Feedback/Dialog',
+  title: 'Overlays/Dialog',
   component: Dialog,
   args: {
     label: 'Abrir aviso',

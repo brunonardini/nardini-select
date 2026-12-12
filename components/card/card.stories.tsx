@@ -22,7 +22,7 @@ function List({ children }: { children: ReactNode }) {
 }
 
 const meta = preview.meta({
-  title: 'DataDisplay/Card',
+  title: 'Data Display/Card',
   component: Card,
   args: {
     title: 'Ana Souza',

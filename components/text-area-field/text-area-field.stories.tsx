@@ -4,7 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { TextAreaField } from './text-area-field';
 
 const meta = preview.meta({
-  title: 'Form/TextAreaField',
+  title: 'Forms/TextAreaField',
   component: TextAreaField,
   args: {
     label: 'Por que escolhemos',

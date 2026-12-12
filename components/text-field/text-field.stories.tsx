@@ -7,7 +7,7 @@ import { IconButton } from '@/components/icon-button/icon-button';
 import { TextField } from './text-field';
 
 const meta = preview.meta({
-  title: 'Form/TextField',
+  title: 'Forms/TextField',
   component: TextField,
   args: { label: 'Nome completo', name: 'full_name' },
 });

@@ -71,6 +71,10 @@ Knip:
 
 - Reusable components live in `components/<name>/`: `<name>.tsx`, `<name>.test.tsx`, and `<name>.stories.tsx` side by side (for example `components/button/`). Code used by a single page stays in that page under `app/`.
 - Every new component gets stories, covering its variants and states (focus, disabled, open and closed, mobile and desktop). Story names and descriptions are in English; interface text stays in pt-BR.
+- Every story file sets `title: '<Group>/<ComponentName>'`, even when a Storybook skill says to leave `title` out. Groups exist only in Storybook; folders in `components/` stay flat. Choose by purpose, not by where the component is used today:
+  1. It only makes sense in the admin or in the store: `Backoffice` or `Storefront`.
+  2. Otherwise, its main function: `Foundations`, `Actions`, `Forms`, `Data Display`, `Feedback`, `Overlays` or `Navigation`.
+- The Storybook home page (`.storybook/home.mdx`) lists every component by group. Update it when a component is added, renamed, moved to another group or removed. A new group also goes in `storySorts` in `.storybook/main.ts`.
 - Complex interactive components (modal, menu, combobox, select, tabs, toast, and the like) use Base UI and are never written from scratch. Read the Base UI docs for agents before using one: the index at https://base-ui.com/llms.txt and each page as Markdown (`https://base-ui.com/react/components/<name>.md`). Don't swap a native element for Base UI when it adds no behavior: links stay `<a>` (the `Button` component renders `<a>` when given `href`).
 - Base UI setup: the app renders inside `<div class="root">` (`isolation: isolate`) so portals stack above it, and `body` is `position: relative` for iOS 26+ Safari (`app/layout.tsx`, `app/globals.css`). Storybook mirrors the `.root` wrapper.
 - Storybook loads `app/globals.css` and the brand font from `app/fonts.ts`, the same as `app/layout.tsx`, so stories look like the site.

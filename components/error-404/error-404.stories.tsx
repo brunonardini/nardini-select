@@ -6,7 +6,7 @@ import { Error404 } from './error-404';
 
 const goBack = fn();
 const meta = preview.meta({
-  title: 'Components/Error 404',
+  title: 'Feedback/Error404',
   component: Error404,
   parameters: {
     layout: 'fullscreen',
