@@ -14,21 +14,21 @@ How the [inventory and purchases design](design.md) ships, one pull request at a
 | 6   | Suppliers and draft purchases                   | `feat(purchasing): manage suppliers and purchases` | minor   | 2, 3, 4    |
 | 7   | Receiving, cancelling and duplicating purchases | `feat(purchasing): receive purchases into stock`   | minor   | 5, 6       |
 
-PRs 2 and 3 are independent and can run in parallel, and so can 5 and 6.
+Items 1 to 3 ship together in one pull request, titled like item 3, because they are small and change no shared rule. Items 5 and 6 can run in parallel.
 
 ## Tasks
 
 ### PR 2: ComboboxField
 
-- [ ] Build `components/combobox-field/` on the Base UI Combobox, with the label, description, error and disabled states of `SelectField`.
-- [ ] Handle Enter: choose the highlighted option while the list is open, move to the next field when it is closed.
-- [ ] Add unit tests and stories (empty, filtered, no match, error, disabled, mobile, Enter open and closed), and list it under Forms on the Storybook home page.
+- [x] Build `components/combobox-field/` on the Base UI Combobox, with the label, description, error and disabled states of `SelectField`.
+- [x] Handle Enter: choose the highlighted option while the list is open, move to the next field when it is closed.
+- [x] Add unit tests and stories (empty, filtered, no match, error, disabled, mobile, Enter open and closed), and list it under Forms on the Storybook home page.
 
 ### PR 3: Alphanumeric CNPJ
 
-- [ ] Move the CNPJ functions from `lib/catalog/logic/codes.ts` to `lib/documents/logic/cnpj.ts`: normalize, validate and format both formats.
-- [ ] Use them in the catalog label field.
-- [ ] Unit tests for both formats, lowercase input, punctuation and wrong check digits.
+- [x] Move the CNPJ functions from `lib/catalog/logic/codes.ts` to `lib/documents/logic/cnpj.ts`: normalize, validate and format both formats.
+- [x] Use them in the catalog label field.
+- [x] Unit tests for both formats, lowercase input, punctuation and wrong check digits.
 
 ### PR 4: Ledger and manual movements
 
