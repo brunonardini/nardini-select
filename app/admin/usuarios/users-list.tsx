@@ -3,6 +3,8 @@
 import { useEffect, useRef } from 'react';
 
 import { Alert } from '@/components/alert/alert';
+import { EmptySearch } from '@/components/empty-search/empty-search';
+import { EmptyState } from '@/components/empty-state/empty-state';
 import { Button } from '@/components/button/button';
 import { CardPlaceholder } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
@@ -115,14 +117,42 @@ export function UsersList({ roles, initialQuery, pageSizeInAddress }: Props) {
             ))}
           </CardGridList>
         ) : list.result.items.length === 0 ? (
-          <div className={styles.empty}>
-            <p>
-              <strong>Nenhum resultado</strong>
-            </p>
-            <Button type="button" variant="outline" onClick={list.clearAll}>
-              Limpar busca e filtros
-            </Button>
-          </div>
+          list.result.total === 0 &&
+          !list.query.search &&
+          !list.query.state &&
+          !list.query.role ? (
+            <EmptyState description="As pessoas cadastradas vão aparecer aqui." />
+          ) : (
+            <EmptySearch
+              title={
+                list.result.total > 0
+                  ? 'Nenhum registro nesta página.'
+                  : undefined
+              }
+              description={
+                list.result.total > 0
+                  ? 'Volte à primeira página para continuar.'
+                  : undefined
+              }
+            >
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (list.result && list.result.total > 0) {
+                    list.goToPage(1);
+                    focusResults();
+                  } else {
+                    list.clearAll();
+                  }
+                }}
+              >
+                {list.result.total > 0
+                  ? 'Voltar à primeira página'
+                  : 'Limpar busca e filtros'}
+              </Button>
+            </EmptySearch>
+          )
         ) : (
           <CardGridList>
             {list.result.items.map((user) => (

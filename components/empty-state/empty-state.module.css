@@ -1,0 +1,98 @@
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  min-height: 390px;
+  padding-block: 32px;
+  color: var(--cafe);
+}
+.content {
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+}
+.image {
+  display: block;
+  width: 330px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  margin: 0 auto 22px;
+}
+.copy {
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.4375rem;
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.description {
+  max-width: 44ch;
+  margin: 12px auto 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.details > * {
+  max-width: 100%;
+}
+.details > p {
+  margin: 0;
+}
+.search .image {
+  width: 250px;
+  height: 175px;
+}
+@container (min-width: 600px) {
+  .content > .image {
+    width: 360px;
+  }
+  .title {
+    font-size: 1.5rem;
+  }
+  .details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .details > :where(p, form) {
+    flex-basis: 100%;
+  }
+  .search {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+    max-width: 700px;
+    text-align: left;
+  }
+  .search > .image {
+    width: 240px;
+    height: 185px;
+    margin: 0;
+  }
+  .search .description {
+    margin-inline: 0;
+  }
+  .search .details {
+    justify-content: flex-start;
+  }
+}

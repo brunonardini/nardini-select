@@ -127,7 +127,7 @@ describe('CategoriesList', { timeout: 30_000 }, () => {
       </ToastProvider>,
     );
     expect(
-      screen.getByRole('heading', { name: 'Nenhuma categoria ainda' }),
+      screen.getByRole('heading', { name: 'Por aqui, ainda nada.' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Nova categoria' }),

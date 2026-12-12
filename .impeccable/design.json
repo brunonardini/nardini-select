@@ -252,6 +252,16 @@
       "css": ".ds-status{display:inline-flex;align-items:center;gap:6px;color:#522e24;font:700 13px/1.4 var(--font-brand,Montserrat,sans-serif)}.ds-status i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}.ds-status .on{color:#522e24;background:#522e24}.ds-status .pending{color:#c1754a;background:#c1754a}",
       "kind": "custom",
       "html": "<span class=\"ds-status\"><i class=\"on\" aria-hidden=\"true\"></i>Ativo</span> <span class=\"ds-status\"><i class=\"pending\" aria-hidden=\"true\"></i>Pendente</span>"
+    },
+    {
+      "name": "EmptyState",
+      "kind": "custom",
+      "description": "Compact centered listing feedback, female Weimaraner landscape on genuine alpha. h2 below PageHeader, optional title/description/children, h1 explicitly for standalone pages. Image 330×220px, 360×240px from 600px container width; no viewport takeover."
+    },
+    {
+      "name": "EmptySearch",
+      "kind": "custom",
+      "description": "No matches for search or filtering. Transparent Weimaraner and empty boxes, no background panel. Vertical mobile composition; image left and copy right from 600px container width. Recovery controls stay caller-owned."
     }
   ],
   "narrative": {

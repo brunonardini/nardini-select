@@ -1,4 +1,6 @@
 import { Alert } from '@/components/alert/alert';
+import { EmptySearch } from '@/components/empty-search/empty-search';
+import { EmptyState } from '@/components/empty-state/empty-state';
 import { Button } from '@/components/button/button';
 import { Card } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
@@ -41,16 +43,31 @@ export default async function AuditPage({
         )}
         <CardGrid>
           {rows.length === 0 ? (
-            <div className={styles.empty}>
-              <p>
-                <strong>Nenhum evento neste filtro.</strong>
-              </p>
-              {filtered ? (
-                <Button href="/admin/auditoria" variant="outline">
-                  Limpar filtros
+            filtered || query.cursor ? (
+              <EmptySearch
+                title={
+                  query.cursor ? 'Nenhum registro nesta página.' : undefined
+                }
+                description={
+                  query.cursor
+                    ? 'Volte à primeira página para continuar.'
+                    : 'Não encontramos eventos para este período e filtros.'
+                }
+              >
+                <Button
+                  href={
+                    query.cursor
+                      ? auditHref(query.filters, null)
+                      : '/admin/auditoria'
+                  }
+                  variant="outline"
+                >
+                  {query.cursor ? 'Voltar à primeira página' : 'Limpar filtros'}
                 </Button>
-              ) : null}
-            </div>
+              </EmptySearch>
+            ) : (
+              <EmptyState description="Ainda não há eventos neste período." />
+            )
           ) : (
             <CardGridList>
               {rows.map((row) => {

@@ -436,3 +436,32 @@ The one authored moment is the hero dog rising 24px into place over 0.9s (`cubic
 - **Don't** display the phone number in the interface or the storefront image.
 - **Don't** replace the silver-gray Weimaraner with a golden or caramel Labrador.
 - **Don't** add a feed, prices, a product catalog or checkout to the institutional home.
+
+### Empty listings and searches
+
+`EmptyState` centers a compact illustration and message below the page header
+and existing listing controls. Its fixed transparent landscape shows the female
+Weimaraner pointing amid grass, three birds, hills, sun, clouds, stones and a path.
+The default title is "Por aqui, ainda nada."; the default description is
+"Os registros cadastrados vão aparecer aqui.". `title`, `description` and
+caller-owned `children` may be customized; an empty description omits its paragraph.
+
+`EmptySearch` handles queries and filters with no matches. Its transparent
+Weimaraner-and-empty-boxes image has no Areia panel or other background square.
+Defaults: "Nenhum resultado por aqui." and "Não encontramos resultados. Tente
+outro termo ou ajuste os filtros.". Recovery controls are caller-owned children.
+The caller preserves real search, filtering, pagination and permission behavior.
+
+Both use Karvest headings at 23–24px, Montserrat descriptions at 14px, Café text
+and the inherited surface. They default to h2 below PageHeader; headingLevel=1
+supports a standalone page such as pending approval. Arbitrary children, including
+paragraphs and forms, remain supported. Actions stack in narrow containers and
+wrap into a row from 600px of container width. The empty-list image is contained
+at up to 330×220px, growing to 360×240px from that breakpoint. EmptySearch starts
+with a 250×175px image above the copy, then uses a 240px image column beside it.
+No viewport-height takeover, clipping, background panel or decorative motion.
+
+Create actions belong in PageHeader. Loading and errors keep their existing
+feedback. A positive total with an empty page uses neutral pagination copy and
+a first-page action, rather than claiming that no records exist. Storybook lists
+both under Feedback. See [Listing empty states](docs/designs/20261212152736-listing-empty-states/design.md).

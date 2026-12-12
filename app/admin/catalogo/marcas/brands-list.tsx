@@ -74,7 +74,7 @@ export function BrandsList({
         }
       />
       {brands.length === 0 ? (
-        <EmptyState title="Nenhuma marca cadastrada" />
+        <EmptyState description="As marcas cadastradas vão aparecer aqui." />
       ) : (
         <CardGrid>
           <CardGridList>

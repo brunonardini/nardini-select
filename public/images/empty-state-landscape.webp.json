@@ -1,0 +1,10 @@
+{
+  "prompt": "Use case: compositing / precise-object-edit. Make a THIRD distinct creative landscape-cutout variation based on this attached image. Preserve the exact same adult FEMALE silver-gray Weimaraner, right-facing classic pointing pose with a raised front paw, identity and natural female anatomy. Recompose slightly wider, dog occupying about70% of width. Keep EXACTLY THREE small flying birds but group them in the upper-left distance. Build a small irregular grassy landscape island under her paws, with TWO small natural rounded stones near the front left and a tiny warm sandy path curving into the distance behind her. Add one distant rounded mountain ridge, one softly glowing muted terracotta sunrise sun above the left side of the ridge, and TWO small delicate wisps of white cloud far behind, separated from the sun and birds. A few slender grass seedheads at the right edge add an asymmetrical delicate finish. Photorealistic editorial cutout collage, cohesive quiet warm daylight, earthy restrained colors. More complete little landscape than the previous version, but clean and uncluttered; the female dog still leads. Preserve GENUINE TRANSPARENT ALPHA around the organic landscape island and between all floating background elements: NO filled sky, rectangular photo backdrop, broad flat floor, gradient wash or vignette. Show all birds, clouds, sun, ridge, stones, paws, tail and muzzle without clipping. Landscape3:2, no words/logos/UI.",
+  "processing": "Resized and compressed as WebP; no background flattening",
+  "alpha": true,
+  "subject": "Adult female silver-gray Weimaraner in a pointing stance",
+  "width": 1200,
+  "height": 800,
+  "referenceRole": "Preserve the female Weimaraner identity and pointing stance",
+  "generator": "image_gen.imagegen"
+}
