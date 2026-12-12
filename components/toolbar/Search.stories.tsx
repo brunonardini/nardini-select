@@ -22,7 +22,7 @@ function SearchField({ initial = '' }: { initial?: string }) {
 }
 
 const meta = preview.meta({
-  title: 'Layout/Toolbar/Search',
+  title: 'Backoffice/Toolbar/Search',
   component: Search,
   args: {
     label: 'Buscar por nome ou e-mail',

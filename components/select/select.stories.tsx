@@ -12,7 +12,7 @@ const options = [
 ];
 
 const meta = preview.meta({
-  title: 'Form/Select',
+  title: 'Forms/SelectField',
   component: SelectField,
   args: {
     label: 'Papel',

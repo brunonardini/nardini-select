@@ -3,7 +3,7 @@ import type { StoryObj } from '@storybook/nextjs-vite';
 import { BrandLogo } from './brand-logo';
 
 const meta = preview.meta({
-  title: 'Components/BrandLogo',
+  title: 'Foundations/BrandLogo',
   component: BrandLogo,
   args: { label: 'Voltar ao início', sizes: '200px' },
   decorators: [

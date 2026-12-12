@@ -28,7 +28,9 @@ test('audit filters hide events outside the chosen days', async ({
     await dialog.getByLabel('Até', { exact: true }).fill('2020-01-02');
     await dialog.getByRole('button', { name: 'Aplicar filtros' }).click();
     await expect(page).toHaveURL(/de=2020-01-01&ate=2020-01-02/);
-    await expect(page.getByText('Nenhum evento neste filtro.')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Nenhum resultado por aqui.' }),
+    ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Filtros (2)' }),
     ).toBeVisible();

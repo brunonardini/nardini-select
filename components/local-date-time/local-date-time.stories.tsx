@@ -4,7 +4,7 @@ import { expect, within } from 'storybook/test';
 import { LocalDateTime } from './local-date-time';
 
 const meta = preview.meta({
-  title: 'Components/LocalDateTime',
+  title: 'Data Display/LocalDateTime',
   component: LocalDateTime,
   args: { value: '2026-06-01T12:00:00.000Z' },
 });

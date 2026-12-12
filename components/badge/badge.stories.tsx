@@ -4,6 +4,7 @@ import { expect } from 'storybook/test';
 import { Badge } from './badge';
 
 const meta = preview.meta({
+  title: 'Data Display/Badge',
   component: Badge,
   args: { children: 'Inativa' },
   parameters: {

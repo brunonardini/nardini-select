@@ -331,7 +331,7 @@ illustration caps at 480px; the text/action group caps at 580px, with 22px side
 padding. These scoped sizes define the approved mobile-first composition.
 
 Storybook documents full-screen, constrained, mobile, pending, keyboard focus,
-and custom-description states under **Components / Error 500**. The approved
+and custom-description states under **Feedback / Error500**. The approved
 decision and integration details live in [docs/designs/20261120194937-error-500/design.md](docs/designs/20261120194937-error-500/design.md).
 
 ### Error 404
@@ -345,7 +345,7 @@ optimized transparent WebP through `next/image` and keep the image decorative.
 
 The root `app/not-found.tsx` renders this component for unmatched URLs and
 `notFound()` cases, with "Voltar ao início" and "Voltar". Next.js owns status
-and noindex behavior. Storybook documents the component under **Error 404**;
+and noindex behavior. Storybook documents the component under **Feedback / Error404**;
 [the approved design](docs/designs/20261120194937-error-404/design.md) records the route behavior.
 
 ### Navigation
@@ -366,7 +366,7 @@ Admin listings size themselves from the main column with container queries, not 
 
 The toolbar is full width: `Toolbar.Content` takes the remaining space, the 44px `Search` fills that space, and `Toolbar.Actions` stays as wide as its 44px Café outline pills with 18px icons. Below 460px of main width, the content takes its own row and the actions wrap below. Filter and sort panels are Base UI popovers with a Café border. Person cards are Off-white with an Argila border and no shadow, in one, two or three columns at the same thresholds. The name links to the record; role, state and last access sit below an Argila rule. Loading uses one non-interactive Areia placeholder card per slot. The paginator pairs “Por página” with the range (“1–6 de 24”), “Página X de Y” and 44px arrows with the same 8px radius as Select that turn Argila when disabled.
 
-The shared pieces are `PageHeader` (the heading, with an optional action on the right), `Card` (one record, with an optional selection checkbox), `CardGrid` (the responsive list, an optional page-selection bar and the paginator), `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` (commit or clear a set of fields) and `OrderByAction` (apply a sort). Storybook documents them under **Page Header**, **Card**, **Card Grid**, **Toolbar**, **Search**, **Filters Action** and **Order By Action**. The user listing uses the title with the invite action, the person card, the grid and the paginator, and the toolbar. It leaves the selection bar off: account changes stay on the detail page.
+The shared pieces are `PageHeader` (the heading, with an optional action on the right), `Card` (one record, with an optional selection checkbox), `CardGrid` (the responsive list, an optional page-selection bar and the paginator), `Toolbar` (`Toolbar.Content` and `Toolbar.Actions`), `Search`, `FiltersAction` (commit or clear a set of fields) and `OrderByAction` (apply a sort). Storybook documents `Card` and `CardGrid` under **Data Display**, and `PageHeader` and the `Toolbar` pieces under **Backoffice**. The user listing uses the title with the invite action, the person card, the grid and the paginator, and the toolbar. It leaves the selection bar off: account changes stay on the detail page.
 
 Ordered lists, such as the categories, are a tree of rows instead of cards (`ListFrame` and `ListRow` in `components/list-row/`, `SortableList` in `components/sortable-list/`). One Off-white frame with an Argila border and 10px radius holds the rows; child rows sit indented 22px (12px under 360px viewports) on a light Areia band. Below 640px of list width a row stacks its title, a tag such as “Inativa” and a meta line; from 640px the facts become fixed-width columns under a decorative uppercase header, so values line up across levels. Each sibling group reorders on its own: a 44px grip handle (`grip` icon, “Reordenar <nome>”) drags by pointer or touch after 4px, or moves with Space, the arrows and Space again; Esc cancels. The lifted row gets a Café outline and its siblings slide by `transform` over 180ms. The row's ⋮ menu (`ActionMenu`) offers the same moves one step or to the start or end. Each move saves at once; the row shows “Salvando…” and every handle is `aria-disabled` until the answer arrives. See [Category order](docs/designs/20261206201556-category-order/design.md).
 
@@ -436,3 +436,32 @@ The one authored moment is the hero dog rising 24px into place over 0.9s (`cubic
 - **Don't** display the phone number in the interface or the storefront image.
 - **Don't** replace the silver-gray Weimaraner with a golden or caramel Labrador.
 - **Don't** add a feed, prices, a product catalog or checkout to the institutional home.
+
+### Empty listings and searches
+
+`EmptyState` centers a compact illustration and message below the page header
+and existing listing controls. Its fixed transparent landscape shows the female
+Weimaraner pointing amid grass, three birds, hills, sun, clouds, stones and a path.
+The default title is "Por aqui, ainda nada."; the default description is
+"Os registros cadastrados vão aparecer aqui.". `title`, `description` and
+caller-owned `children` may be customized; an empty description omits its paragraph.
+
+`EmptySearch` handles queries and filters with no matches. Its transparent
+Weimaraner-and-empty-boxes image has no Areia panel or other background square.
+Defaults: "Nenhum resultado por aqui." and "Não encontramos resultados. Tente
+outro termo ou ajuste os filtros.". Recovery controls are caller-owned children.
+The caller preserves real search, filtering, pagination and permission behavior.
+
+Both use Karvest headings at 23–24px, Montserrat descriptions at 14px, Café text
+and the inherited surface. They default to h2 below PageHeader; headingLevel=1
+supports a standalone page such as pending approval. Arbitrary children, including
+paragraphs and forms, remain supported. Actions stack in narrow containers and
+wrap into a row from 600px of container width. The empty-list image is contained
+at up to 330×220px, growing to 360×240px from that breakpoint. EmptySearch starts
+with a 250×175px image above the copy, then uses a 240px image column beside it.
+No viewport-height takeover, clipping, background panel or decorative motion.
+
+Create actions belong in PageHeader. Loading and errors keep their existing
+feedback. A positive total with an empty page uses neutral pagination copy and
+a first-page action, rather than claiming that no records exist. Storybook lists
+both under Feedback. See [Listing empty states](docs/designs/20261212152736-listing-empty-states/design.md).

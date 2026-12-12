@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { Checkbox } from './checkbox';
 
 const meta = preview.meta({
-  title: 'Form/Checkbox',
+  title: 'Forms/Checkbox',
   component: Checkbox,
   args: {
     label: 'Li e aceito os termos de uso',

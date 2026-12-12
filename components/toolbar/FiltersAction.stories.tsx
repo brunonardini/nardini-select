@@ -6,7 +6,7 @@ import { SelectField } from '@/components/select/select';
 import { FiltersAction } from './FiltersAction';
 
 const meta = preview.meta({
-  title: 'Layout/Toolbar/Filters Action',
+  title: 'Backoffice/Toolbar/FiltersAction',
   component: FiltersAction,
   args: {
     label: 'Filtros',

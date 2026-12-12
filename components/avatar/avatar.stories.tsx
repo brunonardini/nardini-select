@@ -4,7 +4,7 @@ import { expect, within } from 'storybook/test';
 import { Avatar } from './avatar';
 
 const meta = preview.meta({
-  title: 'Components/Avatar',
+  title: 'Data Display/Avatar',
   component: Avatar,
   args: { name: 'Ana Silva' },
 });

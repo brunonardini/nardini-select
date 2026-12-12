@@ -8,7 +8,7 @@ export default async function AdminHomePage() {
 
   if (viewer.state === 'pending') {
     return (
-      <EmptyState title="Cadastro em aprovação">
+      <EmptyState title="Cadastro em aprovação" description="" headingLevel={1}>
         <p>Um administrador ainda precisa aprovar o seu acesso.</p>
         <SignOutForm />
       </EmptyState>

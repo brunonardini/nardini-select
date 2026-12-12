@@ -4,6 +4,7 @@ import { expect, fn } from 'storybook/test';
 import { ImageUploader } from './image-uploader';
 
 const meta = preview.meta({
+  title: 'Forms/ImageUploader',
   component: ImageUploader,
   args: {
     label: 'Foto',

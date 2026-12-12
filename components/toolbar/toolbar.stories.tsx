@@ -77,7 +77,7 @@ function ListingToolbar() {
 }
 
 const meta = preview.meta({
-  title: 'Layout/Toolbar/Toolbar',
+  title: 'Backoffice/Toolbar/Toolbar',
   component: Toolbar,
   args: { children: null },
   parameters: {

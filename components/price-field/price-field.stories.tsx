@@ -4,7 +4,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { PriceField } from './price-field';
 
 const meta = preview.meta({
-  title: 'Form/PriceField',
+  title: 'Forms/PriceField',
   component: PriceField,
   args: {
     label: 'Preço',

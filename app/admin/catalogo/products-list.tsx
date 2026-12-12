@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon/icon';
 import { Card } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
+import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
@@ -37,7 +38,6 @@ import {
 
 import { CatalogImage } from './catalog-image';
 import { duplicateProductAction } from './actions';
-import styles from './catalog.module.css';
 
 const ANY = 'todos';
 
@@ -89,18 +89,6 @@ export function ProductsList({
   const filters = productFilterCount(query);
   const empty = result.total === 0;
   const pristine = empty && filters === 0 && !query.search;
-
-  if (pristine) {
-    return (
-      <EmptyState title="Nenhum produto cadastrado">
-        {canEdit ? (
-          <Button href="/admin/catalogo/novo">Novo produto</Button>
-        ) : (
-          <p>Os produtos cadastrados aparecem aqui.</p>
-        )}
-      </EmptyState>
-    );
-  }
 
   return (
     <>
@@ -220,22 +208,36 @@ export function ProductsList({
           onPageSize: (size) => go({ pageSize: productPageSize(size) }),
         }}
       >
-        {empty ? (
-          <div className={styles.empty}>
-            <p>
-              <strong>Nenhum resultado</strong>
-            </p>
+        {pristine ? (
+          <EmptyState description="Os produtos cadastrados aparecem aqui." />
+        ) : empty || result.items.length === 0 ? (
+          <EmptySearch
+            title={
+              result.total > 0 ? 'Nenhum registro nesta página.' : undefined
+            }
+            description={
+              result.total > 0
+                ? 'Volte à primeira página para continuar.'
+                : undefined
+            }
+          >
             <Button
               type="button"
               variant="outline"
               onClick={() => {
-                setSearch('');
-                router.push(productListHref(clearedQuery(query)));
+                if (result.total > 0) {
+                  go({ page: 1 });
+                } else {
+                  setSearch('');
+                  router.push(productListHref(clearedQuery(query)));
+                }
               }}
             >
-              Limpar busca e filtros
+              {result.total > 0
+                ? 'Voltar à primeira página'
+                : 'Limpar busca e filtros'}
             </Button>
-          </div>
+          </EmptySearch>
         ) : (
           <CardGridList>
             {result.items.map((product) => (

@@ -50,7 +50,7 @@ function variantButtons(
 }
 
 const meta = preview.meta({
-  title: 'Form/Button',
+  title: 'Actions/Button',
   component: Button,
   args: { children: 'Conheça nossa seleção', variant: 'primary' },
   argTypes: {

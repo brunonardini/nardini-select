@@ -50,6 +50,7 @@ footer in this description isn't part of the commit.
 - [ ] Checked on desktop and mobile, with the screenshots under Evidence
 - [ ] New pages or interface states (dialogs, menus, routes) are covered by the axe scans in `e2e/accessibility.spec.ts`
 - [ ] New or changed components in `components/` have stories for their variants and states, and complex interactive components use Base UI
+- [ ] Added, renamed, regrouped or removed components have a story `title` in the right Storybook group and are up to date in `.storybook/home.mdx`
 - [ ] The axe scans exclude nothing besides Base UI's focus guards
 - [ ] User-facing copy is in Portuguese (pt-BR)
 - [ ] Motion uses CSS transitions, the Web Animations API, or the View Transitions API; Motion (`motion/react`) only for springs, gestures, or interruptible motion, loaded on demand

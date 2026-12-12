@@ -481,7 +481,9 @@ describe('UsersList', () => {
       'zz',
     );
     expect(
-      await screen.findByText('Nenhum resultado', { selector: 'strong' }),
+      await screen.findByRole('heading', {
+        name: 'Nenhum resultado por aqui.',
+      }),
     ).toBeVisible();
     expect(screen.getByText('0–0 de 0')).toBeVisible();
     await user.click(
@@ -490,6 +492,35 @@ describe('UsersList', () => {
     expect(
       screen.getByRole('searchbox', { name: 'Buscar por nome ou e-mail' }),
     ).toHaveValue('');
+  });
+
+  it('distinguishes an empty team from an unsuccessful search', async () => {
+    respondWith({ items: [], total: 0, page: 1, pageSize: 6 });
+    renderList();
+    expect(
+      await screen.findByRole('heading', { name: 'Por aqui, ainda nada.' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Limpar busca e filtros' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('returns to the first page when records still exist', async () => {
+    const user = userEvent.setup();
+    respondWith({ items: [], total: 8, page: 2, pageSize: 6 });
+    renderList();
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Nenhum registro nesta página.',
+      }),
+    ).toBeVisible();
+    respondWith({ items: [card(1)], total: 8, page: 1, pageSize: 6 });
+    await user.click(
+      screen.getByRole('button', { name: 'Voltar à primeira página' }),
+    );
+    await waitFor(() => expect(lastBody().pagina).toBeUndefined());
+    expect(await screen.findByRole('link', { name: 'Pessoa 1' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Resultados' })).toHaveFocus();
   });
 
   it('shows the error with a retry', async () => {

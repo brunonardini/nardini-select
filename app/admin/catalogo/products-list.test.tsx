@@ -192,18 +192,32 @@ describe('ProductsList', { timeout: 30_000 }, () => {
     expect(push).toHaveBeenLastCalledWith('/admin/catalogo');
   });
 
-  it('invites the first product, or explains the empty catalog to viewers', () => {
+  it('keeps creation in the page header and explains an empty catalog', () => {
     const empty = { items: [], total: 0, page: 1 };
     const { unmount } = renderList({ result: empty });
     expect(
-      screen.getByRole('heading', { name: 'Nenhum produto cadastrado' }),
+      screen.getByRole('heading', { name: 'Por aqui, ainda nada.' }),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Novo produto' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Novo produto' })).toBeNull();
     unmount();
     renderList({ result: empty, canEdit: false });
     expect(
       screen.getByText('Os produtos cadastrados aparecem aqui.'),
     ).toBeVisible();
+  });
+
+  it('recovers an empty page without clearing the active search', async () => {
+    renderList({
+      query: parseProductQuery({ busca: 'frango', pagina: '3' }),
+      result: { items: [], total: 7, page: 3 },
+    });
+    expect(
+      screen.getByRole('heading', { name: 'Nenhum registro nesta página.' }),
+    ).toBeVisible();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Voltar à primeira página' }),
+    );
+    expect(push).toHaveBeenLastCalledWith('/admin/catalogo?busca=frango');
   });
 
   it('duplicates a product and opens the copy', async () => {

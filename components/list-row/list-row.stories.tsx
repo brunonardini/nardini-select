@@ -32,6 +32,7 @@ const facts = (products: string, state: string) => [
 ];
 
 const meta = preview.meta({
+  title: 'Data Display/ListRow',
   component: ListRow,
   args: { title: 'Passeio' },
   render: (args) => (

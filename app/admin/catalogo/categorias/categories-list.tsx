@@ -227,19 +227,16 @@ export function CategoriesList({
 
   return (
     <>
+      <div className={styles.heading}>
+        <PageHeader title="Categorias" action={create} />
+        <p className={styles.lede}>
+          A ordem desta lista é a ordem do menu da loja.
+        </p>
+      </div>
       {categories.length === 0 ? (
-        <EmptyState title="Nenhuma categoria ainda">
-          <p>Categorias organizam o menu da loja.</p>
-          {create}
-        </EmptyState>
+        <EmptyState description="Categorias organizam o menu da loja." />
       ) : (
         <>
-          <div className={styles.heading}>
-            <PageHeader title="Categorias" action={create} />
-            <p className={styles.lede}>
-              A ordem desta lista é a ordem do menu da loja.
-            </p>
-          </div>
           <div className={styles.list} ref={listRef}>
             <ListFrame
               heading="Categoria"

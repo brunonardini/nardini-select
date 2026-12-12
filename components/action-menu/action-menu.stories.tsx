@@ -20,6 +20,7 @@ const actions: ActionMenuItem[] = [
 ];
 
 const meta = preview.meta({
+  title: 'Actions/ActionMenu',
   component: ActionMenu,
   args: { title: 'Passeio', actions },
 });

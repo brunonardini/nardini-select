@@ -52,7 +52,7 @@ describe('BrandsList', { timeout: 30_000 }, () => {
   it('says when there is no brand and hides edits from viewers', () => {
     renderList([], false);
     expect(
-      screen.getByRole('heading', { name: 'Nenhuma marca cadastrada' }),
+      screen.getByRole('heading', { name: 'Por aqui, ainda nada.' }),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Nova marca' })).toBeNull();
   });

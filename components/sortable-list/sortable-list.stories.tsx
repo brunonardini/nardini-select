@@ -92,6 +92,7 @@ const names = (list: HTMLElement) =>
   );
 
 const meta = preview.meta({
+  title: 'Data Display/SortableList',
   component: SortableList,
   args: {
     id: 'story-root',

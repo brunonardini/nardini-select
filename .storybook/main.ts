@@ -1,7 +1,24 @@
 import { defineMain } from '@storybook/nextjs-vite/node';
 
 export default defineMain({
-  stories: ['../components/**/*.stories.@(ts|tsx)'],
+  stories: ['./home.mdx', '../components/**/*.stories.@(ts|tsx)'],
+  // Sidebar groups, described in home.mdx and AGENTS.md.
+  storySorts: [
+    {
+      order: [
+        'Home',
+        'Foundations',
+        'Actions',
+        'Forms',
+        'Data Display',
+        'Feedback',
+        'Overlays',
+        'Navigation',
+        'Backoffice',
+        'Storefront',
+      ],
+    },
+  ],
   addons: [
     '@storybook/addon-docs',
     '@storybook/addon-a11y',

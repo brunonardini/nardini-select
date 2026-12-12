@@ -18,7 +18,7 @@ function frame(width: number) {
 }
 
 const meta = preview.meta({
-  title: 'Layout/Page Header',
+  title: 'Backoffice/PageHeader',
   component: PageHeader,
   args: { title: 'Usuários' },
   parameters: {

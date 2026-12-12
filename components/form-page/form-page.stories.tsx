@@ -14,7 +14,7 @@ import { TextField } from '@/components/text-field/text-field';
 import { FormPage } from './form-page';
 
 const meta = preview.meta({
-  title: 'Form/Form Page',
+  title: 'Backoffice/FormPage',
   component: FormPage,
   args: {
     backHref: '/admin/papeis',

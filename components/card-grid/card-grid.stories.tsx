@@ -62,7 +62,7 @@ function columnCount(list: HTMLElement): number {
 }
 
 const meta = preview.meta({
-  title: 'DataDisplay/Card Grid',
+  title: 'Data Display/CardGrid',
   component: CardGrid,
   args: {
     children: <CardGridList>{cards()}</CardGridList>,

@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { StatusText } from './status-text';
 
 const meta = preview.meta({
-  title: 'DataDisplay/StatusText',
+  title: 'Data Display/StatusText',
   component: StatusText,
   args: { state: 'Ativo' },
 });

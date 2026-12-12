@@ -5,7 +5,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 import { AdminNavigation } from './admin-navigation';
 
 const meta = preview.meta({
-  title: 'Layout/Admin Navigation',
+  title: 'Backoffice/AdminNavigation',
   component: AdminNavigation,
   args: {
     pathname: '/admin/usuarios/124',

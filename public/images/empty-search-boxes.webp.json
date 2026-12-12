@@ -1,0 +1,10 @@
+{
+  "prompt": "Use case: photorealistic-natural. Create ONE new standalone photographic cutout for a premium Brazilian dog brand's listing EmptyState. Reference images ONLY establish Bacon's identity: adult silver-gray Weimaraner, long refined muzzle, large dropped ears, amber eyes, elegant neck, lean athletic adult body. Preserve the same dog and realistic adult proportions. This must be a genuinely new scene, not a reused portrait or previous scene. Studio photographic realism, soft flattering neutral light, subtly amusing canine behavior, affectionate without cartoon or infantilization. Earth colors only for props: warm taupe, sand, natural pale wood, muted terracotta. Genuine transparent alpha background with clean natural edges. No room, scenic backdrop or floor rectangle, no dark halo or vignette, no UI, no text, no numbers, no logo, no wardrobe or costumes, no people, no prey or weapons. Whole scene comfortably in frame with narrow clear margins; no cropped head, paws, tail or props. Landscape 3:2 composition, one dog only. SCENE 5 — 'Só falta o conteúdo': two plain unprinted empty cardboard storage boxes in warm natural sand color sit side by side, one medium open box on the left with its empty interior clearly visible, one lower open box on the right. The Weimaraner sits BEHIND and BETWEEN the boxes; his full head and elegant neck rise clearly above them, both front paws rest naturally on the ground in the gap between boxes. He peers down inside the empty left box, head tilted with curious innocent expression, as if asking where everything went. Boxes remain small enough that the dog is the main subject and his adult identity recognizable. Simple uncluttered scene, only two boxes and dog. No written labels, no tape branding, no basket, map, rug, drawer, bowl, sofa, slipper or leash.",
+  "processing": "Resized and compressed as WebP; no background flattening",
+  "alpha": true,
+  "subject": "Silver-gray Weimaraner between two empty cardboard boxes",
+  "width": 1200,
+  "height": 800,
+  "referenceRole": "Existing brand photographs establish the Weimaraner identity",
+  "generator": "image_gen.imagegen"
+}
