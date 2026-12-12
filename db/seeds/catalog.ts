@@ -30,6 +30,8 @@ type SeedProduct = {
   variants: SeedVariant[];
   label?: { classification: string; composition: string };
   personalization?: { label: string; maxLength: number };
+  /** Kits only: SKUs of earlier products and their quantities. */
+  components?: [sku: string, quantity: number][];
 };
 
 /** Fictional brands, so no real company appears in seed data. */
@@ -201,6 +203,22 @@ export const SEED_PRODUCTS: readonly SeedProduct[] = [
     options: [],
     variants: [{ values: [], sku: 'SEED-BOLSA', priceCents: 8990 }],
   },
+  {
+    slug: 'kit-primeiro-passeio',
+    name: 'Kit primeiro passeio',
+    brand: 'Trilha Curta',
+    category: 'passeio',
+    type: 'kit',
+    curatorNote: 'O que levar nas primeiras saídas, já separado.',
+    facets: {},
+    options: [],
+    variants: [{ values: [], sku: 'SEED-KIT-PASSEIO', priceCents: 13990 }],
+    components: [
+      ['SEED-BOLSA', 1],
+      ['SEED-CLICK', 1],
+      ['SEED-BF-100', 2],
+    ],
+  },
 ];
 
 export async function seedCatalog(db: Database): Promise<void> {
@@ -222,6 +240,7 @@ export async function seedCatalog(db: Database): Promise<void> {
     .execute();
   const brandId = new Map(brands.map((row) => [row.name, row.id]));
 
+  const variantIds = new Map<string, string>();
   for (const seed of SEED_PRODUCTS) {
     const made = Boolean(seed.personalization);
     const product = await db
@@ -313,6 +332,7 @@ export async function seedCatalog(db: Database): Promise<void> {
         })
         .returning('id')
         .executeTakeFirstOrThrow();
+      variantIds.set(variant.sku, row.id);
       for (const [index, value] of variant.values.entries()) {
         const option = options[index];
         let valueId = option.values.get(value);
@@ -352,6 +372,19 @@ export async function seedCatalog(db: Database): Promise<void> {
           })
           .execute();
       }
+    }
+
+    if (seed.components) {
+      await db
+        .insertInto('kit_components')
+        .values(
+          seed.components.map(([sku, quantity]) => ({
+            kit_product_id: productId,
+            variant_id: variantIds.get(sku) as string,
+            quantity,
+          })),
+        )
+        .execute();
     }
   }
 }

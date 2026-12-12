@@ -110,6 +110,10 @@ export function renderAudit(
       return 'alterou uma imagem de um produto';
     case 'catalog.image_removed':
       return 'removeu uma imagem de um produto';
+    case 'catalog.kit_component_saved':
+      return 'salvou um componente de um kit';
+    case 'catalog.kit_component_removed':
+      return 'removeu um componente de um kit';
     case 'catalog.category_saved':
       return 'salvou uma categoria';
     case 'catalog.category_deleted':

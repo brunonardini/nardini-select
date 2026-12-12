@@ -2004,3 +2004,14 @@ button.button {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.catalog-components {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The first row's top rule would double the frame border. */
+.catalog-components > :first-child {
+  margin-top: -1px;
+}

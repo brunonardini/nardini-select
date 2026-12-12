@@ -134,6 +134,7 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 - Breaking changes: `!` before the colon, a `BREAKING CHANGE: <description>` footer, or both.
 - PRs are squash-merged with a blank message, so the PR title alone becomes the commit on `main` and drives the release and its notes. PR titles follow the same format, in English. A breaking change needs the `!` in the title; a `BREAKING CHANGE:` footer in the PR description is lost.
 - Every PR uses `.github/pull_request_template.md`: fill each section, check what applies, and delete the groups that don't. `gh pr create --body` skips the template, so build the body from it (for example with `--body-file`).
+- Every PR carries evidence of the tests that validate it (see Evidence below).
 - When a change touches project rules or configuration (this file, the README, CI, release, lint, test, or commit settings, environment variables, or the rules the checklist covers), update the PR template in the same PR so its checklist stays accurate.
 - `.github/workflows/pr-title.yml` validates PR titles (types, lowercase description, no trailing period).
 - commitlint (`commitlint.config.mjs`, `@commitlint/config-conventional`) checks every local commit through the husky `commit-msg` hook, installed by `npm install`. Don't bypass it with `--no-verify`.
@@ -147,6 +148,18 @@ fix(contact): keep the WhatsApp number out of client components
 The number now comes only from the server route, so it never ships
 in the page bundle.
 ```
+
+### Evidence
+
+The "Evidence" section of the PR template is required. It shows that the delivery was validated, so fill it with what actually ran on the branch:
+
+- **Tests:** one row per check, with the command and its real result (for example `144 passed, 10 skipped`). Name the checks that did not run and why, and describe the manual steps for behavior no automated test covers. Never report a check that did not run.
+- **Screens:** when a page, dialog, or state is new or changed, screenshots of each one on desktop (1440×900) and mobile (Pixel 7), the E2E viewports. A changed screen shows before and after. Otherwise write "No screen changed".
+- **Storybook:** when a component in `components/` or a story is new or changed, screenshots of its affected stories rendered in Storybook. Otherwise write "No component changed".
+- Screenshots use seed or test data only. The repository is public, so they never show a real person, a phone number, a token, or anything about a vulnerability.
+- Retake a screenshot when a later commit changes what it shows.
+
+Images never go in the PR's own branch. Drag them into the description on GitHub, or, from the command line (`gh` cannot upload images), commit them to the orphan branch `pr-evidence` under `<branch-name>/`, with `[skip ci]` in the commit message, and link each one by commit SHA so it keeps working: `https://github.com/brunonardini/nardini-select/blob/<sha>/<branch-name>/<file>.png?raw=true`. Never merge that branch or rewrite its history.
 
 ## Product rules
 

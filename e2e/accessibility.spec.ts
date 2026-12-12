@@ -11,6 +11,8 @@ import { withAdminFailure } from './fixtures/admin-failure';
 import {
   createCompleteProduct,
   createDraft,
+  createKit,
+  firstVariant,
   productVersion,
   runToken,
 } from './fixtures/catalog';
@@ -466,6 +468,45 @@ test('the publication panel and its dialogs have no detectable violations', asyn
     await page.getByRole('button', { name: 'Arquivar' }).click();
     const archive = page.getByRole('dialog', { name: 'Arquivar produto' });
     await expect(archive).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the kit components and their dialogs have no detectable violations', async ({
+  page,
+}) => {
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    const token = runToken(test.info().parallelIndex);
+    const used = await createCompleteProduct(`${token}u`, 'archived');
+    await createCompleteProduct(`${token}f`, 'active');
+    const kit = await createKit(token, [
+      (await firstVariant(used.productId)).id,
+    ]);
+    await page.goto(`/admin/catalogo/${kit.productId}`);
+    await expect(
+      page.getByRole('list', { name: 'Componentes do kit' }),
+    ).toContainText('Fora da loja');
+    expect(await scan(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Adicionar componente' }).click();
+    const add = page.getByRole('dialog', { name: 'Adicionar componente' });
+    await add.getByRole('button', { name: 'Salvar componente' }).click();
+    await expect(add.getByText('Escolha um produto da lista.')).toBeVisible();
+    await expect(add).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(add).toHaveCount(0);
+
+    await page.getByRole('button', { name: `Ações de ${used.name}` }).click();
+    await page.getByRole('menuitem', { name: 'Remover' }).click();
+    const remove = page.getByRole('dialog', { name: 'Remover componente' });
+    await expect(remove).toHaveCSS('opacity', '1');
     expect(await scan(page)).toEqual([]);
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);

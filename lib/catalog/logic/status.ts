@@ -1,6 +1,8 @@
 import type { FacetSelection } from './facets';
+import { usedByKitsMessage } from './kits';
 import { isSizeOption } from './options';
 import {
+  hasComponents,
   hasFit,
   hasLabel,
   type ProductStatus,
@@ -27,6 +29,8 @@ export type ChecklistFacts = {
     boxHeightMm: number | null;
     hasFit: boolean;
   }[];
+  /** Empty for every type but the kit. */
+  components: readonly { quantity: number; available: boolean }[];
   images: readonly { altText: string }[];
   personalizationCount: number;
   madeToOrder: boolean;
@@ -49,6 +53,8 @@ const REQUIRED_FACETS: Record<ProductType, readonly string[]> = {
   adestramento: ['uso'],
   acessorio: ['uso'],
   higiene: ['uso'],
+  // The components carry them.
+  kit: [],
   outro: ['uso'],
 };
 
@@ -62,6 +68,7 @@ const FACET_LABELS: Record<string, string> = {
 
 /** Anchors on the edit page. */
 export const SECTION_ANCHORS = {
+  components: 'product-components',
   variants: 'product-variants',
   images: 'product-photos',
   order: 'product-order',
@@ -109,6 +116,25 @@ export function publicationChecklist(facts: ChecklistFacts): ChecklistItem[] {
     }
   }
 
+  const isKit = hasComponents(facts.productType);
+  if (isKit) {
+    const components = anchor(SECTION_ANCHORS.components);
+    const units = facts.components.reduce(
+      (total, component) => total + component.quantity,
+      0,
+    );
+    if (units < 2) {
+      add('components', 'Pelo menos duas unidades nos componentes', components);
+    }
+    if (facts.components.some((component) => !component.available)) {
+      add(
+        'componentsActive',
+        'Todos os componentes ativos na loja',
+        components,
+      );
+    }
+  }
+
   const active = facts.variants.filter((variant) => variant.isActive);
   const sellable = active.some(
     (variant) =>
@@ -126,6 +152,9 @@ export function publicationChecklist(facts: ChecklistFacts): ChecklistItem[] {
       'Uma variante ativa com SKU, preço, peso e caixa de envio',
       variants,
     );
+  }
+  if (isKit && facts.variants.length > 1) {
+    add('kitVariant', 'Só uma variante no kit', variants);
   }
   if (
     hasLabel(facts.productType) &&
@@ -192,6 +221,8 @@ export function statusChange(input: {
   status: string;
   activatedAt: string | null;
   pending: readonly ChecklistItem[];
+  /** Names of the active kits that use one of its variants. */
+  activeKits: readonly string[];
 }): { ok: true; to: ProductStatus | null } | { ok: false; message: string } {
   const from = GOES_LIVE[input.action];
   if (from) {
@@ -205,9 +236,14 @@ export function statusChange(input: {
     return { ok: true, to: 'active' };
   }
   if (input.action === 'archive') {
-    return input.status === 'active'
-      ? { ok: true, to: 'archived' }
-      : { ok: false, message: STATE_CHANGED };
+    if (input.status !== 'active') return { ok: false, message: STATE_CHANGED };
+    if (input.activeKits.length > 0) {
+      return {
+        ok: false,
+        message: usedByKitsMessage('product', input.activeKits),
+      };
+    }
+    return { ok: true, to: 'archived' };
   }
   if (input.status !== 'draft' || input.activatedAt) {
     return {

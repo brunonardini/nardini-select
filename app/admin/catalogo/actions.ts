@@ -14,8 +14,13 @@ import {
   removeImage,
   updateImage,
 } from '@/lib/catalog/io/images';
+import { removeComponent, saveComponent } from '@/lib/catalog/io/kits';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { removeVariant, saveVariant } from '@/lib/catalog/io/variants';
+import {
+  kitComponentSchema,
+  type KitComponentInput,
+} from '@/lib/catalog/logic/kits';
 import { productInputSchema } from '@/lib/catalog/logic/product-input';
 import { variantInputSchema } from '@/lib/catalog/logic/variant-input';
 
@@ -118,6 +123,44 @@ export async function removeVariantAction(input: {
     schema,
     async (ctx, values, trx) =>
       removeVariant(ctx, trx, { ...values, now: new Date() }),
+  )(parsed);
+  if (result.ok) refresh(parsed.productId);
+  return result;
+}
+
+/** Adds a component to a kit, or changes its quantity. */
+export async function saveComponentAction(
+  input: KitComponentInput,
+): Promise<CatalogResult<{ version: number }>> {
+  const parsed = kitComponentSchema.parse(input);
+  const result = await withAction(
+    'saveComponent',
+    EDIT,
+    kitComponentSchema,
+    async (ctx, values, trx) =>
+      saveComponent(ctx, trx, { ...values, now: new Date() }),
+  )(parsed);
+  if (result.ok) refresh(parsed.productId);
+  return result;
+}
+
+export async function removeComponentAction(input: {
+  productId: string;
+  version: number;
+  variantId: string;
+}): Promise<CatalogResult<{ version: number }>> {
+  const schema = z.object({
+    productId: z.uuid(),
+    version: z.number().int().min(1),
+    variantId: z.uuid(),
+  });
+  const parsed = schema.parse(input);
+  const result = await withAction(
+    'removeComponent',
+    EDIT,
+    schema,
+    async (ctx, values, trx) =>
+      removeComponent(ctx, trx, { ...values, now: new Date() }),
   )(parsed);
   if (result.ok) refresh(parsed.productId);
   return result;

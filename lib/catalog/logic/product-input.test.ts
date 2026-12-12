@@ -306,7 +306,7 @@ describe('checkProductInput', () => {
     const result = checkProductInput(
       input({
         slug: 'novo',
-        productType: 'kit',
+        productType: 'remedio',
         madeToOrder: true,
         leadTimeDays: '',
       }),

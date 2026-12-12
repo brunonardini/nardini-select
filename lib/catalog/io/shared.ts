@@ -11,7 +11,7 @@ import {
 } from '@/lib/catalog/logic/status';
 import { searchText } from '@/lib/catalog/logic/text';
 
-import { loadChecklist } from './checklist';
+import { checkPublication } from './checklist';
 
 type FieldErrors = Record<string, string>;
 
@@ -83,7 +83,7 @@ export async function bumpVersion(
     .returning(['version', 'status'])
     .executeTakeFirstOrThrow();
   if (row.status === 'active') {
-    const pending = (await loadChecklist(trx, id)) ?? [];
+    const pending = await checkPublication(trx, id);
     if (pending.length > 0) {
       const refused: CatalogResult = {
         ok: false,

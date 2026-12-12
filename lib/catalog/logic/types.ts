@@ -6,6 +6,7 @@ export const PRODUCT_TYPES = [
   { key: 'adestramento', label: 'Adestramento' },
   { key: 'acessorio', label: 'Acessório' },
   { key: 'higiene', label: 'Higiene' },
+  { key: 'kit', label: 'Kit' },
   { key: 'outro', label: 'Outro' },
 ] as const;
 
@@ -18,7 +19,7 @@ const PRODUCT_TYPE_KEYS = PRODUCT_TYPES.map((type) => type.key) as [
 
 /** Shown under the type field: regulated veterinary products have no type. */
 export const TYPE_HINT =
-  'Alimento inclui petiscos e mastigáveis; bem-estar, suplementos e florais; vestível, coleiras, peitorais, guias e roupas; acessório, camas e comedouros. Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
+  'Alimento inclui petiscos e mastigáveis; bem-estar, suplementos e florais; vestível, coleiras, peitorais, guias e roupas; acessório, camas e comedouros; kit, um conjunto de outros produtos com preço próprio. Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
 
 export function isProductType(value: string): value is ProductType {
   return PRODUCT_TYPE_KEYS.includes(value as ProductType);
@@ -36,6 +37,11 @@ export function hasLabel(type: ProductType): boolean {
 /** Wearables carry body measurements on each variant. */
 export function hasFit(type: ProductType): boolean {
   return type === 'vestivel';
+}
+
+/** A kit is made of variants of other products. */
+export function hasComponents(type: ProductType): boolean {
+  return type === 'kit';
 }
 
 const CLASSIFICATIONS = {

@@ -235,6 +235,18 @@ export const auditCatalog = {
     version: 1,
     metadata: z.object({ image_id: uuid }).strict(),
   },
+  'catalog.kit_component_saved': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ variant_id: uuid }).strict(),
+  },
+  'catalog.kit_component_removed': {
+    actor: 'user',
+    entity: 'product',
+    version: 1,
+    metadata: z.object({ variant_id: uuid }).strict(),
+  },
   'catalog.category_saved': {
     actor: 'user',
     entity: 'category',

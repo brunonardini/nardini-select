@@ -47,7 +47,7 @@ footer in this description isn't part of the commit.
 
 **Interface**
 
-- [ ] Checked on desktop and mobile; screenshots below
+- [ ] Checked on desktop and mobile, with the screenshots under Evidence
 - [ ] New pages or interface states (dialogs, menus, routes) are covered by the axe scans in `e2e/accessibility.spec.ts`
 - [ ] New or changed components in `components/` have stories for their variants and states, and complex interactive components use Base UI
 - [ ] The axe scans exclude nothing besides Base UI's focus guards
@@ -95,9 +95,33 @@ footer in this description isn't part of the commit.
 - [ ] Archify output stays in `.archify/` (gitignored); a diagram kept on purpose sits in its design's folder as `docs/designs/<timestamp>-<feature>/<type>.html`
 - [ ] This template still matches the project rules and configuration
 
-## Screenshots
+## Evidence
 
-<!-- For interface changes: before and after, desktop and mobile. -->
+<!-- Required in every PR: proof of the checks you ran on this branch, not a
+     promise that they pass. See "Evidence" in AGENTS.md for how to capture
+     and host the images. This repository is public: use seed or test data
+     only, with no real person, phone number, token, or vulnerability detail. -->
+
+**Tests**
+
+<!-- One row per check you ran, with its real result. Say which ones you did
+     not run and why. For behavior no automated test covers, add the manual
+     steps and what you saw. -->
+
+| Check | Command | Result |
+| ----- | ------- | ------ |
+|       |         |        |
+
+**Screens**
+
+<!-- Required for every new or changed screen, including its dialogs and
+     states: desktop and mobile, and before and after for a changed screen.
+     Otherwise write "No screen changed". -->
+
+**Storybook**
+
+<!-- Required for every new or changed component: its affected stories, as
+     Storybook renders them. Otherwise write "No component changed". -->
 
 ## Rollback
 

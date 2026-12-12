@@ -4,6 +4,7 @@ import type { Transaction } from 'kysely';
 
 import type { DB } from '@/db/schema';
 import type { AuthorizedContext } from '@/lib/auth/io/guard';
+import { usedByKitsMessage } from '@/lib/catalog/logic/kits';
 import { decimalText } from '@/lib/catalog/logic/numbers';
 import { fold } from '@/lib/catalog/logic/text';
 import { isProductType } from '@/lib/catalog/logic/types';
@@ -15,6 +16,7 @@ import {
 
 import type { getDatabase } from '@/lib/db/io/client';
 
+import { activeKitsUsing } from './kits';
 import {
   bumpVersion,
   deleteUnusedOptionValues,
@@ -188,6 +190,13 @@ export async function saveVariant(
   });
   if (!checked.ok) return { ok: false, errors: checked.errors };
   const values = checked.values;
+
+  if (existing?.is_active && !values.isActive) {
+    const kits = await activeKitsUsing(trx, { variantId: existing.id });
+    if (kits.length > 0) {
+      return refusal('form', usedByKitsMessage('variant', kits));
+    }
+  }
 
   // Checked first: a unique violation would abort the whole transaction.
   for (const key of ['sku', 'gtin'] as const) {

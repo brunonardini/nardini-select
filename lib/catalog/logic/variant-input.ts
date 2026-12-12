@@ -4,14 +4,19 @@ import { digitsOnly, isGtin, isSku, normalizeSku } from './codes';
 import { parseDecimal } from './numbers';
 import { isSizeOption, OPTION_VALUE_MAX } from './options';
 import { fold, tidy } from './text';
-import { hasFit, type ProductType } from './types';
+import { hasComponents, hasFit, type ProductType } from './types';
 
-export const VARIANT_LIMIT = 100;
+const VARIANT_LIMIT = 100;
 const PRICE_MAX_CENTS = 10_000_000;
 export const NET_CONTENT_UNITS = [
   { value: 'g', label: 'gramas' },
   { value: 'ml', label: 'mililitros' },
 ] as const;
+
+/** A kit is sold as one unit, so it has a single variant. */
+export function variantLimit(type: ProductType): number {
+  return hasComponents(type) ? 1 : VARIANT_LIMIT;
+}
 
 const field = z.string().max(40);
 
@@ -142,8 +147,14 @@ export function checkVariantInput(
     }
   };
 
-  if (context.isNew && context.count >= VARIANT_LIMIT) {
-    fail('form', `Um produto tem no máximo ${VARIANT_LIMIT} variantes.`);
+  const limit = variantLimit(context.productType);
+  if (context.isNew && context.count >= limit) {
+    fail(
+      'form',
+      limit === 1
+        ? 'Um kit tem uma variante só, com o preço do kit.'
+        : `Um produto tem no máximo ${limit} variantes.`,
+    );
   }
 
   const optionValues = context.options.map((option) => {

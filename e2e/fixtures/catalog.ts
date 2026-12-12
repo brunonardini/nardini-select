@@ -266,6 +266,65 @@ export async function createCompleteProduct(
   });
 }
 
+/**
+ * A complete kit of the given variants, one unit each, except that it
+ * holds no component yet when `variantIds` is empty.
+ */
+export async function createKit(
+  token: string,
+  variantIds: string[],
+  status: 'draft' | 'active' = 'draft',
+): Promise<{ productId: string; name: string }> {
+  const kit = await createCompleteProduct(token, status);
+  const name = `Kit ${token}`;
+  await withDb(async (client) => {
+    await client.query(
+      "update products set product_type = 'kit', name = $2 where id = $1",
+      [kit.productId, name],
+    );
+    for (const table of ['product_facets', 'label_details']) {
+      await client.query(`delete from ${table} where product_id = $1`, [
+        kit.productId,
+      ]);
+    }
+    for (const variantId of variantIds) {
+      await client.query(
+        `insert into kit_components (kit_product_id, variant_id, quantity)
+         values ($1, $2, 1)`,
+        [kit.productId, variantId],
+      );
+    }
+  });
+  return { productId: kit.productId, name };
+}
+
+/** The first variant of a product and whether it is active. */
+export async function firstVariant(
+  productId: string,
+): Promise<{ id: string; is_active: boolean }> {
+  return withDb(async (client) => {
+    const row = await client.query<{ id: string; is_active: boolean }>(
+      `select id, is_active from product_variants
+        where product_id = $1 order by position limit 1`,
+      [productId],
+    );
+    return row.rows[0];
+  });
+}
+
+export async function kitComponents(
+  productId: string,
+): Promise<{ variant_id: string; quantity: number }[]> {
+  return withDb(async (client) => {
+    const rows = await client.query<{ variant_id: string; quantity: number }>(
+      `select variant_id, quantity from kit_components
+        where kit_product_id = $1 order by quantity, variant_id`,
+      [productId],
+    );
+    return rows.rows;
+  });
+}
+
 /** Status and timestamps as stored, or null once the product is gone. */
 export async function productStatus(productId: string): Promise<{
   status: string;
