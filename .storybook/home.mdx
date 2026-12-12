@@ -1,0 +1,175 @@
+import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Home" />
+
+# Nardini Select components
+
+The reusable interface components of Nardini Select, for the public site and the admin. Each component page shows its props, variants and states.
+
+This page summarizes the rules that apply across components. The full rules live in [DESIGN.md](https://github.com/brunonardini/nardini-select/blob/main/DESIGN.md) (visual design) and [AGENTS.md](https://github.com/brunonardini/nardini-select/blob/main/AGENTS.md) (code conventions).
+
+## Where a component belongs
+
+Groups follow the purpose of a component, not where it is used today. They exist only in Storybook: the folders in `components/` stay flat.
+
+1. Does it only make sense in the admin or in the store? Use **Backoffice** or **Storefront**.
+2. Otherwise, use the group of its main function.
+
+**Navigation** is reserved for shared navigation, such as tabs or breadcrumbs. It appears in the sidebar with its first component.
+
+## Components
+
+### Foundations
+
+Brand and visual basics that other components build on.
+
+- [Icon](?path=/docs/foundations-icon--docs): line icon in the current text color, hidden from assistive technology.
+- [BrandLogo](?path=/docs/foundations-brandlogo--docs): horizontal logo, linking back to the top of the page.
+
+### Actions
+
+Controls that start an action or follow a link.
+
+- [Button](?path=/docs/actions-button--docs): brand action or native link, with icons and a loading state.
+- [IconButton](?path=/docs/actions-iconbutton--docs): icon-only action with a required accessible name.
+- [ActionMenu](?path=/docs/actions-actionmenu--docs): actions of one record behind a ⋮ trigger.
+
+### Forms
+
+Fields, and the layout that holds them.
+
+- [TextField](?path=/docs/forms-textfield--docs): labeled text input that fills its container.
+- [TextAreaField](?path=/docs/forms-textareafield--docs): multi-line text that starts at three lines and grows with its content.
+- [PriceField](?path=/docs/forms-pricefield--docs): price in reais, submitted as whole centavos.
+- [SelectField](?path=/docs/forms-selectfield--docs): single choice, submitted with the form.
+- [Checkbox](?path=/docs/forms-checkbox--docs): brand checkbox. Its label is the accessible name.
+- [MultiCheckboxField](?path=/docs/forms-multicheckboxfield--docs): group of checkboxes submitted under one name.
+- [ImageUploader](?path=/docs/forms-imageuploader--docs): one photo, with preview, progress and retry.
+- [ReadOnlyField](?path=/docs/forms-readonlyfield--docs): value shown in a form but never edited there.
+- [FormGrid](?path=/docs/forms-formgrid--docs): responsive field layout, with `FormSection` and `FormField`.
+- [FormActions](?path=/docs/forms-formactions--docs): closing actions of a form, secondary first and primary last.
+
+### Data Display
+
+Records and values, read rather than edited.
+
+- [Avatar](?path=/docs/data-display-avatar--docs): photo or initials of a person.
+- [Badge](?path=/docs/data-display-badge--docs): short label on a record.
+- [StatusText](?path=/docs/data-display-statustext--docs): account or catalog state with a decorative dot.
+- [LocalDateTime](?path=/docs/data-display-localdatetime--docs): instant shown in the browser's time zone.
+- [Card](?path=/docs/data-display-card--docs): one record in a card grid, with optional selection and actions.
+- [CardGrid](?path=/docs/data-display-cardgrid--docs): responsive card list, with an optional selection bar and paginator.
+- [ListRow](?path=/docs/data-display-listrow--docs): one record in a framed list of rows, with `ListFrame`.
+- [SortableList](?path=/docs/data-display-sortablelist--docs): siblings reordered by pointer, touch or keyboard.
+
+### Feedback
+
+Messages about a result, a problem or missing content.
+
+- [Alert](?path=/docs/feedback-alert--docs): message that stays in the page, in five variants.
+- [Toast](?path=/docs/feedback-toast--docs): outcome of an action, shown beside the current task.
+- [EmptyState](?path=/docs/feedback-emptystate--docs): quiet block for an admin page with nothing else to show.
+- [ChecklistPanel](?path=/docs/feedback-checklistpanel--docs): pending items, each linked to the field that resolves it.
+- [Error404](?path=/docs/feedback-error404--docs): page not found, with recovery actions from the caller.
+- [Error500](?path=/docs/feedback-error500--docs): unexpected failure, with recovery actions from the caller.
+
+### Overlays
+
+Content that opens above the page.
+
+- [Dialog](?path=/docs/overlays-dialog--docs): modal dialog.
+- [ConfirmDialog](?path=/docs/overlays-confirmdialog--docs): confirmation, with a typed phrase only for irreversible erasure.
+
+### Backoffice
+
+Components that only make sense in the admin.
+
+- [AdminNavigation](?path=/docs/backoffice-adminnavigation--docs): admin frame with the sidebar, mobile drawer and account menu.
+- [PageHeader](?path=/docs/backoffice-pageheader--docs): listing heading, with an optional action on the right.
+- [FormPage](?path=/docs/backoffice-formpage--docs): frame of a form page, with a link back to the listing.
+- [Toolbar](?path=/docs/backoffice-toolbar-toolbar--docs): listing bar that holds the search and its actions.
+- [Search](?path=/docs/backoffice-toolbar-search--docs): search field for the toolbar.
+- [FiltersAction](?path=/docs/backoffice-toolbar-filtersaction--docs): filter dialog. Its fields are applied or cleared together.
+- [OrderByAction](?path=/docs/backoffice-toolbar-orderbyaction--docs): sort dialog. Its fields are applied together.
+
+### Storefront
+
+Components that only make sense on the public site and in the store.
+
+- [SiteHeader](?path=/docs/storefront-siteheader--docs): logo and main navigation.
+
+## Design rules
+
+### Color
+
+<ColorPalette>
+  <ColorItem
+    title="Café"
+    subtitle="Base: text, logo, primary buttons"
+    colors={{ cafe: '#522e24' }}
+  />
+  <ColorItem
+    title="Terracota"
+    subtitle="Accent: highlights, rules, hover rings"
+    colors={{ terracota: '#c1754a' }}
+  />
+  <ColorItem
+    title="Argila"
+    subtitle="Quiet lines"
+    colors={{ argila: '#c8af9a' }}
+  />
+  <ColorItem
+    title="Areia"
+    subtitle="Alternate surface, light text on Café"
+    colors={{ areia: '#e2d1be' }}
+  />
+  <ColorItem
+    title="Off-white"
+    subtitle="Main surface, text on Café"
+    colors={{ 'off-white': '#f7efe6' }}
+  />
+</ColorPalette>
+
+- Terracota text must be large (24px, or 18.66px bold) and sit on Off-white or Café, never on Areia.
+- Never put small text, buttons or links on a Terracota fill.
+- Alert and Toast have their own feedback colors. Deletion red is only for permanently deleting a record.
+- Color never carries the meaning alone: the text says it too.
+
+### Typography
+
+- **Karvest ExtraBold** sets headings (h1, h2 and h3) and the Admin word beside the logo.
+- **Montserrat** sets body text, labels and controls.
+
+### Actions
+
+- Buttons have a minimum height of 44px (compact), 50px (standard, the default) or 56px (large).
+- IconButton is 44px, or 36px when small.
+- Use visible labels for dangerous actions and ambiguous icons.
+- In a dialog or form, the secondary action comes first and the primary action last.
+
+### Forms
+
+- Lay fields out in `FormGrid` and `FormField`, never in ad hoc flex rows.
+- The server owns validation messages. Errors appear below the field.
+- A disabled field always explains why.
+- Enter in a text input moves to the next field. Only Enter on a button submits.
+
+### Motion
+
+- Animate `transform` and `opacity`, never layout properties.
+- With reduced motion, remove movement and keep color and opacity fades.
+- Apply hover motion only on devices with a precise pointer.
+
+## Building a component
+
+- Keep the component, its test and its stories together in `components/<name>/`. Code used by a single page stays in `app/`.
+- Build complex interactive components, such as dialogs, menus and tabs, on [Base UI](https://base-ui.com/react/overview/quick-start). Keep native elements when Base UI adds no behavior.
+- Write interface text in Brazilian Portuguese. Write story names and documentation in English.
+- Cover variants and states with stories, including focus, disabled, open, mobile and desktop.
+- Set the story `title` to `Group/ComponentName` and add the component to this page.
+
+Every story runs as a test in Chromium, with axe checks for WCAG 2.2 A and AA and for best practices. Any violation fails the test:
+
+```sh
+npm run test:storybook
+```
