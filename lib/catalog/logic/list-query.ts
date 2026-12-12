@@ -7,11 +7,12 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Address-bar slug for each status. */
-export const STATUS_SLUGS: Record<string, ProductStatus> = {
+export const STATUS_SLUGS = {
   rascunho: 'draft',
   ativo: 'active',
   arquivado: 'archived',
-};
+} as const satisfies Record<string, ProductStatus>;
+type StatusSlug = keyof typeof STATUS_SLUGS;
 
 export const PRODUCT_SORTS = [
   { value: 'alteracao', label: 'Última alteração' },
@@ -22,7 +23,7 @@ type Sort = (typeof PRODUCT_SORTS)[number]['value'];
 
 export type ProductListQuery = {
   search: string;
-  status: string | null;
+  status: StatusSlug | null;
   categoryId: string | null;
   brandId: string | null;
   type: ProductType | null;
@@ -49,6 +50,10 @@ function first(value: string | string[] | undefined): string {
   return raw?.trim() ?? '';
 }
 
+function isStatusSlug(value: string): value is StatusSlug {
+  return Object.hasOwn(STATUS_SLUGS, value);
+}
+
 /** Invalid values fall back to the defaults. */
 export function parseProductQuery(
   params: Record<string, string | string[] | undefined>,
@@ -63,7 +68,7 @@ export function parseProductQuery(
   const size = Number(first(params.por_pagina));
   return {
     search: first(params.busca).slice(0, SEARCH_MAX),
-    status: status in STATUS_SLUGS ? status : null,
+    status: isStatusSlug(status) ? status : null,
     categoryId: UUID.test(category) ? category.toLowerCase() : null,
     brandId: UUID.test(brand) ? brand.toLowerCase() : null,
     type: isProductType(type) ? type : null,

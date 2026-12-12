@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
@@ -61,7 +60,6 @@ const meta = preview.meta({
     },
   },
 });
-type Story = StoryObj<typeof meta>;
 
 export const Person = meta.story({
   play: async ({ canvasElement }) => {

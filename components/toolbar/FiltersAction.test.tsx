@@ -56,7 +56,7 @@ describe('FiltersAction', () => {
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
     expect(onSubmit).toHaveBeenCalledOnce();
-    const data = onSubmit.mock.calls[0][0] as FormData;
+    const data = onSubmit.mock.calls[0]![0] as FormData;
     expect(data.get('estado')).toBe('todos');
     expect(
       screen.queryByRole('heading', { name: 'Filtrar equipe' }),

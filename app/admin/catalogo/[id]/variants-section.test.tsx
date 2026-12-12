@@ -48,7 +48,7 @@ const textbox = (name: string) => screen.getByRole('textbox', { name });
 
 async function menu(index: number, item: string) {
   await userEvent.click(
-    screen.getAllByRole('button', { name: 'Ações de Tamanho: M' })[index],
+    screen.getAllByRole('button', { name: 'Ações de Tamanho: M' })[index]!,
   );
   await userEvent.click(
     await screen.findByRole('menuitem', { name: item }, { timeout: 5000 }),
@@ -135,7 +135,7 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
       screen.getByRole('button', { name: 'Salvar variante' }),
     );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(5));
-    expect(save.mock.calls[0][0]).toEqual({
+    expect(save.mock.calls[0]![0]).toEqual({
       productId: PRODUCT_ID,
       version: 4,
       variantId: null,
@@ -198,7 +198,7 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
       screen.getByRole('button', { name: 'Salvar variante' }),
     );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(6));
-    expect(save.mock.calls[0][0]).toMatchObject({
+    expect(save.mock.calls[0]![0]).toMatchObject({
       variantId: 'v1',
       netContentUnit: '',
     });
@@ -251,7 +251,7 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
     expect(textbox('Pescoço até (cm)')).toHaveAccessibleDescription(
       'O máximo vem depois do mínimo.',
     );
-    expect(save.mock.calls[0][0]).toMatchObject({
+    expect(save.mock.calls[0]![0]).toMatchObject({
       variantId: null,
       sku: '',
       gtin: '',
@@ -337,7 +337,7 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
   it('offers no remove once the product was active', async () => {
     renderSection({ canRemove: false });
     await userEvent.click(
-      screen.getAllByRole('button', { name: 'Ações de Tamanho: M' })[0],
+      screen.getAllByRole('button', { name: 'Ações de Tamanho: M' })[0]!,
     );
     expect(
       await screen.findByRole(

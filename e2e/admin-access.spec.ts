@@ -318,7 +318,7 @@ test('desktop photo keeps the entire head inside short and wide windows', async 
         const box = image.getBoundingClientRect();
         const position = getComputedStyle(image)
           .objectPosition.split(' ')
-          .map(parseFloat);
+          .map(parseFloat) as [number, number];
         const scale = Math.max(box.width / 1024, box.height / 1536);
         const x = box.x + ((box.width - 1024 * scale) * position[0]) / 100;
         const y = box.y + ((box.height - 1536 * scale) * position[1]) / 100;

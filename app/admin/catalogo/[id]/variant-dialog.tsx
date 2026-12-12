@@ -136,6 +136,8 @@ export function VariantDialog({
     }
   }
 
+  const formError = errors.form || errors.optionValues;
+
   return (
     <Dialog open onOpenChange={() => onClose()} label={title} title={title}>
       <form
@@ -144,9 +146,9 @@ export function VariantDialog({
         noValidate
         onKeyDown={enterToNextField}
       >
-        {errors.form || errors.optionValues ? (
+        {formError ? (
           <Alert variant="danger" icon="error" title="Revise a variante.">
-            {errors.form ?? errors.optionValues}
+            {formError}
           </Alert>
         ) : null}
         <fieldset disabled={pending} className="form-fieldset">

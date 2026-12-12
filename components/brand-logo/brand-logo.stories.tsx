@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { BrandLogo } from './brand-logo';
 
 const meta = preview.meta({
@@ -22,7 +21,6 @@ const meta = preview.meta({
     },
   },
 });
-type Story = StoryObj<typeof meta>;
 
 /** As in the footer. */
 export const Footer = meta.story();

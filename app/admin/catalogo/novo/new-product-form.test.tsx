@@ -64,7 +64,7 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith('/admin/catalogo/p1'),
     );
-    const data = action.mock.calls[0][1];
+    const data = action.mock.calls[0]![1];
     expect(Object.fromEntries(data)).toEqual({
       name: 'Bifinho',
       productType: 'alimento',
@@ -153,8 +153,8 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
       screen.getByRole('button', { name: 'Criar rascunho' }),
     );
     await waitFor(() => expect(action).toHaveBeenCalled());
-    expect(action.mock.calls[0][1].get('categoryId')).toBe('c9');
-    expect(action.mock.calls[0][1].get('brandId')).toBe('b9');
+    expect(action.mock.calls[0]![1].get('categoryId')).toBe('c9');
+    expect(action.mock.calls[0]![1].get('brandId')).toBe('b9');
   });
 
   it('closes the create dialog on cancel', async () => {

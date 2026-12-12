@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { Button } from '../button/button';
 import { Error500 } from './error-500';
@@ -37,7 +36,6 @@ const meta = preview.meta({
     ),
   ],
 });
-type Story = StoryObj<typeof meta>;
 
 export const Default = meta.story({
   play: async ({ canvasElement }) => {

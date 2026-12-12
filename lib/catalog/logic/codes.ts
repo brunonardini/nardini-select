@@ -23,7 +23,7 @@ function cnpjDigit(digits: readonly number[]): number {
       ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
       : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   const sum = digits.reduce(
-    (total, digit, index) => total + digit * weights[index],
+    (total, digit, index) => total + digit * weights[index]!,
     0,
   );
   const rest = sum % 11;

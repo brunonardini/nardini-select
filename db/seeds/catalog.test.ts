@@ -44,7 +44,7 @@ describe('catalog seed', () => {
     const skus = SEED_PRODUCTS.slice(0, index).flatMap((product) =>
       product.variants.map((variant) => variant.sku),
     );
-    for (const [sku] of SEED_PRODUCTS[index].components ?? []) {
+    for (const [sku] of SEED_PRODUCTS[index]!.components ?? []) {
       expect(skus).toContain(sku);
     }
   });

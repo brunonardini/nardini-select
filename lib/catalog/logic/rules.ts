@@ -65,7 +65,7 @@ export function reorderSiblings<
   ).map((key) => group.find((item) => item.id === key) as T);
   let next = 0;
   return items.map((item) =>
-    item.parentId === moved.parentId ? order[next++] : item,
+    item.parentId === moved.parentId ? order[next++]! : item,
   );
 }
 

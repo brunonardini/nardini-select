@@ -44,7 +44,7 @@ describe('RoleForm', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Criar papel' }));
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/papeis'));
-    expect(action.mock.calls[0][1].get('name')).toBe('caixa');
+    expect(action.mock.calls[0]![1].get('name')).toBe('caixa');
     expect(await screen.findByText('Papel criado')).toBeVisible();
   });
 
@@ -59,7 +59,7 @@ describe('RoleForm', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     );
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/papeis'));
-    expect(action.mock.calls[0][1].get('id')).toBe('r1');
+    expect(action.mock.calls[0]![1].get('id')).toBe('r1');
     expect(await screen.findByText('Alterações salvas')).toBeVisible();
   });
 
@@ -151,7 +151,7 @@ describe('RoleForm', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     );
     await waitFor(() => expect(action).toHaveBeenCalled());
-    expect(action.mock.calls[0][1].getAll('permissions')).toEqual([
+    expect(action.mock.calls[0]![1].getAll('permissions')).toEqual([
       'catalog.view',
       'catalog.edit',
     ]);

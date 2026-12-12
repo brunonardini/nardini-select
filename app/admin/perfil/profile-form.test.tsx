@@ -72,7 +72,7 @@ describe('ProfileForm', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     );
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin'));
-    expect(action.mock.calls[0][1].get('foto')).toBe('none');
+    expect(action.mock.calls[0]![1].get('foto')).toBe('none');
     expect(await screen.findByText('Perfil atualizado')).toBeVisible();
   });
 

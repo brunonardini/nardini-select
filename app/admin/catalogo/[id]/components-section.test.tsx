@@ -98,7 +98,10 @@ describe('ComponentsSection', { timeout: 30_000 }, () => {
   it('lists the components with quantity, SKU and availability', () => {
     renderSection();
     const list = screen.getByRole('list', { name: 'Componentes do kit' });
-    const [ball, leash] = within(list).getAllByRole('listitem');
+    const [ball, leash] = within(list).getAllByRole('listitem') as [
+      HTMLElement,
+      HTMLElement,
+    ];
     expect(ball).toHaveTextContent('2 unidades · BOLA-M');
     expect(within(ball).queryByText('Fora da loja')).toBeNull();
     expect(leash).toHaveTextContent('1 unidade · Sem SKU');
@@ -127,7 +130,7 @@ describe('ComponentsSection', { timeout: 30_000 }, () => {
   });
 
   it('says when every active product is already in the kit', () => {
-    renderSection({ choices: [CHOICES[0]] });
+    renderSection({ choices: [CHOICES[0]!] });
     expect(
       screen.getByText('Todos os produtos ativos já estão no kit.'),
     ).toBeVisible();

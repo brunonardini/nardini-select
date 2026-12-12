@@ -335,6 +335,8 @@ export async function seedCatalog(db: Database): Promise<void> {
       variantIds.set(variant.sku, row.id);
       for (const [index, value] of variant.values.entries()) {
         const option = options[index];
+        if (!option)
+          throw new Error(`${variant.sku} has an extra option value.`);
         let valueId = option.values.get(value);
         if (!valueId) {
           const inserted = await db

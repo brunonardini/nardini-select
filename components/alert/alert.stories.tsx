@@ -1,5 +1,4 @@
 import preview from '../../.storybook/preview';
-import type { StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 
 import { Alert } from './alert';
@@ -26,7 +25,6 @@ const meta = preview.meta({
     },
   },
 });
-type Story = StoryObj<typeof meta>;
 
 /** No variant: neutral surface, filling the available canvas width. */
 export const Default = meta.story({

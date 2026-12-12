@@ -29,7 +29,7 @@ function move(list: Category[], id: string, position: number) {
   rest.splice(position, 0, item);
   let next = 0;
   return list.map((entry) =>
-    entry.parentId === item.parentId ? rest[next++] : entry,
+    entry.parentId === item.parentId ? rest[next++]! : entry,
   );
 }
 

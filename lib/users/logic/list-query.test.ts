@@ -125,6 +125,12 @@ describe('parseUserListQuery', () => {
     ).toEqual({ ...DEFAULT_QUERY, search: '42' });
   });
 
+  it('ignores a state that only names an inherited object key', () => {
+    expect(parseUserListQuery({ estado: 'toString' }).state).toBe(
+      DEFAULT_QUERY.state,
+    );
+  });
+
   it('reads every valid value', () => {
     expect(
       parseUserListQuery({
@@ -326,8 +332,8 @@ describe('selectUserPage', () => {
       canRemove: false,
       canAnonymize: false,
     });
-    expect(page.items[5].email).toBeNull();
-    expect(page.items[5].fullName).toBeNull();
+    expect(page.items[5]!.email).toBeNull();
+    expect(page.items[5]!.fullName).toBeNull();
   });
 
   it('pages with a partial last page', () => {

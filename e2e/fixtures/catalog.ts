@@ -35,7 +35,7 @@ export async function createDraft(token: string): Promise<{
       `insert into brands (name, slug) values ($1, $2) returning id`,
       [brand, `marca-${token}`],
     );
-    const brandId = brandRow.rows[0].id;
+    const brandId = brandRow.rows[0]!.id;
     const product = await client.query<{ id: string }>(
       `insert into products
          (slug, name, brand_id, category_id, product_type, search_text)
@@ -49,7 +49,7 @@ export async function createDraft(token: string): Promise<{
         searchText({ name, brand, skus: [] }),
       ],
     );
-    return { productId: product.rows[0].id, brandId, name, brand };
+    return { productId: product.rows[0]!.id, brandId, name, brand };
   });
 }
 
@@ -59,7 +59,7 @@ export async function productName(productId: string): Promise<string> {
       'select name from products where id = $1',
       [productId],
     );
-    return row.rows[0].name;
+    return row.rows[0]!.name;
   });
 }
 
@@ -73,7 +73,7 @@ export async function createRole(
       'insert into roles (name) values ($1) returning id',
       [name],
     );
-    const id = role.rows[0].id;
+    const id = role.rows[0]!.id;
     for (const key of keys) {
       await client.query(
         'insert into role_permissions (role_id, permission_key) values ($1, $2)',
@@ -117,10 +117,14 @@ export async function deleteRole(roleId: string): Promise<void> {
 export async function createCategoryGroup(token: string): Promise<{
   parentId: string;
   parent: string;
-  children: string[];
+  children: [string, string, string];
 }> {
   const parent = `Grupo ${token}`;
-  const children = ['A', 'B', 'C'].map((letter) => `${letter} ${token}`);
+  const children: [string, string, string] = [
+    `A ${token}`,
+    `B ${token}`,
+    `C ${token}`,
+  ];
   return withDb(async (client) => {
     const row = await client.query<{ id: string }>(
       `insert into categories (name, slug, position)
@@ -129,7 +133,7 @@ export async function createCategoryGroup(token: string): Promise<{
        returning id`,
       [parent, `grupo-${token}`],
     );
-    const parentId = row.rows[0].id;
+    const parentId = row.rows[0]!.id;
     for (const [index, name] of children.entries()) {
       await client.query(
         `insert into categories (name, slug, parent_id, position)
@@ -206,7 +210,7 @@ export async function productVersion(productId: string): Promise<number> {
       'select version from products where id = $1',
       [productId],
     );
-    return row.rows[0].version;
+    return row.rows[0]!.version;
   });
 }
 
@@ -262,7 +266,7 @@ export async function createCompleteProduct(
        returning id`,
       [id, 'e'.repeat(64)],
     );
-    return { productId: id, name: draft.name, imageId: image.rows[0].id };
+    return { productId: id, name: draft.name, imageId: image.rows[0]!.id };
   });
 }
 
@@ -308,7 +312,7 @@ export async function firstVariant(
         where product_id = $1 order by position limit 1`,
       [productId],
     );
-    return row.rows[0];
+    return row.rows[0]!;
   });
 }
 

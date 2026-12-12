@@ -46,8 +46,8 @@ describe('useUserList', () => {
     const { result } = renderHook(() => useUserList(DEFAULT_QUERY, false));
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe(LIST_ENDPOINT);
-    expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+    expect(fetchMock.mock.calls[0]![0]).toBe(LIST_ENDPOINT);
+    expect(fetchMock.mock.calls[0]![1]?.method).toBe('POST');
     expect(sentBodies()[0]).toMatchObject({ busca: '', por_pagina: '6' });
     expect(window.location.search).toBe('?por_pagina=6');
   });
@@ -155,7 +155,7 @@ describe('useUserList', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     act(() => result.current.goToPage(2));
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(fetchMock.mock.calls[0]![1]?.signal?.aborted).toBe(true);
     expect(sentBodies()[1].pagina).toBe('2');
   });
 

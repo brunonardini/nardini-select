@@ -1,6 +1,6 @@
 import styles from './status-text.module.css';
 
-const markers: Record<string, string> = {
+const markers: Record<string, string | undefined> = {
   Ativo: styles.active,
   Pendente: styles.pending,
   'Termos desatualizados': styles.outdated,

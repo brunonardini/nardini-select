@@ -86,7 +86,7 @@ export async function listProducts(
     .innerJoin('brands', 'brands.id', 'products.brand_id')
     .innerJoin('categories', 'categories.id', 'products.category_id')
     .$if(query.status !== null, (q) =>
-      q.where('products.status', '=', STATUS_SLUGS[query.status as string]),
+      q.where('products.status', '=', STATUS_SLUGS[query.status!]),
     )
     .$if(query.categoryId !== null, (q) =>
       q.where('products.category_id', '=', query.categoryId as string),

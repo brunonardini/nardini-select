@@ -42,10 +42,10 @@ export async function seedFake(db: Database): Promise<void> {
         ),
         actor_type: 'user' as const,
         actor_id:
-          index % 2 === 0 ? ADMIN_USER_ID : users[index % users.length].id,
+          index % 2 === 0 ? ADMIN_USER_ID : users[index % users.length]!.id,
         action: 'seed.recorded',
         entity_type: 'user',
-        entity_id: users[index % users.length].id,
+        entity_id: users[index % users.length]!.id,
         metadata: { source: 'seed' },
         metadata_version: 1,
       })),

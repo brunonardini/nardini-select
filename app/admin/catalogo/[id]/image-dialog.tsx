@@ -173,7 +173,11 @@ export function ImageDialog({
                 onFileChange={(next) => {
                   setFile(next);
                   setStatus('idle');
-                  setErrors(({ file: _file, ...rest }) => rest);
+                  setErrors((current) => {
+                    const rest = { ...current };
+                    delete rest.file;
+                    return rest;
+                  });
                 }}
                 status={status === 'uploading' && !file ? 'idle' : status}
                 progress={progress}
