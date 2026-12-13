@@ -11,9 +11,12 @@ import {
 } from '@/lib/db/logic/environment';
 
 const TIMESTAMPTZ_OID = 1184;
+/** A calendar day stays `YYYY-MM-DD`; pg would make it a local Date. */
+const DATE_OID = 1082;
 const POOL_MAX = 3;
 
 pg.types.setTypeParser(TIMESTAMPTZ_OID, postgresTimestamptzToIso);
+pg.types.setTypeParser(DATE_OID, (value) => value);
 
 let database: Promise<Kysely<DB>> | undefined;
 

@@ -41,6 +41,22 @@ export const permissionCatalog = [
     description: 'Registra entradas e saídas avulsas e estorna movimentos.',
     requires: ['inventory.view'],
   },
+  {
+    key: 'purchasing.view',
+    group: 'Compras',
+    label: 'Ver as compras',
+    description:
+      'Abre as compras e os fornecedores, com os custos, sem alterar nada.',
+    requires: [],
+  },
+  {
+    key: 'purchasing.edit',
+    group: 'Compras',
+    label: 'Editar as compras',
+    description:
+      'Cadastra fornecedores, registra compras e as recebe ou cancela, o que muda o estoque.',
+    requires: ['purchasing.view'],
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionDefinition = {

@@ -18,6 +18,7 @@ const line = (changes: Partial<LedgerLine> = {}): LedgerLine => ({
   reason: 'ajuste',
   note: null,
   reversedMovementId: null,
+  purchaseId: null,
   ...changes,
 });
 const stored = (changes: Partial<StoredMovement> = {}): StoredMovement => ({
@@ -159,6 +160,7 @@ describe('planReversal', () => {
 
   it('refuses a missing movement and one made by the system', () => {
     expect(planReversal('m2', null)).toMatchObject({ ok: false });
+    expect(planReversal('m2', stored({ reason: 'compra' })).ok).toBe(false);
     expect(planReversal('m2', stored({ reason: 'estorno' }))).toEqual({
       ok: false,
       message: 'Só um movimento lançado à mão pode ser estornado.',

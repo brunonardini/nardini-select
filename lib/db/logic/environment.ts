@@ -17,7 +17,7 @@ export function isSeedDatabase(name: string): boolean {
 
 /**
  * Every seed database gets the `base` data: two roles, fictional
- * catalog brands and products, and their stock. Only `test` adds the users,
+ * catalog brands and products, their stock, suppliers and purchases. Only `test` adds the users,
  * invitations, and audit events that E2E needs; elsewhere `users` stays
  * empty, so the first Google sign-in can claim the admin.
  */

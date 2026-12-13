@@ -54,3 +54,15 @@ export function dayStart(day: string): string {
   const start = Math.max(guess, midnight - offsetAt(guess));
   return new Date(start).toISOString();
 }
+
+/** The calendar day in America/Sao_Paulo at an instant. */
+export function saoPauloDay(now: Date): string {
+  return new Date(now.getTime() + offsetAt(now.getTime()))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** “13/12/2026”, from `YYYY-MM-DD`. */
+export function formatDay(day: string): string {
+  return day.split('-').reverse().join('/');
+}

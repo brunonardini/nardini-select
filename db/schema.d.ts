@@ -9,6 +9,8 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
 export type Json = JsonValue;
 
 export type JsonArray = JsonValue[];
@@ -199,6 +201,34 @@ export interface ProductVariants {
   width_cm: Numeric | null;
 }
 
+export interface PurchaseItems {
+  id: Generated<string>;
+  position: number;
+  purchase_id: string;
+  quantity: number;
+  unit_cost_cents: number;
+  variant_id: string;
+}
+
+export interface Purchases {
+  author_id: string | null;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  created_at: Generated<string>;
+  discount_cents: Generated<Int8>;
+  document_number: string | null;
+  freight_cents: Generated<number>;
+  id: Generated<string>;
+  note: string | null;
+  purchased_on: string;
+  received_at: string | null;
+  received_by: string | null;
+  status: Generated<string>;
+  supplier_id: string;
+  updated_at: Generated<string>;
+  version: Generated<number>;
+}
+
 export interface RolePermissions {
   permission_key: string;
   role_id: string;
@@ -239,10 +269,19 @@ export interface StockMovements {
   created_at: Generated<string>;
   id: Generated<string>;
   note: string | null;
+  purchase_id: string | null;
   quantity: number;
   reason: string;
   reversed_movement_id: string | null;
   variant_id: string;
+}
+
+export interface Suppliers {
+  cnpj: string | null;
+  created_at: Generated<string>;
+  id: Generated<string>;
+  name: string;
+  updated_at: Generated<string>;
 }
 
 export interface UserAccounts {
@@ -318,12 +357,15 @@ export interface DB {
   product_options: ProductOptions;
   product_variants: ProductVariants;
   products: Products;
+  purchase_items: PurchaseItems;
+  purchases: Purchases;
   role_permissions: RolePermissions;
   roles: Roles;
   schema_migrations: SchemaMigrations;
   sessions: Sessions;
   stock_balances: StockBalances;
   stock_movements: StockMovements;
+  suppliers: Suppliers;
   user_accounts: UserAccounts;
   users: Users;
   variant_fit: VariantFit;

@@ -7,6 +7,7 @@ describe('visibleAreas', () => {
     expect(visibleAreas({ isAdmin: true, grants: [] })).toEqual([
       'catalog',
       'inventory',
+      'purchasing',
       'admin',
     ]);
   });
@@ -18,6 +19,9 @@ describe('visibleAreas', () => {
     expect(visibleAreas({ isAdmin: false, grants: ['catalog.view'] })).toEqual([
       'catalog',
     ]);
+    expect(
+      visibleAreas({ isAdmin: false, grants: ['purchasing.view'] }),
+    ).toEqual(['purchasing']);
     expect(visibleAreas({ isAdmin: false, grants: [] })).toEqual([]);
   });
 });

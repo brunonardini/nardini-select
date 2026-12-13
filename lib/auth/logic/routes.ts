@@ -95,6 +95,18 @@ export const guardedRoutes: readonly GuardedRoute[] = [
   ),
   ...permissionRoute('app/admin/estoque/movimentos/page.tsx', 'inventory.view'),
   ...permissionRoute('app/admin/estoque/actions.ts', 'inventory.edit'),
+  ...permissionRoute('app/admin/compras/page.tsx', 'purchasing.view'),
+  ...permissionRoute('app/admin/compras/[id]/page.tsx', 'purchasing.view'),
+  ...permissionRoute('app/admin/compras/nova/page.tsx', 'purchasing.edit'),
+  ...permissionRoute('app/admin/compras/actions.ts', 'purchasing.edit'),
+  ...permissionRoute(
+    'app/admin/compras/fornecedores/page.tsx',
+    'purchasing.view',
+  ),
+  ...permissionRoute(
+    'app/admin/compras/fornecedores/actions.ts',
+    'purchasing.edit',
+  ),
   {
     file: 'app/admin/api/avatar/[userId]/route.ts',
     allow: pendingOrActive,

@@ -11,6 +11,20 @@ import {
   type LedgerRefusal,
 } from '@/lib/inventory/logic/plan';
 
+/** The entries a purchase made when it was received. */
+export async function purchaseEntries(
+  trx: Transaction<DB>,
+  purchaseId: string,
+): Promise<{ id: string; variantId: string; quantity: number }[]> {
+  return trx
+    .selectFrom('stock_movements')
+    .select(['id', 'variant_id as variantId', 'quantity'])
+    .where('purchase_id', '=', purchaseId)
+    .where('reversed_movement_id', 'is', null)
+    .orderBy('id')
+    .execute();
+}
+
 /**
  * The only writer of stock movements and balances. Products are locked
  * before balances, each in id order, so two calls never wait on each
@@ -110,6 +124,7 @@ export async function recordMovements(
         reason: movement.reason,
         note: movement.note,
         reversed_movement_id: movement.reversedMovementId,
+        purchase_id: movement.purchaseId,
         author_id: authorId,
         created_at: now,
       })),

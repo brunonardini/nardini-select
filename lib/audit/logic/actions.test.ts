@@ -70,6 +70,14 @@ const metadata: Record<AuditAction, Record<string, unknown>> = {
     movement_id: USER,
     reversed_movement_id: ROLE,
   },
+  'purchasing.purchase_created': {},
+  'purchasing.purchase_updated': {},
+  'purchasing.purchase_deleted': {},
+  'purchasing.purchase_duplicated': { source_id: USER },
+  'purchasing.purchase_received': { item_count: 2, unit_count: 12 },
+  'purchasing.purchase_cancelled': { item_count: 1, unit_count: 1 },
+  'purchasing.supplier_saved': {},
+  'purchasing.supplier_deleted': {},
 };
 
 describe('audit catalog', () => {
@@ -316,6 +324,24 @@ describe('renderAudit', () => {
     );
     expect(renderAudit('inventory.movement_reversed', {}, {})).toBe(
       'estornou um movimento de estoque',
+    );
+    const purchasing = Object.keys(auditCatalog)
+      .filter((action) => action.startsWith('purchasing.'))
+      .map((action) =>
+        renderAudit(action as AuditAction, metadata[action as AuditAction], {}),
+      );
+    expect(purchasing).toEqual([
+      'criou um rascunho de compra',
+      'alterou um rascunho de compra',
+      'excluiu um rascunho de compra',
+      'duplicou uma compra',
+      'recebeu uma compra de 12 unidades',
+      'cancelou uma compra recebida de 1 unidade',
+      'salvou um fornecedor',
+      'excluiu um fornecedor',
+    ]);
+    expect(renderAudit('purchasing.purchase_received', {}, {})).toBe(
+      'recebeu uma compra',
     );
     expect(renderKnownAudit('seed.fixed', {}, {})).toBe('registrou um evento');
     expect(renderKnownAudit('user.deleted', {}, {})).toBe('excluiu um usuário');

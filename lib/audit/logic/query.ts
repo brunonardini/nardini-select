@@ -20,6 +20,8 @@ export const AUDIT_ENTITY_TYPES = [
   'variant',
   'category',
   'brand',
+  'purchase',
+  'supplier',
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
