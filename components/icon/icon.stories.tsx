@@ -14,6 +14,8 @@ const sections: IconUsage = {
   brand: 'Brands',
   stock: 'Stock balances',
   movement: 'Stock movements',
+  purchase: 'Purchases',
+  supplier: 'Suppliers',
   users: 'Users',
   roles: 'Roles',
   history: 'Audit log',

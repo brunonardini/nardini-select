@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { FieldMessages } from '@/components/text-field/field-messages';
 
-/** Largest price the catalog accepts: R$ 100.000,00. */
+/** Largest price by default: R$ 100.000,00. */
 const MAX_CENTS = 10_000_000;
 
 type Props = {
@@ -24,6 +24,10 @@ type Props = {
   disabledReason?: string;
   error?: string;
   required?: boolean;
+  /** Lowest amount in centavos. Pass 0 for a cost or a discount. */
+  minCents?: number;
+  /** Highest amount in centavos. */
+  maxCents?: number;
 };
 
 function toCents(reais: number | null): number | null {
@@ -51,6 +55,8 @@ export function PriceField({
   disabledReason,
   error,
   required = false,
+  minCents = 1,
+  maxCents = MAX_CENTS,
 }: Props) {
   const [own, setOwn] = useState<number | null>(defaultValue);
   const cents = value === undefined ? own : value;
@@ -67,8 +73,8 @@ export function PriceField({
         className="price-field"
         locale="pt-BR"
         format={{ style: 'currency', currency: 'BRL' }}
-        min={0.01}
-        max={MAX_CENTS / 100}
+        min={minCents / 100}
+        max={maxCents / 100}
         step={0.01}
         smallStep={0.01}
         largeStep={1}

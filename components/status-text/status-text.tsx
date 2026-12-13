@@ -8,9 +8,11 @@ const markers: Record<string, string | undefined> = {
   Anonimizado: styles.anonymized,
   Ativa: styles.active,
   Inativa: styles.disabled,
+  Recebida: styles.active,
+  Cancelada: styles.disabled,
 };
 
-/** Written account or catalog state with a decorative dot. The text carries the meaning. */
+/** Written state of an account, a catalog record or a purchase, with a decorative dot. The text carries the meaning. */
 export function StatusText({ state }: { state: string }) {
   return (
     <span className={styles.status}>

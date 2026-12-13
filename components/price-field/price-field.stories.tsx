@@ -15,7 +15,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Base UI NumberField for a price in reais, formatted in pt-BR. The form receives whole centavos through a hidden input. Used by the variant dialog and, later, pricing. Interface text stays in pt-BR.',
+          'Base UI NumberField for a price in reais, formatted in pt-BR. The form receives whole centavos through a hidden input. Used for variant prices and for purchase costs, freight and discount, which also accept zero (`minCents`). Interface text stays in pt-BR.',
       },
     },
   },
@@ -38,6 +38,20 @@ export const WithValue = meta.story({
     });
     // Intl puts a no-break space between the symbol and the number.
     await expect(input.value).toMatch(/^R\$\s129,90$/);
+  },
+});
+
+/** A cost can be zero, as for a bonus item. */
+export const ZeroAllowed = meta.story({
+  args: { label: 'Custo unitário', minCents: 0 },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole<HTMLInputElement>('textbox', {
+      name: 'Custo unitário',
+    });
+    await userEvent.type(input, '0');
+    await userEvent.tab();
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(0);
+    await expect(input.value).toMatch(/^R\$\s0,00$/);
   },
 });
 

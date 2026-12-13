@@ -42,6 +42,8 @@ export const iconNames = [
   'stock',
   'movement',
   'undo',
+  'purchase',
+  'supplier',
 ] as const;
 
 /** Line icon in `currentColor`, hidden from assistive technology. */
@@ -157,6 +159,20 @@ export function Icon({
     stock: <path d="M9 3.5h6V7H9zM9 5H5v16h14V5h-4M8.5 12h7M8.5 16.5h4.5" />,
     movement: <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />,
     undo: <path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9" />,
+    purchase: (
+      <>
+        <path d="M3 4h2.5l2 11h10.5L20 7.5H6" />
+        <circle cx="9" cy="19" r="1.25" />
+        <circle cx="16.5" cy="19" r="1.25" />
+      </>
+    ),
+    supplier: (
+      <>
+        <path d="M9 17h5.5V6H3v11h2m9.5-7.5H18l3 3.5v4h-1.5" />
+        <circle cx="7" cy="17.5" r="2" />
+        <circle cx="17.5" cy="17.5" r="2" />
+      </>
+    ),
     image: (
       <>
         <rect x="3.5" y="4.5" width="17" height="15" rx="2" />

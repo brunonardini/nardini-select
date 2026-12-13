@@ -52,3 +52,17 @@ export const CatalogStates = meta.story({
     </div>
   ),
 });
+
+/** Purchase states. Rascunho uses the same dot as a product draft. */
+export const PurchaseStates = meta.story({
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      {['Rascunho', 'Recebida', 'Cancelada'].map((state) => (
+        <StatusText key={state} state={state} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Recebida')).toBeVisible();
+  },
+});

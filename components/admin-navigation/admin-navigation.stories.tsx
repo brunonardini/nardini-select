@@ -10,7 +10,7 @@ const meta = preview.meta({
   args: {
     pathname: '/admin/usuarios/124',
     access: 'administrator',
-    areas: ['catalog', 'inventory', 'admin'],
+    areas: ['catalog', 'inventory', 'purchasing', 'admin'],
     name: 'Ana Martins',
     collapsed: false,
     onToggle: () => {},
@@ -79,6 +79,29 @@ export const StockOnly = meta.story({
     ).toBeVisible();
     await expect(
       canvas.queryByRole('link', { name: 'Produtos' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+/** Purchases have their own key, so they can show without the balances. */
+export const PurchasingOnly = meta.story({
+  args: {
+    pathname: '/admin/compras',
+    access: 'staff',
+    areas: ['purchasing'],
+    children: <h1>Compras</h1>,
+  },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Compras' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      canvas.getByRole('link', { name: 'Fornecedores' }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('link', { name: 'Saldos' }),
     ).not.toBeInTheDocument();
   },
 });
