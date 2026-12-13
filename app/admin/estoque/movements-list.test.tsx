@@ -88,18 +88,17 @@ describe('MovementsList', () => {
     expect(
       within(entry!).getByRole('link', { name: 'Bola · Tamanho: M' }),
     ).toHaveAttribute('href', '/admin/estoque/v1');
-    expect(exit).toHaveTextContent('−12 unidades');
+    expect(exit).toHaveTextContent('−12 unidadesEstornado');
     expect(exit).toHaveTextContent('0 UN');
     expect(exit).toHaveTextContent('Usuário removido');
     expect(exit).toHaveTextContent('Amostra para evento.');
-    expect(exit).toHaveTextContent('Estornado');
     expect(within(exit!).queryByRole('button')).toBeNull();
   });
 
   it('titles the card with the quantity where the page names the product', () => {
-    renderList();
+    renderList({ items: [{ ...movement, reversed: true }] });
     const card = screen.getByRole('listitem');
-    expect(card).toHaveTextContent(/^\+5 unidades/);
+    expect(card).toHaveTextContent(/^\+5 unidadesEstornado/);
     expect(card).not.toHaveTextContent('Bola');
     expect(within(card).queryByRole('link')).toBeNull();
   });

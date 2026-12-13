@@ -140,13 +140,7 @@ function MovementCard({
     },
     { key: 'reason', label: 'Motivo', value: reasonLabel(movement.reason) },
   ];
-  if (movement.reversed) {
-    facts.push({
-      key: 'state',
-      label: 'Situação',
-      value: <Badge>Estornado</Badge>,
-    });
-  }
+  const state = movement.reversed ? <Badge>Estornado</Badge> : null;
 
   return (
     <Card
@@ -154,9 +148,14 @@ function MovementCard({
         ? {
             title: movement.variant.title,
             href: variantStockHref(movement.variant.id),
-            description: <strong>{moved}</strong>,
+            description: (
+              <span className={styles.moved}>
+                <strong>{moved}</strong>
+                {state}
+              </span>
+            ),
           }
-        : { title: moved })}
+        : { title: moved, description: state })}
       facts={facts}
       actions={
         canEdit && canReverse(movement)
