@@ -79,14 +79,16 @@ describe('MovementDialog', () => {
     open();
     await choose('Motivo', 'Saldo inicial');
     await choose('Tipo', 'Saída');
-    expect(screen.getByRole('combobox', { name: 'Motivo' })).toHaveTextContent(
-      'Escolha um motivo',
-    );
+    const reason = () => screen.getByRole('combobox', { name: 'Motivo' });
+    expect(reason()).toHaveTextContent('Escolha um motivo');
+    await choose('Motivo', 'Venda avulsa');
+    await choose('Tipo', 'Entrada');
+    expect(reason()).toHaveTextContent('Escolha um motivo');
     await userEvent.click(
       screen.getByRole('button', { name: 'Registrar movimento' }),
     );
     expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'exit', reason: '' }),
+      expect.objectContaining({ kind: 'entry', reason: '' }),
     );
   });
 

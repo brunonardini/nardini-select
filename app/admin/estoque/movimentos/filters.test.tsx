@@ -39,6 +39,14 @@ describe('MovementsToolbar', () => {
     );
   });
 
+  it('leaves the filters that were not chosen out of the address', async () => {
+    render(<MovementsToolbar filters={NO_FILTERS} choices={choices} />);
+    await click('Filtros');
+    await choose('Tipo', 'Entrada');
+    await click('Aplicar filtros');
+    expect(push).toHaveBeenCalledWith('/admin/estoque/movimentos?tipo=entrada');
+  });
+
   it('shows the filters in use and clears them', async () => {
     const { rerender } = render(
       <MovementsToolbar

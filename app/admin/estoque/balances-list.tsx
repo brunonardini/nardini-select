@@ -34,8 +34,9 @@ import { MovementDialog } from './movement-dialog';
 
 const ANY = 'todos';
 
+/** The chosen value. Anything the query does not know means no choice. */
 function text(data: FormData, name: string): string {
-  return String(data.get(name) ?? '');
+  return String(data.get(name));
 }
 
 /** The balance of each variant, with search, filter, order and pages. */

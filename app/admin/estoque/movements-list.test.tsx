@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,7 +47,9 @@ function renderList(props: Partial<Parameters<typeof MovementsList>[0]> = {}) {
   );
 }
 
-async function confirmReversal() {
+async function confirmReversal(
+  effect = 'Registra uma saída de 5 unidades de Bola · Tamanho: M.',
+) {
   await userEvent.click(screen.getByRole('button', { name: /^Ações de/ }));
   await userEvent.click(
     await screen.findByRole('menuitem', { name: 'Estornar' }),
@@ -49,9 +57,7 @@ async function confirmReversal() {
   const dialog = await screen.findByRole('dialog', {
     name: 'Estornar movimento',
   });
-  expect(dialog).toHaveTextContent(
-    'Registra uma saída de 5 unidades de Bola · Tamanho: M.',
-  );
+  expect(dialog).toHaveTextContent(effect);
   await userEvent.click(
     within(dialog).getByRole('button', { name: 'Estornar movimento' }),
   );
@@ -124,6 +130,21 @@ describe('MovementsList', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it('says that reversing an exit brings the units back', async () => {
+    renderList({ items: [{ ...movement, quantity: -1, reason: 'perda' }] });
+    await confirmReversal(
+      'Registra uma entrada de 1 unidade de Bola · Tamanho: M.',
+    );
+    await waitFor(() => expect(reverse).toHaveBeenCalledWith('m1'));
+  });
+
+  it('asks to try again when a refusal has no message', async () => {
+    reverse.mockResolvedValue({ ok: false, errors: {} });
+    renderList();
+    await confirmReversal();
+    expect(await screen.findByText('Tente novamente.')).toBeInTheDocument();
+  });
+
   it('explains an unexpected failure', async () => {
     reverse.mockRejectedValue(new Error('offline'));
     renderList();
@@ -150,5 +171,16 @@ describe('MovementsList', () => {
     expect(
       within(pages).getByRole('link', { name: 'Próximos' }),
     ).toHaveAttribute('href', '/proxima');
+  });
+  it('links only the pages that exist', () => {
+    renderList({ nextHref: '/proxima' });
+    expect(screen.getByRole('link', { name: 'Próximos' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mais recentes' })).toBeNull();
+    cleanup();
+    renderList({ firstHref: '/inicio' });
+    expect(
+      screen.getByRole('link', { name: 'Mais recentes' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Próximos' })).toBeNull();
   });
 });
