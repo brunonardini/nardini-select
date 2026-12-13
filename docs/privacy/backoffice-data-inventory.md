@@ -38,6 +38,21 @@ Staff write free text about products: description, curator note ("Por que escolh
 
 Product photos are product shots, not personal data, but a phone photo can carry the place it was taken. The upload route drops all photo metadata (EXIF, including GPS location) before it stores anything; only WebP copies without metadata reach Netlify Blobs. Photos are served only to signed-in staff with `catalog.view`. A removed photo's files stay until `npm run catalog:sweep` deletes them, at least 24 hours later. The listing keeps its search, filters and page in the address bar; a product search term names products, brands or SKUs, not people.
 
+## Estoque e compras
+
+`/admin/estoque` holds the stock ledger: each entry and exit of a product variant, and the balance it leaves. It collects no customer data.
+
+| Data                                                 | Purpose                                             | Legal basis | Retention               | Stored in | Processors |
+| ---------------------------------------------------- | --------------------------------------------------- | ----------- | ----------------------- | --------- | ---------- |
+| Author of a stock movement (user UUID)               | Accountability for stock                            | IX          | As long as the movement | Neon (US) | Neon       |
+| Note on a movement (free text, up to 300 characters) | Explain an unusual movement, such as a damaged item | IX          | As long as the movement | Neon (US) | Neon       |
+
+Movements are never edited or deleted, so the author's UUID outlives the 6 months of the audit trail. The display name is not copied: it is read from the account and shown to staff with `inventory.view`. Anonymizing the user leaves "Usuário removido", and deleting the account clears the UUID. The note field asks staff not to write people's names.
+
+Recording and reversing a movement create the audit events `inventory.movement_recorded` and `inventory.movement_reversed`. Their metadata holds only ids, the quantity and the reason key, never the note. They fall under the audit events entry above: same purpose, legal basis and retention.
+
+The listings keep their filters in the address bar as ids, keys and dates. A search term in Saldos names products, brands or SKUs, not people.
+
 ## Browser storage
 
 The browser does not store personal data for the backoffice. It stores only:
