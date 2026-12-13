@@ -131,7 +131,7 @@ test.describe('inventory', () => {
     await exit.send();
     await expect(exit.dialog).toHaveCount(0);
     await expect(results(page).getByRole('listitem').first()).toContainText(
-      '−2 unidades · Venda avulsa',
+      /^−2 unidades.*Venda avulsa/,
     );
     expect(await stockOf(variant.id)).toEqual({
       balance: 3,
@@ -264,11 +264,11 @@ test.describe('inventory', () => {
     const variant = await firstVariant(product.productId);
     await page.goto(`/admin/estoque/${variant.id}`);
     await record(page, 'entrada', '7', 'Bonificação');
-    await expect(results(page)).toContainText('+7 unidades · Bonificação');
+    await expect(results(page)).toContainText('+7 unidades');
 
     const reverse = async (current: Page) => {
       await current
-        .getByRole('button', { name: 'Ações de +7 unidades · Bonificação' })
+        .getByRole('button', { name: 'Ações de +7 unidades' })
         .click();
       await current.getByRole('menuitem', { name: 'Estornar' }).click();
       await current
@@ -315,9 +315,7 @@ test.describe('inventory', () => {
     await page.goto(`/admin/estoque/${variant.id}`);
     await record(page, 'entrada', '3', 'Saldo inicial');
     await record(page, 'saída', '2', 'Uso interno');
-    await page
-      .getByRole('button', { name: 'Ações de +3 unidades · Saldo inicial' })
-      .click();
+    await page.getByRole('button', { name: 'Ações de +3 unidades' }).click();
     await page.getByRole('menuitem', { name: 'Estornar' }).click();
     await page
       .getByRole('dialog', { name: 'Estornar movimento' })
@@ -419,7 +417,7 @@ test.describe('inventory', () => {
     );
     const cards = results(page).getByRole('listitem');
     await expect(cards).toHaveCount(20);
-    await expect(cards.first()).toContainText('−2 unidades · Perda ou avaria');
+    await expect(cards.first()).toContainText(/−2 unidades.*Perda ou avaria/);
     await page.getByRole('link', { name: 'Próximos' }).click();
     await expect(cards).toHaveCount(6);
     await page.getByRole('link', { name: 'Mais recentes' }).click();

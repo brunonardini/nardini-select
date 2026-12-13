@@ -11,6 +11,7 @@ import {
   movementKind,
   reasonLabel,
   reasonOptions,
+  shortUnitsText,
   signedUnitsText,
   unitsText,
 } from './reasons';
@@ -64,6 +65,7 @@ describe('quantities as text', () => {
   it('uses pt-BR numbers and the singular', () => {
     expect(unitsText(1)).toBe('1 unidade');
     expect(unitsText(1250)).toBe('1.250 unidades');
+    expect(shortUnitsText(1250)).toBe('1.250 UN');
     expect(balanceText(0)).toBe('Sem estoque');
     expect(balanceText(3)).toBe('3 unidades');
     expect(signedUnitsText(5)).toBe('+5 unidades');

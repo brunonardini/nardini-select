@@ -86,6 +86,11 @@ export function unitsText(quantity: number): string {
   return `${integer.format(quantity)} ${quantity === 1 ? 'unidade' : 'unidades'}`;
 }
 
+/** “13 UN”, for a value beside its label. */
+export function shortUnitsText(quantity: number): string {
+  return `${integer.format(quantity)} UN`;
+}
+
 /** A balance for display: its units, or “Sem estoque” at zero. */
 export function balanceText(quantity: number): string {
   return quantity === 0 ? 'Sem estoque' : unitsText(quantity);

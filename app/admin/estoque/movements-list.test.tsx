@@ -81,19 +81,27 @@ describe('MovementsList', () => {
       ],
     });
     const [entry, exit] = screen.getAllByRole('listitem');
-    expect(entry).toHaveTextContent('+5 unidades · Saldo inicial');
-    expect(entry).toHaveTextContent('Entrada');
-    expect(entry).toHaveTextContent('12 unidades');
-    expect(entry).toHaveTextContent('Admin');
+    expect(entry).toHaveTextContent(/^Bola · Tamanho: M\+5 unidades/);
+    expect(entry).toHaveTextContent(
+      /Data.+TipoEntradaSaldo depois12 UNAutorAdminMotivoSaldo inicial$/,
+    );
     expect(
       within(entry!).getByRole('link', { name: 'Bola · Tamanho: M' }),
     ).toHaveAttribute('href', '/admin/estoque/v1');
-    expect(exit).toHaveTextContent('−12 unidades · Outro');
-    expect(exit).toHaveTextContent('Sem estoque');
+    expect(exit).toHaveTextContent('−12 unidades');
+    expect(exit).toHaveTextContent('0 UN');
     expect(exit).toHaveTextContent('Usuário removido');
     expect(exit).toHaveTextContent('Amostra para evento.');
     expect(exit).toHaveTextContent('Estornado');
     expect(within(exit!).queryByRole('button')).toBeNull();
+  });
+
+  it('titles the card with the quantity where the page names the product', () => {
+    renderList();
+    const card = screen.getByRole('listitem');
+    expect(card).toHaveTextContent(/^\+5 unidades/);
+    expect(card).not.toHaveTextContent('Bola');
+    expect(within(card).queryByRole('link')).toBeNull();
   });
 
   it('reverses a movement after a confirmation', async () => {

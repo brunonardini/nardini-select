@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
@@ -14,11 +13,11 @@ import { useNotice } from '@/components/toast/toast';
 import type { MovementItem } from '@/lib/inventory/io/movements';
 import { variantStockHref } from '@/lib/inventory/logic/movements-query';
 import {
-  balanceText,
   canReverse,
   kindLabel,
   movementKind,
   reasonLabel,
+  shortUnitsText,
   signedUnitsText,
   unitsText,
 } from '@/lib/inventory/logic/reasons';
@@ -94,7 +93,7 @@ function MovementCard({
   const notice = useNotice();
   const [confirming, setConfirming] = useState(false);
   const kind = movementKind(movement.quantity);
-  const title = `${signedUnitsText(movement.quantity)} · ${reasonLabel(movement.reason)}`;
+  const moved = signedUnitsText(movement.quantity);
 
   async function reverse() {
     const failure = {
@@ -123,17 +122,23 @@ function MovementCard({
   }
 
   const facts: CardFact[] = [
+    {
+      key: 'date',
+      label: 'Data',
+      value: <LocalDateTime value={movement.createdAt} />,
+    },
     { key: 'kind', label: 'Tipo', value: kindLabel(kind) },
     {
       key: 'balance',
       label: 'Saldo depois',
-      value: balanceText(movement.balanceAfter),
+      value: shortUnitsText(movement.balanceAfter),
     },
     {
       key: 'author',
       label: 'Autor',
       value: movement.author ?? 'Usuário removido',
     },
+    { key: 'reason', label: 'Motivo', value: reasonLabel(movement.reason) },
   ];
   if (movement.reversed) {
     facts.push({
@@ -145,8 +150,13 @@ function MovementCard({
 
   return (
     <Card
-      title={title}
-      description={<LocalDateTime value={movement.createdAt} />}
+      {...(showVariant
+        ? {
+            title: movement.variant.title,
+            href: variantStockHref(movement.variant.id),
+            description: <strong>{moved}</strong>,
+          }
+        : { title: moved })}
       facts={facts}
       actions={
         canEdit && canReverse(movement)
@@ -161,14 +171,6 @@ function MovementCard({
           : []
       }
     >
-      {showVariant ? (
-        <Link
-          className={styles.note}
-          href={variantStockHref(movement.variant.id)}
-        >
-          {movement.variant.title}
-        </Link>
-      ) : null}
       {movement.note ? <p className={styles.note}>{movement.note}</p> : null}
       {confirming ? (
         <ConfirmDialog
