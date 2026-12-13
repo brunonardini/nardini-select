@@ -533,6 +533,29 @@ export async function actedUserIds(
   return new Set(rows.map((row) => row.actor_id));
 }
 
+/**
+ * Names staff see next to a record, by user id. A removed or anonymized
+ * person is left out, so the caller says “Usuário removido”.
+ */
+export async function displayNames(
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const db = await getDatabase();
+  const rows = await db
+    .selectFrom('users')
+    .select(['id', 'display_name', 'full_name'])
+    .where('id', 'in', [...new Set(ids)])
+    .where('anonymized_at', 'is', null)
+    .execute();
+  return new Map(
+    rows.flatMap((row) => {
+      const name = row.display_name?.trim() || row.full_name?.trim();
+      return name ? [[row.id, name] as const] : [];
+    }),
+  );
+}
+
 export function hasStoredGooglePhoto(url: string | null): boolean {
   return profilePhotoChoice('provider', url) === 'provider';
 }

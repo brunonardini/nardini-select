@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { PRODUCT_FIELDS } from '@/lib/catalog/logic/changes';
+import { MOVEMENT_REASON_KEYS } from '@/lib/inventory/logic/reasons';
 import { permissionKeys, type PermissionKey } from '@/lib/permissions/catalog';
 
 const uuid = z
@@ -270,6 +271,29 @@ export const auditCatalog = {
     entity: 'brand',
     version: 1,
     metadata: empty,
+  },
+  'inventory.movement_recorded': {
+    actor: 'user',
+    entity: 'variant',
+    version: 1,
+    metadata: z
+      .object({
+        movement_id: uuid,
+        quantity: z
+          .number()
+          .int()
+          .refine((value) => value !== 0),
+        reason: z.enum(MOVEMENT_REASON_KEYS),
+      })
+      .strict(),
+  },
+  'inventory.movement_reversed': {
+    actor: 'user',
+    entity: 'variant',
+    version: 1,
+    metadata: z
+      .object({ movement_id: uuid, reversed_movement_id: uuid })
+      .strict(),
   },
 } as const;
 

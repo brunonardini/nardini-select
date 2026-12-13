@@ -1,8 +1,14 @@
+import { nextDay, parseDay } from '@/lib/dates/logic/sao-paulo';
+import {
+  decodeCursor,
+  encodeCursor,
+  type TimeCursor,
+} from '@/lib/pagination/logic/cursor';
+
 import { auditCatalog, type AuditAction } from './actions';
 
 export const AUDIT_PAGE_SIZE = 20;
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -11,6 +17,7 @@ export const AUDIT_ENTITY_TYPES = [
   'invitation',
   'role',
   'product',
+  'variant',
   'category',
   'brand',
 ] as const;
@@ -26,10 +33,7 @@ export type AuditFilters = {
   to: string | null;
 };
 
-export type AuditCursor = {
-  occurredAt: string;
-  id: string;
-};
+export type AuditCursor = TimeCursor;
 
 export type AuditQuery = {
   filters: AuditFilters;
@@ -40,20 +44,6 @@ export type AuditQuery = {
 function first(value: string | string[] | undefined): string {
   const raw = Array.isArray(value) ? value[0] : value;
   return raw?.trim() ?? '';
-}
-
-function day(value: string): string | null {
-  if (!DAY.test(value)) return null;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(parsed.getTime())) return null;
-  if (parsed.toISOString().slice(0, 10) !== value) return null;
-  return value;
-}
-
-function nextDay(value: string): string {
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  parsed.setUTCDate(parsed.getUTCDate() + 1);
-  return parsed.toISOString();
 }
 
 function uuid(value: string): string | null {
@@ -68,8 +58,8 @@ export function parseAuditQuery(
     AuditAction | '';
   const entityValue = first(params.entidade);
   const entityType = AUDIT_ENTITY_TYPES.find((type) => type === entityValue);
-  const from = day(first(params.de));
-  const to = day(first(params.ate));
+  const from = parseDay(first(params.de));
+  const to = parseDay(first(params.ate));
   const filters: AuditFilters = {
     actorId: uuid(first(params.ator)),
     action: action || null,
@@ -83,36 +73,9 @@ export function parseAuditQuery(
       ? null
       : {
           from: from ? `${from}T00:00:00.000Z` : null,
-          to: to ? nextDay(to) : null,
+          to: to ? `${nextDay(to)}T00:00:00.000Z` : null,
         };
-  return { filters, range, cursor: decodeAuditCursor(first(params.cursor)) };
-}
-
-export function encodeAuditCursor(cursor: AuditCursor): string {
-  return Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
-}
-
-export function decodeAuditCursor(value: string): AuditCursor | null {
-  if (!value) return null;
-  try {
-    const parsed: unknown = JSON.parse(
-      Buffer.from(value, 'base64url').toString('utf8'),
-    );
-    if (!parsed || typeof parsed !== 'object') return null;
-    const record = parsed as { occurredAt?: unknown; id?: unknown };
-    if (
-      typeof record.occurredAt !== 'string' ||
-      typeof record.id !== 'string'
-    ) {
-      return null;
-    }
-    if (Number.isNaN(Date.parse(record.occurredAt)) || !UUID.test(record.id)) {
-      return null;
-    }
-    return { occurredAt: record.occurredAt, id: record.id };
-  } catch {
-    return null;
-  }
+  return { filters, range, cursor: decodeCursor(first(params.cursor)) };
 }
 
 export function auditHref(
@@ -126,7 +89,7 @@ export function auditHref(
   if (filters.entityId) params.set('entidade_id', filters.entityId);
   if (filters.from) params.set('de', filters.from);
   if (filters.to) params.set('ate', filters.to);
-  if (cursor) params.set('cursor', encodeAuditCursor(cursor));
+  if (cursor) params.set('cursor', encodeCursor(cursor));
   const query = params.toString();
   return query ? `/admin/auditoria?${query}` : '/admin/auditoria';
 }

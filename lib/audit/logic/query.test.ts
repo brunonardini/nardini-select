@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  auditFilterCount,
-  auditHref,
-  decodeAuditCursor,
-  encodeAuditCursor,
-  parseAuditQuery,
-} from './query';
+import { encodeCursor } from '@/lib/pagination/logic/cursor';
+
+import { auditFilterCount, auditHref, parseAuditQuery } from './query';
 
 const ID = 'a1d10000-0000-4000-8000-000000000010';
 
@@ -48,26 +44,12 @@ describe('audit query', () => {
     ).toMatchObject({ actorId: null, action: null, entityType: null });
   });
 
-  it('round-trips a cursor and ignores a broken one', () => {
+  it('reads the cursor from the address', () => {
     const cursor = { occurredAt: '2026-06-01T12:00:00.000Z', id: ID };
-    const encoded = encodeAuditCursor(cursor);
-    expect(decodeAuditCursor(encoded)).toEqual(cursor);
-    expect(decodeAuditCursor('%%%')).toBeNull();
-    expect(
-      decodeAuditCursor(encodeAuditCursor({ occurredAt: 'nope', id: ID })),
-    ).toBe(null);
-    expect(
-      decodeAuditCursor(
-        Buffer.from(
-          JSON.stringify({ occurredAt: cursor.occurredAt }),
-          'utf8',
-        ).toString('base64url'),
-      ),
-    ).toBeNull();
-    expect(
-      decodeAuditCursor(Buffer.from('null', 'utf8').toString('base64url')),
-    ).toBeNull();
-    expect(parseAuditQuery({ cursor: encoded }).cursor).toEqual(cursor);
+    expect(parseAuditQuery({ cursor: encodeCursor(cursor) }).cursor).toEqual(
+      cursor,
+    );
+    expect(parseAuditQuery({ cursor: '%%%' }).cursor).toBeNull();
   });
 
   it('builds a stable filter link', () => {

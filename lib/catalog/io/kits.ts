@@ -32,7 +32,7 @@ export type ComponentRow = {
 export type ComponentChoice = { id: string; title: string };
 
 /** Display titles of variants, with their option values in order. */
-async function variantTitles(
+export async function variantTitles(
   db: Reader,
   variants: readonly { id: string; name: string }[],
 ): Promise<Map<string, string>> {

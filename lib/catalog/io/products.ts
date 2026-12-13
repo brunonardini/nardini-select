@@ -42,9 +42,11 @@ import {
   bumpVersion,
   lockProduct,
   MISSING_PRODUCT,
+  productInUse,
   refreshSearchText,
   refusal,
   type CatalogResult,
+  type VariantsInUse,
 } from './shared';
 import { loadChecklist } from './checklist';
 import { copyComponents, loadComponents, type ComponentRow } from './kits';
@@ -644,6 +646,7 @@ export async function saveProduct(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: ProductInput & { now: Date },
+  variantsInUse: VariantsInUse,
 ): Promise<CatalogResult<{ version: number }>> {
   const locked = await lockProduct(trx, input.id, input.version);
   if (!locked.ok) return locked.result;
@@ -687,6 +690,16 @@ export async function saveProduct(
       .executeTakeFirst();
     if (taken)
       return refusal('slug', 'Já existe um produto com este endereço.');
+  }
+
+  if (
+    hasComponents(values.productType) !== hasComponents(before.productType) &&
+    (await productInUse(trx, input.id, variantsInUse))
+  ) {
+    return refusal(
+      'productType',
+      'Este produto tem movimentos de estoque ou compras, então o tipo não muda para Kit nem de Kit.',
+    );
   }
 
   const fields = changedFields(before, values);

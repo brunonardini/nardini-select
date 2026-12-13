@@ -7,6 +7,7 @@ import { withAction } from '@/lib/auth/io/guard';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { changeProductStatus } from '@/lib/catalog/io/status';
 import type { StatusAction } from '@/lib/catalog/logic/status';
+import { hasMovements } from '@/lib/inventory/io/movements';
 
 const LISTING = '/admin/catalogo';
 const PUBLISH = { allow: ['active'], permission: 'catalog.publish' } as const;
@@ -28,7 +29,12 @@ function statusAction(name: string, action: StatusAction) {
       PUBLISH,
       schema,
       async (ctx, values, trx) =>
-        changeProductStatus(ctx, trx, { ...values, action, now: new Date() }),
+        changeProductStatus(
+          ctx,
+          trx,
+          { ...values, action, now: new Date() },
+          hasMovements,
+        ),
     )(parsed);
     if (result.ok) {
       revalidatePath(LISTING);

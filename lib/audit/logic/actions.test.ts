@@ -61,6 +61,15 @@ const metadata: Record<AuditAction, Record<string, unknown>> = {
   'catalog.category_deleted': {},
   'catalog.brand_saved': {},
   'catalog.brand_deleted': {},
+  'inventory.movement_recorded': {
+    movement_id: USER,
+    quantity: 5,
+    reason: 'saldo_inicial',
+  },
+  'inventory.movement_reversed': {
+    movement_id: USER,
+    reversed_movement_id: ROLE,
+  },
 };
 
 describe('audit catalog', () => {
@@ -117,6 +126,22 @@ describe('audit catalog', () => {
       parseAuditMetadata('catalog.product_status_changed', {
         from: 'draft',
         to: 'published',
+      }),
+    ).toThrow();
+  });
+
+  it('accepts only known reasons and quantities that move stock', () => {
+    const recorded = metadata['inventory.movement_recorded'];
+    expect(() =>
+      parseAuditMetadata('inventory.movement_recorded', {
+        ...recorded,
+        quantity: 0,
+      }),
+    ).toThrow();
+    expect(() =>
+      parseAuditMetadata('inventory.movement_recorded', {
+        ...recorded,
+        reason: 'texto livre',
       }),
     ).toThrow();
   });
@@ -259,6 +284,26 @@ describe('renderAudit', () => {
     ).toMatch(/^mudou o preço de uma variante de R\$\s10,00 para R\$\s12,90$/);
     expect(renderAudit('catalog.variant_price_changed', {}, {})).toBe(
       'mudou o preço de uma variante de  para ',
+    );
+    expect(
+      renderAudit(
+        'inventory.movement_recorded',
+        metadata['inventory.movement_recorded'],
+        {},
+      ),
+    ).toBe('registrou uma entrada de 5 unidades no estoque: Saldo inicial');
+    expect(
+      renderAudit(
+        'inventory.movement_recorded',
+        { quantity: -1, reason: 'perda' },
+        {},
+      ),
+    ).toBe('registrou uma saída de 1 unidade no estoque: Perda ou avaria');
+    expect(renderAudit('inventory.movement_recorded', {}, {})).toBe(
+      'registrou um movimento de estoque',
+    );
+    expect(renderAudit('inventory.movement_reversed', {}, {})).toBe(
+      'estornou um movimento de estoque',
     );
     expect(renderKnownAudit('seed.fixed', {}, {})).toBe('registrou um evento');
     expect(renderKnownAudit('user.deleted', {}, {})).toBe('excluiu um usuário');

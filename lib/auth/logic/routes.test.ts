@@ -52,6 +52,20 @@ describe('route table', () => {
     );
   });
 
+  it('opens the stock pages with the view key and its actions with the edit key', () => {
+    const permissions = Object.fromEntries(
+      guardedRoutes
+        .filter((route) => route.file.startsWith('app/admin/estoque/'))
+        .map((route) => [route.file, route.permission]),
+    );
+    expect(permissions).toEqual({
+      'app/admin/estoque/page.tsx': 'inventory.view',
+      'app/admin/estoque/[variantId]/page.tsx': 'inventory.view',
+      'app/admin/estoque/movimentos/page.tsx': 'inventory.view',
+      'app/admin/estoque/actions.ts': 'inventory.edit',
+    });
+  });
+
   it('does not list the acceptance page as public', () => {
     expect(publicAdminFiles).not.toContain('app/admin/termos/aceitar/page.tsx');
     expect(publicAdminFiles).toContain('app/admin/entrar/page.tsx');

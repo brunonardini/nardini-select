@@ -227,6 +227,24 @@ export interface Sessions {
   user_id: string;
 }
 
+export interface StockBalances {
+  quantity: Generated<number>;
+  updated_at: Generated<string>;
+  variant_id: string;
+}
+
+export interface StockMovements {
+  author_id: string | null;
+  balance_after: number;
+  created_at: Generated<string>;
+  id: Generated<string>;
+  note: string | null;
+  quantity: number;
+  reason: string;
+  reversed_movement_id: string | null;
+  variant_id: string;
+}
+
 export interface UserAccounts {
   created_at: Generated<string>;
   id: Generated<string>;
@@ -304,6 +322,8 @@ export interface DB {
   roles: Roles;
   schema_migrations: SchemaMigrations;
   sessions: Sessions;
+  stock_balances: StockBalances;
+  stock_movements: StockMovements;
   user_accounts: UserAccounts;
   users: Users;
   variant_fit: VariantFit;

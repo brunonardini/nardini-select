@@ -27,6 +27,20 @@ export const permissionCatalog = [
     description: 'Ativa, arquiva e restaura produtos e exclui rascunhos.',
     requires: ['catalog.view'],
   },
+  {
+    key: 'inventory.view',
+    group: 'Estoque',
+    label: 'Ver o estoque',
+    description: 'Abre os saldos e os movimentos, sem alterar nada.',
+    requires: [],
+  },
+  {
+    key: 'inventory.edit',
+    group: 'Estoque',
+    label: 'Movimentar o estoque',
+    description: 'Registra entradas e saídas avulsas e estorna movimentos.',
+    requires: ['inventory.view'],
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionDefinition = {

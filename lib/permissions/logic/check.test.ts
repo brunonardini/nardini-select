@@ -55,6 +55,16 @@ describe('normalizeGrants', () => {
     ).toEqual(['catalog.view', 'catalog.publish']);
   });
 
+  it('adds the stock view key when stock editing is granted', () => {
+    expect(normalizeGrants([], ['inventory.edit'])).toEqual([
+      'inventory.view',
+      'inventory.edit',
+    ]);
+    expect(
+      normalizeGrants(['inventory.view', 'inventory.edit'], ['inventory.edit']),
+    ).toEqual([]);
+  });
+
   it('treats a missing view as removed when the role had it', () => {
     expect(normalizeGrants(['catalog.view'], ['catalog.publish'])).toEqual([]);
   });

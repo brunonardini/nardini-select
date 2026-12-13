@@ -30,6 +30,32 @@ export function refusal(key: string, message: string): CatalogResult<never> {
   return { ok: false, errors: { [key]: message } };
 }
 
+/**
+ * Whether stock or purchases point at any of the variants. The catalog
+ * cannot import those modules, so its actions pass the check in. It runs
+ * after the product is locked, which keeps new references out.
+ */
+export type VariantsInUse = (
+  trx: Transaction<DB>,
+  variantIds: readonly string[],
+) => Promise<boolean>;
+
+export async function productInUse(
+  trx: Transaction<DB>,
+  productId: string,
+  inUse: VariantsInUse,
+): Promise<boolean> {
+  const variants = await trx
+    .selectFrom('product_variants')
+    .select('id')
+    .where('product_id', '=', productId)
+    .execute();
+  return inUse(
+    trx,
+    variants.map((variant) => variant.id),
+  );
+}
+
 export const MISSING_PRODUCT = 'Produto não encontrado. Recarregue a página.';
 
 /**

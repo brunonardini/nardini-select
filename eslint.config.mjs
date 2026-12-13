@@ -46,6 +46,19 @@ const catalogIo = {
     'Only lib/catalog and the catalog pages import catalog io. Export a function from lib/catalog for other modules.',
 };
 
+const inventoryIo = {
+  group: ['@/lib/inventory/io', '@/lib/inventory/io/**'],
+  message:
+    'Only lib/inventory and the admin pages import inventory io. Export a function from lib/inventory/public.ts for other modules.',
+};
+
+// Stock and purchases depend on the catalog, never the other way around.
+const catalogDependents = {
+  regex: '^@/lib/(inventory|purchasing)(/.*)?$',
+  message:
+    'The catalog does not import modules that depend on it. Take what it needs as an argument from the action.',
+};
+
 // The catalog uses the shared database client and the access guard, and no
 // other module's io.
 const foreignIo = {
@@ -92,8 +105,43 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ['lib/catalog/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [databaseIo, betterAuth, testSession, catalogDependents] },
+      ],
+    },
+  },
+  {
+    files: ['lib/catalog/logic/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            databaseIo,
+            betterAuth,
+            testSession,
+            logicIo,
+            catalogDependents,
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['lib/**/io/**/*.{ts,tsx}'],
-    ignores: ['lib/auth/io/**', 'lib/catalog/io/**'],
+    ignores: ['lib/auth/io/**', 'lib/catalog/io/**', 'lib/inventory/io/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [betterAuth, testSession, catalogIo, inventoryIo] },
+      ],
+    },
+  },
+  {
+    files: ['lib/inventory/io/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -106,7 +154,7 @@ const eslintConfig = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [betterAuth, testSession, foreignIo] },
+        { patterns: [betterAuth, testSession, foreignIo, catalogDependents] },
       ],
     },
   },
@@ -115,7 +163,7 @@ const eslintConfig = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [testSession, catalogIo] },
+        { patterns: [testSession, catalogIo, inventoryIo] },
       ],
     },
   },
