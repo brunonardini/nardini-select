@@ -28,6 +28,7 @@ const movement: MovementItem = {
   reason: 'saldo_inicial',
   note: null,
   reversed: false,
+  purchaseId: null,
   author: 'Admin',
   createdAt: '2026-12-12T12:00:00.000Z',
 };
@@ -67,6 +68,32 @@ describe('MovementsList', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     reverse.mockResolvedValue({ ok: true });
+  });
+
+  it('links the movements of a purchase to it', () => {
+    renderList({
+      items: [
+        { ...movement, reason: 'compra', purchaseId: 'p1' },
+        {
+          ...movement,
+          id: 'm2',
+          quantity: -5,
+          reason: 'estorno',
+          purchaseId: 'p1',
+        },
+        { ...movement, id: 'm3', reason: 'compra' },
+      ],
+    });
+    const [entry, reversal, plain] = screen.getAllByRole('listitem');
+    expect(
+      within(entry!).getByRole('link', { name: 'Compra' }),
+    ).toHaveAttribute('href', '/admin/compras/p1');
+    expect(entry).toHaveTextContent(/MotivoCompra$/);
+    expect(reversal).toHaveTextContent(/MotivoEstorno · Compra$/);
+    expect(plain).toHaveTextContent(/MotivoCompra$/);
+    expect(within(plain!).queryByRole('link')).toBeNull();
+    // A purchase is cancelled as a whole, never one entry at a time.
+    expect(screen.queryByRole('button', { name: /^Ações de/ })).toBeNull();
   });
 
   it('shows what moved, why, by whom and the balance after it', () => {

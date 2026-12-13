@@ -28,6 +28,8 @@ export const ENTITY_LABELS: Record<AuditEntityType, string> = {
   variant: 'Variante',
   category: 'Categoria',
   brand: 'Marca',
+  purchase: 'Compra',
+  supplier: 'Fornecedor',
 };
 
 function valuesOf(data: FormData): Record<string, string> {

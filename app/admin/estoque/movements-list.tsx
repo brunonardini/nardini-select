@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
@@ -21,6 +22,7 @@ import {
   signedUnitsText,
   unitsText,
 } from '@/lib/inventory/logic/reasons';
+import { purchaseHref } from '@/lib/purchasing/logic/list-query';
 
 import { reverseMovementAction } from './actions';
 import styles from './stock.module.css';
@@ -138,7 +140,20 @@ function MovementCard({
       label: 'Autor',
       value: movement.author ?? 'Usuário removido',
     },
-    { key: 'reason', label: 'Motivo', value: reasonLabel(movement.reason) },
+    {
+      key: 'reason',
+      label: 'Motivo',
+      value: movement.purchaseId ? (
+        <>
+          {movement.reason === 'compra'
+            ? null
+            : `${reasonLabel(movement.reason)} · `}
+          <Link href={purchaseHref(movement.purchaseId)}>Compra</Link>
+        </>
+      ) : (
+        reasonLabel(movement.reason)
+      ),
+    },
   ];
   const state = movement.reversed ? <Badge>Estornado</Badge> : null;
 

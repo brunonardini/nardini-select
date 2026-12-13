@@ -23,7 +23,8 @@ import {
 } from '@/lib/catalog/logic/kits';
 import { productInputSchema } from '@/lib/catalog/logic/product-input';
 import { variantInputSchema } from '@/lib/catalog/logic/variant-input';
-import { hasMovements } from '@/lib/inventory/io/movements';
+
+import { variantsInUse } from './variants-in-use';
 
 const LISTING = '/admin/catalogo';
 const EDIT = { allow: ['active'], permission: 'catalog.edit' } as const;
@@ -123,7 +124,7 @@ export async function removeVariantAction(input: {
     EDIT,
     schema,
     async (ctx, values, trx) =>
-      removeVariant(ctx, trx, { ...values, now: new Date() }, hasMovements),
+      removeVariant(ctx, trx, { ...values, now: new Date() }, variantsInUse),
   )(parsed);
   if (result.ok) refresh(parsed.productId);
   return result;
