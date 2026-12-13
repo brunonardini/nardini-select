@@ -12,6 +12,18 @@ describe('ReadOnlyField', () => {
     expect(document.querySelector('[tabindex]')).toBeNull();
   });
 
+  it('describes the value under the same label', () => {
+    render(
+      <ReadOnlyField label="Tipo" description="O tipo não muda.">
+        Alimento
+      </ReadOnlyField>,
+    );
+    expect(screen.getAllByRole('term')).toHaveLength(1);
+    expect(
+      screen.getAllByRole('definition').map((item) => item.textContent),
+    ).toEqual(['Alimento', 'O tipo não muda.']);
+  });
+
   it.each([undefined, null, '', false])('shows a dash for %s', (value) => {
     render(<ReadOnlyField label="Último acesso">{value}</ReadOnlyField>);
     expect(screen.getByRole('definition')).toHaveTextContent('—');

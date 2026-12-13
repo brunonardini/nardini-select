@@ -11,9 +11,12 @@ import styles from './read-only-field.module.css';
 export function ReadOnlyField({
   label,
   children,
+  description,
 }: {
   label: string;
   children?: ReactNode;
+  /** Help below the value, such as why it never changes. */
+  description?: string;
 }) {
   const empty =
     children === null ||
@@ -27,6 +30,11 @@ export function ReadOnlyField({
         <span className={styles.text}>{empty ? '—' : children}</span>
         <Icon name="lock" className={styles.icon} />
       </dd>
+      {description ? (
+        <dd className={`${styles.description} text-field-description`}>
+          {description}
+        </dd>
+      ) : null}
     </dl>
   );
 }
