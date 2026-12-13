@@ -12,9 +12,9 @@ import {
 } from './fixtures/auth';
 import {
   createCompleteProduct,
+  createDraft,
   createKit,
   createRole,
-  deleteFacets,
   deleteRole,
   firstVariant,
   productStatus,
@@ -337,10 +337,9 @@ test.describe('inventory', () => {
       runToken(testInfo.parallelIndex),
     );
     const variant = await firstVariant(product.productId);
-    await addEntries(variant.id, 1);
-    // A kit has no facets, and the form refuses those before the stock check.
-    await deleteFacets(product.productId);
     await page.goto(`/admin/catalogo/${product.productId}`);
+    // The movement arrives while the page still offers to delete the draft.
+    await addEntries(variant.id, 1);
 
     await page.getByRole('button', { name: 'Excluir rascunho' }).click();
     await page
@@ -350,7 +349,7 @@ test.describe('inventory', () => {
     await expect(
       page
         .getByText(
-          'Este produto tem movimentos de estoque ou compras e não pode ser excluído.',
+          'Este produto tem movimentos de estoque ou compras e não pode ser excluído. Arquive o rascunho.',
         )
         .first(),
     ).toBeVisible();
@@ -368,19 +367,62 @@ test.describe('inventory', () => {
         .first(),
     ).toBeVisible();
 
-    await page.reload();
-    await page.getByRole('combobox', { name: 'Tipo', exact: true }).click();
-    await page.getByRole('option', { name: 'Kit', exact: true }).click();
-    await page
-      .getByRole('dialog', { name: 'Mudar para Kit?' })
-      .getByRole('button', { name: 'Mudar o tipo' })
-      .click();
-    await page.getByRole('button', { name: 'Salvar alterações' }).click();
-    await expect(
-      page.getByText(/o tipo não muda para Kit nem de Kit/).first(),
-    ).toBeVisible();
     expect((await productStatus(product.productId))?.status).toBe('draft');
     expect((await firstVariant(product.productId)).id).toBe(variant.id);
+  });
+
+  test('a draft with movements is archived, frees its SKU and is restored', async ({
+    page,
+  }, testInfo) => {
+    const token = runToken(testInfo.parallelIndex);
+    const product = await createCompleteProduct(token);
+    const variant = await firstVariant(product.productId);
+    await addEntries(variant.id, 1);
+    await page.goto(`/admin/catalogo/${product.productId}`);
+    await expect(
+      page.getByText(/Se estiver errado, arquive o rascunho/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Excluir rascunho' }),
+    ).toHaveCount(0);
+    await page.getByRole('button', { name: 'Arquivar rascunho' }).click();
+    await page
+      .getByRole('dialog', { name: 'Arquivar rascunho' })
+      .getByRole('button', { name: 'Arquivar rascunho' })
+      .click();
+    const restore = page.getByRole('button', { name: 'Restaurar rascunho' });
+    await expect(restore).toBeVisible();
+    const archived = await productStatus(product.productId);
+    expect(archived?.status).toBe('archived');
+    expect(archived?.archived_at).not.toBeNull();
+    expect(archived?.activated_at).toBeNull();
+
+    // Clearing the SKU of the archived draft lets a new product use it.
+    await page.getByRole('button', { name: /^Ações de Variante/ }).click();
+    await page.getByRole('menuitem', { name: 'Editar' }).click();
+    const editing = page.getByRole('dialog', { name: 'Editar variante' });
+    await editing.getByRole('textbox', { name: 'SKU' }).fill('');
+    await editing.getByRole('button', { name: 'Salvar variante' }).click();
+    await expect(editing).toHaveCount(0);
+    const next = await createDraft(`${token}n`);
+    await page.goto(`/admin/catalogo/${next.productId}`);
+    await page.getByRole('button', { name: 'Nova variante' }).click();
+    const adding = page.getByRole('dialog', { name: 'Nova variante' });
+    await adding.getByRole('textbox', { name: 'SKU' }).fill(`SKU-${token}`);
+    await adding.getByRole('textbox', { name: 'Preço' }).fill('29,90');
+    await adding.getByRole('button', { name: 'Salvar variante' }).click();
+    await expect(adding).toHaveCount(0);
+
+    // Back to draft with an item pending (the SKU), and never active.
+    await page.goto(`/admin/catalogo/${product.productId}`);
+    await restore.click();
+    await expect(
+      page.getByRole('button', { name: 'Arquivar rascunho' }),
+    ).toBeVisible();
+    const restored = await productStatus(product.productId);
+    expect(restored?.status).toBe('draft');
+    expect(restored?.archived_at).toBeNull();
+    expect(restored?.activated_at).toBeNull();
   });
 
   test('an unknown variant and a kit have no stock page', async ({

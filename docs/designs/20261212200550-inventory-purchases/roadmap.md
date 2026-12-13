@@ -52,7 +52,7 @@ Pages:
 - [x] Saldos, with search, filter, sort, pagination and empty states.
 - [x] The variant page, with its balance and movement history.
 - [x] The movement dialog and the “Estornar” confirmation.
-- [x] Catalog refusals when a variant has movements: delete a draft product, delete a variant, change the type to or from kit.
+- [x] Catalog refusals when a variant has movements: delete a draft product, delete a variant, change the type to or from kit (removed once the type became fixed at creation).
 
 Closing:
 
@@ -74,7 +74,7 @@ Closing:
 - [ ] Fornecedores, with its dialog, and deletion only when unused.
 - [ ] The purchase form: items, live total, “Novo fornecedor”, save, stale version refusal, read-only view for viewers without `purchasing.edit`.
 - [ ] The purchase listing, with filters, sort, pagination and “Excluir rascunho”.
-- [ ] Extend the catalog refusals to variants used in purchase items.
+- [ ] Extend the catalog refusals to variants used in purchase items: deleting a draft product and deleting a variant. The same check feeds the edit page, which offers “Arquivar rascunho” for a draft in use. The type needs no check, since it is [fixed at creation](../20261213102205-product-type-lock/design.md).
 - [ ] Audit actions for suppliers and for purchases created, updated and deleted; seeds; privacy entries for suppliers and purchase authors and notes.
 - [ ] E2E: save, edit and delete a draft; stale save; supplier in use; catalog refusals; a role with only `inventory.view` is forbidden on `/admin/compras`.
 

@@ -18,6 +18,7 @@ import {
   productName,
   runToken,
   setPermissions,
+  setProductType,
 } from './fixtures/catalog';
 
 const STALE =
@@ -111,6 +112,14 @@ test('an editor creates, edits and duplicates a product', async ({
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
     await expect(page).toHaveURL(PRODUCT_URL);
     const productUrl = page.url();
+    await expect(
+      page.getByText(
+        'O tipo não muda depois do cadastro. Se estiver errado, exclua o rascunho e cadastre de novo.',
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('combobox', { name: 'Tipo', exact: true }),
+    ).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Nova variante' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nova variante' });
@@ -145,6 +154,8 @@ test('an editor creates, edits and duplicates a product', async ({
     await page.getByRole('link', { name: 'Cancelar' }).click();
     await expect(page).toHaveURL(/\/admin\/catalogo$/);
 
+    // Other tests change products too and push this one off the first page.
+    await page.goto(`/admin/catalogo?busca=${token}`);
     await page
       .getByRole('button', { name: `Ações de Petisco ${token}` })
       .click();
@@ -217,6 +228,30 @@ test('a stale save from a second session is refused', async ({
   } finally {
     await first.close();
     await second.close();
+    await setRole(adminId, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('a save whose type differs from the stored one is refused', async ({
+  page,
+}, testInfo) => {
+  const slot = testInfo.parallelIndex;
+  const adminId = slotUser(slot, 'approved');
+  await setRole(adminId, ADMIN_ROLE_ID);
+  await signInAs(page, adminId);
+  try {
+    const draft = await createDraft(runToken(slot));
+    await page.goto(`/admin/catalogo/${draft.productId}`);
+    await setProductType(draft.productId, 'kit');
+    await page.getByRole('textbox', { name: 'Nome' }).fill(`${draft.name} B`);
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(
+      page.getByText(
+        'O tipo não muda depois do cadastro. Recarregue a página.',
+      ),
+    ).toBeVisible();
+    expect(await productName(draft.productId)).toBe(draft.name);
+  } finally {
     await setRole(adminId, ATENDIMENTO_ROLE_ID);
   }
 });
