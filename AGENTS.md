@@ -141,6 +141,7 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 - Breaking changes: `!` before the colon, a `BREAKING CHANGE: <description>` footer, or both.
 - PRs are squash-merged with a blank message, so the PR title alone becomes the commit on `main` and drives the release and its notes. PR titles follow the same format, in English. A breaking change needs the `!` in the title; a `BREAKING CHANGE:` footer in the PR description is lost.
 - Every PR uses `.github/pull_request_template.md`: fill each section, check what applies, and delete the groups that don't. `gh pr create --body` skips the template, so build the body from it (for example with `--body-file`).
+- The "Components" and "Screens" sections of the template list what the PR creates or changes, one per line, each marked `created` or `changed`: a component by its name (`ComboboxField`), a screen by the file of its route (`app/admin/usuarios/[id]/page.tsx`). Include what changes through a shared style or component.
 - Every PR carries evidence of the tests that validate it (see Evidence below).
 - When a change touches project rules or configuration (this file, the README, CI, release, lint, test, or commit settings, environment variables, or the rules the checklist covers), update the PR template in the same PR so its checklist stays accurate.
 - `.github/workflows/pr-title.yml` validates PR titles (types, lowercase description, no trailing period).

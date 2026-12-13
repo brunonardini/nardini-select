@@ -72,6 +72,7 @@ export default defineConfig({
         // not reload the browser tests the first time it sees them.
         optimizeDeps: {
           include: [
+            '@base-ui/react/combobox',
             '@base-ui/react/dialog',
             '@base-ui/react/field',
             '@base-ui/react/popover',

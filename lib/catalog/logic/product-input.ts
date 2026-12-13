@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { digitsOnly, isCnpj } from './codes';
+import { isCnpj, normalizeCnpj } from '@/lib/documents/logic/cnpj';
+
 import { checkFacets, type FacetSelection } from './facets';
 import { parseDecimal } from './numbers';
 import { NUTRIENT_KEYS, type NutrientKey } from './nutrients';
@@ -278,8 +279,8 @@ export function checkProductInput(
     if (manufacturerName === undefined) {
       fail('label.manufacturerName', 'Use até 120 caracteres.');
     }
-    const cnpjDigits = digitsOnly(raw.manufacturerCnpj);
-    if (cnpjDigits && !isCnpj(cnpjDigits)) {
+    const manufacturerCnpj = normalizeCnpj(raw.manufacturerCnpj);
+    if (manufacturerCnpj && !isCnpj(manufacturerCnpj)) {
       fail('label.manufacturerCnpj', 'Informe um CNPJ válido.');
     }
     const usageNotes = optional(raw.usageNotes, 1_000);
@@ -314,7 +315,7 @@ export function checkProductInput(
       classification,
       composition,
       manufacturerName: manufacturerName ?? null,
-      manufacturerCnpj: cnpjDigits || null,
+      manufacturerCnpj: manufacturerCnpj || null,
       usageNotes: usageNotes ?? null,
       storageAfterOpening: storageAfterOpening ?? null,
       storageAfterOpeningHours: storageAfterOpeningHours ?? null,

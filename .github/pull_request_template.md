@@ -19,6 +19,23 @@ footer in this description isn't part of the commit.
 <!-- What changed and why, for the reviewer. This description doesn't go into
      the commit or the release notes; only the title does. -->
 
+## Components
+
+<!-- Every component in `components/` this PR creates or changes, including a
+     change that comes from a shared style. One per line, by name:
+     - `ComboboxField`: created
+     - `TextField`: changed
+     Otherwise write "No component created or changed". -->
+
+## Screens
+
+<!-- Every screen this PR creates or changes, including its dialogs and a
+     change that comes from a shared component. One per line, by the file of
+     its route:
+     - `app/admin/usuarios/[id]/page.tsx`: changed
+     - `app/admin/estoque/page.tsx`: created
+     Otherwise write "No screen created or changed". -->
+
 ## Release impact
 
 <!-- Check one. It must match the type in the PR title. -->

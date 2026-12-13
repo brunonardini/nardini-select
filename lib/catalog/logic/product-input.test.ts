@@ -195,6 +195,18 @@ describe('checkProductInput', () => {
     expect(result.ok && result.values.leadTimeDays).toBeNull();
   });
 
+  it('accepts a manufacturer CNPJ with letters', () => {
+    const result = checkProductInput(
+      input({
+        label: { ...emptyLabel, manufacturerCnpj: '12.abc.345/01de-35' },
+      }),
+      context,
+    );
+    expect(result.ok && result.values.label?.manufacturerCnpj).toBe(
+      '12ABC34501DE35',
+    );
+  });
+
   it('reports every field it refuses', () => {
     const long = (size: number) => 'a'.repeat(size + 1);
     const result = checkProductInput(
