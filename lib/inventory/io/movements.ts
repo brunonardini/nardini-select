@@ -206,7 +206,7 @@ export async function listMovements(
 
 /**
  * Whether any of the variants appears in the ledger. The catalog asks
- * this under its product lock before it deletes or repurposes one.
+ * this under its product lock before it deletes one.
  */
 export async function hasMovements(
   db: Awaited<ReturnType<typeof getDatabase>> | Transaction<DB>,

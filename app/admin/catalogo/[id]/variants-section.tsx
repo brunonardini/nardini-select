@@ -26,7 +26,6 @@ export function VariantsSection({
   productId,
   version,
   productType,
-  savedType,
   options,
   optionsChanged,
   variants,
@@ -37,7 +36,6 @@ export function VariantsSection({
   productId: string;
   version: number;
   productType: ProductType;
-  savedType: string;
   options: { id: string; name: string }[];
   optionsChanged: boolean;
   variants: VariantRow[];
@@ -49,7 +47,6 @@ export function VariantsSection({
   const [editing, setEditing] = useState<Editing | null>(null);
   const [removing, setRemoving] = useState<VariantRow | null>(null);
   const limit = variantLimit(productType);
-  const unsaved = optionsChanged || savedType !== productType;
 
   async function remove(variant: VariantRow) {
     const failure = {
@@ -90,9 +87,9 @@ export function VariantsSection({
             : 'Cada variante é uma unidade vendida, com SKU, código de barras, preço e medidas próprias. Ela é salva pelo próprio botão, sem o Salvar alterações do produto.'
         }
       >
-        {unsaved && canEdit ? (
+        {optionsChanged && canEdit ? (
           <p className="text-field-description">
-            Salve as alterações de tipo e opções antes de editar as variantes.
+            Salve as opções antes de editar as variantes.
           </p>
         ) : null}
         {variants.length === 0 ? (
@@ -121,7 +118,7 @@ export function VariantsSection({
                     },
                   ]}
                   actions={
-                    canEdit && !unsaved
+                    canEdit && !optionsChanged
                       ? [
                           {
                             key: 'edit',
@@ -170,7 +167,7 @@ export function VariantsSection({
               type="button"
               variant="outline"
               leadingIcon={<Icon name="plus" />}
-              disabled={unsaved || variants.length >= limit}
+              disabled={optionsChanged || variants.length >= limit}
               onClick={() =>
                 setEditing({
                   mode: 'new',

@@ -51,7 +51,6 @@ function renderSection(
         <ComponentsSection
           productId={PRODUCT_ID}
           version={4}
-          unsaved={false}
           components={COMPONENTS}
           choices={CHOICES}
           canEdit
@@ -114,13 +113,6 @@ describe('ComponentsSection', { timeout: 30_000 }, () => {
       screen.queryByRole('button', { name: 'Adicionar componente' }),
     ).toBeNull();
     expect(screen.queryByRole('button', { name: /^Ações de/ })).toBeNull();
-  });
-
-  it('waits for the type change to be saved', () => {
-    renderSection({ unsaved: true, components: [], choices: [] });
-    expect(screen.getByText('Nenhum componente no kit.')).toBeVisible();
-    expect(screen.getByText(/Salve a mudança de tipo antes/)).toBeVisible();
-    expect(addButton()).toBeDisabled();
   });
 
   it('explains why nothing can be added', () => {

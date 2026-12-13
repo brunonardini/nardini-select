@@ -18,7 +18,6 @@ import { ComponentDialog } from './component-dialog';
 export function ComponentsSection({
   productId,
   version,
-  unsaved,
   components,
   choices,
   canEdit,
@@ -26,8 +25,6 @@ export function ComponentsSection({
 }: {
   productId: string;
   version: number;
-  /** The type changed to kit and the product was not saved yet. */
-  unsaved: boolean;
   components: ComponentRow[];
   choices: ComponentChoice[];
   canEdit: boolean;
@@ -41,7 +38,6 @@ export function ComponentsSection({
   const free = choices.filter(
     (choice) => !components.some((row) => row.variantId === choice.id),
   );
-  const editable = canEdit && !unsaved;
 
   async function remove(component: ComponentRow) {
     const failure = {
@@ -78,15 +74,10 @@ export function ComponentsSection({
         title="Componentes"
         description={`Os produtos que vão no kit, até ${KIT_COMPONENT_LIMIT}. O preço do kit fica na variante dele, não é a soma dos componentes. Cada componente é salvo pelo próprio botão, sem o Salvar alterações do produto.`}
       >
-        {unsaved && canEdit ? (
-          <p className="text-field-description">
-            Salve a mudança de tipo antes de escolher os componentes.
-          </p>
-        ) : null}
         {components.length === 0 ? (
           <p>Nenhum componente no kit.</p>
         ) : (
-          <ListFrame heading="Componente" actions={editable}>
+          <ListFrame heading="Componente" actions={canEdit}>
             <ul className="catalog-components" aria-label="Componentes do kit">
               {components.map((component) => (
                 <li key={component.variantId}>
@@ -95,7 +86,7 @@ export function ComponentsSection({
                     tag={component.available ? undefined : 'Fora da loja'}
                     meta={`${unitCountText(component.quantity)} · ${component.sku ?? 'Sem SKU'}`}
                     actions={
-                      editable
+                      canEdit
                         ? [
                             {
                               key: 'edit',
@@ -118,7 +109,7 @@ export function ComponentsSection({
             </ul>
           </ListFrame>
         )}
-        {editable && free.length === 0 ? (
+        {canEdit && free.length === 0 ? (
           <p className="text-field-description">
             {choices.length === 0
               ? 'Nenhum produto ativo para pôr no kit. Ative os produtos antes.'
@@ -132,9 +123,7 @@ export function ComponentsSection({
               variant="outline"
               leadingIcon={<Icon name="plus" />}
               disabled={
-                unsaved ||
-                free.length === 0 ||
-                components.length >= KIT_COMPONENT_LIMIT
+                free.length === 0 || components.length >= KIT_COMPONENT_LIMIT
               }
               onClick={() => setEditing({ component: null })}
             >

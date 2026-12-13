@@ -51,6 +51,9 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
   it('creates a draft and opens it', async () => {
     const action = vi.fn<Action>(async () => ({ ok: true, id: 'p1' }));
     renderForm(action);
+    expect(
+      screen.getByRole('combobox', { name: 'Tipo' }),
+    ).toHaveAccessibleDescription(/^O tipo não muda depois do cadastro\./);
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Nome' }),
       'Bifinho',

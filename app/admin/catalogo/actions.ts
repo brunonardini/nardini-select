@@ -72,7 +72,7 @@ export async function saveProductAction(
     EDIT,
     productInputSchema,
     async (ctx, values, trx) =>
-      saveProduct(ctx, trx, { ...values, now: new Date() }, hasMovements),
+      saveProduct(ctx, trx, { ...values, now: new Date() }),
   )(parsed);
   if (result.ok) refresh(parsed.id);
   return result;

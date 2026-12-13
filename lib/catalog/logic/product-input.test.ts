@@ -34,7 +34,6 @@ function input(changes: Partial<ProductInput> = {}): ProductInput {
     brandId: BRAND,
     categoryId: CATEGORY,
     productType: 'alimento',
-    confirmTypeChange: false,
     description: ' Desidratado. ',
     curatorNote: 'Um ingrediente só.',
     material: '',
@@ -56,7 +55,6 @@ function input(changes: Partial<ProductInput> = {}): ProductInput {
 
 const context: ProductContext = {
   productType: 'alimento',
-  activatedAt: null,
   options: [{ id: SIZE, name: 'Tamanho' }],
   optionsInUse: new Set([SIZE]),
   brandIds: new Set([BRAND]),
@@ -122,7 +120,6 @@ describe('checkProductInput', () => {
     );
     expect(result).toEqual({
       ok: true,
-      typeChanged: false,
       values: {
         name: 'Bifinho de frango',
         slug: 'bifinho-de-frango',
@@ -180,16 +177,14 @@ describe('checkProductInput', () => {
     const result = checkProductInput(
       input({
         productType: 'brinquedo',
-        confirmTypeChange: true,
         options: [],
         facets: {},
         label: { ...emptyLabel, manufacturerCnpj: 'x' },
         nutrients: [{ key: 'umidade', value: 'x' }],
         leadTimeDays: '5',
       }),
-      { ...context, optionsInUse: new Set() },
+      { ...context, productType: 'brinquedo', optionsInUse: new Set() },
     );
-    expect(result.ok && result.typeChanged).toBe(true);
     expect(result.ok && result.values.label).toBeNull();
     expect(result.ok && result.values.nutrients).toEqual([]);
     expect(result.ok && result.values.leadTimeDays).toBeNull();
@@ -314,11 +309,10 @@ describe('checkProductInput', () => {
     });
   });
 
-  it('refuses a reserved slug, a missing type and a made-to-order item without lead time', () => {
+  it('refuses a reserved slug and a made-to-order item without lead time', () => {
     const result = checkProductInput(
       input({
         slug: 'novo',
-        productType: 'remedio',
         madeToOrder: true,
         leadTimeDays: '',
       }),
@@ -328,31 +322,32 @@ describe('checkProductInput', () => {
       ok: false,
       errors: {
         slug: 'Este endereço é reservado. Escolha outro.',
-        productType: 'Escolha um tipo.',
         leadTimeDays: 'Informe o prazo de produção, de 1 a 60 dias.',
       },
     });
   });
 
-  it('asks to confirm a type change and freezes it once active', () => {
-    const change = input({
-      productType: 'bem-estar',
-      facets: {},
-      label: emptyLabel,
-    });
-    expect(checkProductInput(change, context)).toEqual({
-      ok: false,
-      errors: { productType: 'Confirme a mudança de tipo.' },
-    });
+  it.each(['kit', 'remedio', ''])(
+    'refuses the type “%s” alone, without errors about other fields',
+    (productType) => {
+      expect(
+        checkProductInput(
+          input({ productType, slug: 'novo', facets: { porte: ['x'] } }),
+          context,
+        ),
+      ).toEqual({
+        ok: false,
+        errors: {
+          form: 'O tipo não muda depois do cadastro. Recarregue a página.',
+        },
+      });
+    },
+  );
+
+  it('drops the confirmation a page of the previous release sends', () => {
     expect(
-      checkProductInput(
-        { ...change, confirmTypeChange: true },
-        { ...context, activatedAt: '2026-12-01T00:00:00.000Z' },
-      ),
-    ).toEqual({
-      ok: false,
-      errors: { productType: 'O tipo só muda enquanto o produto é rascunho.' },
-    });
+      productInputSchema.parse({ ...input(), confirmTypeChange: true }),
+    ).toEqual(input());
   });
 
   it('fails on options or facets alone', () => {
