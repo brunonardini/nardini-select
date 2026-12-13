@@ -19,6 +19,7 @@ import { adminActionFont } from '@/app/fonts';
 import { Avatar } from '@/components/avatar/avatar';
 import { Icon } from '@/components/icon/icon';
 import { IconButton } from '@/components/icon-button/icon-button';
+import type { AdminArea } from '@/lib/permissions/logic/areas';
 
 import styles from './admin-navigation.module.css';
 
@@ -35,7 +36,7 @@ const groups = [
   {
     key: 'catalog',
     label: 'Catálogo',
-    show: 'catalog',
+    area: 'catalog',
     links: [
       { href: '/admin/catalogo', label: 'Produtos', icon: 'catalog' },
       {
@@ -47,9 +48,22 @@ const groups = [
     ],
   },
   {
+    key: 'inventory',
+    label: 'Estoque',
+    area: 'inventory',
+    links: [
+      { href: '/admin/estoque', label: 'Saldos', icon: 'stock' },
+      {
+        href: '/admin/estoque/movimentos',
+        label: 'Movimentos',
+        icon: 'movement',
+      },
+    ],
+  },
+  {
     key: 'admin',
     label: 'Administração',
-    show: 'admin',
+    area: 'admin',
     links: [
       { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
       { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
@@ -59,7 +73,7 @@ const groups = [
 ] as const satisfies readonly {
   key: string;
   label: string;
-  show: 'catalog' | 'admin';
+  area: AdminArea;
   links: readonly Destination[];
 }[];
 
@@ -76,8 +90,8 @@ function currentHref(
 type Props = {
   pathname: string;
   access: 'administrator' | 'staff' | 'pending' | 'terms';
-  /** Whether the person may open the catalog (`catalog.view`). */
-  catalog?: boolean;
+  /** The areas the person may open. Each shows its group of links. */
+  areas?: readonly AdminArea[];
   name: string | null;
   /** Same-origin avatar route. Omitted when the person has no photo. */
   photoSrc?: string | null;
@@ -89,22 +103,16 @@ type Props = {
 
 function Links({
   pathname,
-  access,
-  catalog = false,
+  areas = [],
   compact,
   onSelect,
 }: {
   pathname: string;
-  access: Props['access'];
-  catalog?: boolean;
+  areas?: Props['areas'];
   compact?: boolean;
   onSelect?: () => void;
 }) {
-  const shown = groups.filter(
-    ({ show }) =>
-      (show === 'catalog' && catalog) ||
-      (show === 'admin' && access === 'administrator'),
-  );
+  const shown = groups.filter(({ area }) => areas.includes(area));
   const current = currentHref(pathname, [
     home.href,
     ...shown.flatMap((group) => group.links.map((link) => link.href)),
@@ -151,11 +159,7 @@ function Links({
   );
 }
 
-function MobileDrawer({
-  pathname,
-  access,
-  catalog,
-}: Pick<Props, 'pathname' | 'access' | 'catalog'>) {
+function MobileDrawer({ pathname, areas }: Pick<Props, 'pathname' | 'areas'>) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const wide = window.matchMedia('(min-width: 700px)');
@@ -196,8 +200,7 @@ function MobileDrawer({
           <nav aria-label="Administração">
             <Links
               pathname={pathname}
-              access={access}
-              catalog={catalog}
+              areas={areas}
               onSelect={() => setOpen(false)}
             />
           </nav>
@@ -217,7 +220,7 @@ const accessLabels = {
 export function AdminNavigation({
   pathname,
   access,
-  catalog = false,
+  areas,
   name,
   photoSrc = null,
   collapsed,
@@ -244,8 +247,7 @@ export function AdminNavigation({
           <MobileDrawer
             key={`drawer:${pathname}`}
             pathname={pathname}
-            access={access}
-            catalog={catalog}
+            areas={areas}
           />
         )}
         <Link
@@ -352,12 +354,7 @@ export function AdminNavigation({
             </Tooltip.Root>
           </div>
           <div id={linksId}>
-            <Links
-              pathname={pathname}
-              access={access}
-              catalog={catalog}
-              compact={collapsed}
-            />
+            <Links pathname={pathname} areas={areas} compact={collapsed} />
           </div>
         </nav>
       )}

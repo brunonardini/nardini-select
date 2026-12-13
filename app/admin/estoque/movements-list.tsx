@@ -1,0 +1,190 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+
+import { Badge } from '@/components/badge/badge';
+import { Button } from '@/components/button/button';
+import { Card, type CardFact } from '@/components/card/card';
+import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
+import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
+import { LocalDateTime } from '@/components/local-date-time/local-date-time';
+import { useNotice } from '@/components/toast/toast';
+import type { MovementItem } from '@/lib/inventory/io/movements';
+import { variantStockHref } from '@/lib/inventory/logic/movements-query';
+import {
+  balanceText,
+  canReverse,
+  kindLabel,
+  movementKind,
+  reasonLabel,
+  signedUnitsText,
+  unitsText,
+} from '@/lib/inventory/logic/reasons';
+
+import { reverseMovementAction } from './actions';
+import styles from './stock.module.css';
+
+/** Movement cards, newest first, with cursor pages. */
+export function MovementsList({
+  items,
+  showVariant = false,
+  canEdit,
+  firstHref,
+  nextHref,
+  empty,
+}: {
+  items: MovementItem[];
+  /** Names the product on each card, where the page does not. */
+  showVariant?: boolean;
+  canEdit: boolean;
+  /** Address of the first page, on the pages after it. */
+  firstHref: string | null;
+  nextHref: string | null;
+  /** Shown when there is no movement. */
+  empty: ReactNode;
+}) {
+  return (
+    <>
+      <CardGrid>
+        {items.length === 0 ? (
+          empty
+        ) : (
+          <CardGridList>
+            {items.map((movement) => (
+              <MovementCard
+                key={movement.id}
+                movement={movement}
+                showVariant={showVariant}
+                canEdit={canEdit}
+              />
+            ))}
+          </CardGridList>
+        )}
+      </CardGrid>
+      {firstHref || nextHref ? (
+        <nav className={styles.pager} aria-label="Páginas de movimentos">
+          {firstHref ? (
+            <Button href={firstHref} variant="secondary">
+              Mais recentes
+            </Button>
+          ) : null}
+          {nextHref ? (
+            <Button href={nextHref} variant="outline">
+              Próximos
+            </Button>
+          ) : null}
+        </nav>
+      ) : null}
+    </>
+  );
+}
+
+function MovementCard({
+  movement,
+  showVariant,
+  canEdit,
+}: {
+  movement: MovementItem;
+  showVariant: boolean;
+  canEdit: boolean;
+}) {
+  const router = useRouter();
+  const notice = useNotice();
+  const [confirming, setConfirming] = useState(false);
+  const kind = movementKind(movement.quantity);
+  const title = `${signedUnitsText(movement.quantity)} · ${reasonLabel(movement.reason)}`;
+
+  async function reverse() {
+    const failure = {
+      variant: 'danger' as const,
+      title: 'Não foi possível estornar',
+    };
+    try {
+      const result = await reverseMovementAction(movement.id);
+      if (!result.ok) {
+        notice({
+          ...failure,
+          description: Object.values(result.errors)[0] ?? 'Tente novamente.',
+        });
+        router.refresh();
+        return;
+      }
+      notice({
+        variant: 'success',
+        title: 'Movimento estornado',
+        description: 'O saldo foi atualizado.',
+      });
+      router.refresh();
+    } catch {
+      notice({ ...failure, description: 'Tente novamente.' });
+    }
+  }
+
+  const facts: CardFact[] = [
+    { key: 'kind', label: 'Tipo', value: kindLabel(kind) },
+    {
+      key: 'balance',
+      label: 'Saldo depois',
+      value: balanceText(movement.balanceAfter),
+    },
+    {
+      key: 'author',
+      label: 'Autor',
+      value: movement.author ?? 'Usuário removido',
+    },
+  ];
+  if (movement.reversed) {
+    facts.push({
+      key: 'state',
+      label: 'Situação',
+      value: <Badge>Estornado</Badge>,
+    });
+  }
+
+  return (
+    <Card
+      title={title}
+      description={<LocalDateTime value={movement.createdAt} />}
+      facts={facts}
+      actions={
+        canEdit && canReverse(movement)
+          ? [
+              {
+                key: 'reverse',
+                label: 'Estornar',
+                icon: 'undo',
+                onClick: () => setConfirming(true),
+              },
+            ]
+          : []
+      }
+    >
+      {showVariant ? (
+        <Link
+          className={styles.note}
+          href={variantStockHref(movement.variant.id)}
+        >
+          {movement.variant.title}
+        </Link>
+      ) : null}
+      {movement.note ? <p className={styles.note}>{movement.note}</p> : null}
+      {confirming ? (
+        <ConfirmDialog
+          open
+          onOpenChange={setConfirming}
+          label="Estornar movimento"
+          title="Estornar movimento"
+          description={`Registra uma ${kind === 'entry' ? 'saída' : 'entrada'} de ${unitsText(Math.abs(movement.quantity))} de ${movement.variant.title}. O movimento continua no histórico, e um estorno não pode ser desfeito.`}
+          confirmLabel="Estornar movimento"
+          fields={{ id: movement.id }}
+          action={async () => {
+            setConfirming(false);
+            await reverse();
+          }}
+        />
+      ) : null}
+    </Card>
+  );
+}

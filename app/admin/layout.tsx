@@ -6,7 +6,7 @@ import { Error500 } from '@/components/error-500/error-500';
 import { ToastProvider } from '@/components/toast/toast';
 import { accountAvatarSrc, type Viewer } from '@/lib/auth/logic/access';
 import { getViewer } from '@/lib/auth/io/guard';
-import { can } from '@/lib/permissions/logic/check';
+import { visibleAreas } from '@/lib/permissions/logic/areas';
 import { isDatabaseConnectionError } from '@/lib/db/logic/connection-error';
 import { reportPageError } from '@/lib/errors/io/report';
 
@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
     <ToastProvider>
       <AdminShell
         access={access}
-        catalog={viewer?.state === 'active' && can(viewer, 'catalog.view')}
+        areas={viewer?.state === 'active' ? visibleAreas(viewer) : []}
         name={viewer?.displayName ?? viewer?.fullName ?? null}
         photoSrc={viewer ? accountAvatarSrc(viewer) : null}
         signOutAction={signOut}
