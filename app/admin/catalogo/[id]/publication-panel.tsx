@@ -24,6 +24,7 @@ import {
   restoreProductAction,
 } from '../status-actions';
 
+const RESTORE_FIRST = 'Restaure o rascunho para continuar o cadastro.';
 const LISTING = '/admin/catalogo';
 
 const RUN = {
@@ -40,6 +41,12 @@ const DONE: Record<StatusAction, { title: string; text: string }> = {
   delete: { title: 'Rascunho excluído', text: 'foi excluído.' },
 };
 
+/** The same for a product that was never active. */
+const DRAFT_DONE: Partial<typeof DONE> = {
+  archive: { title: 'Rascunho arquivado', text: 'foi arquivado.' },
+  restore: { title: 'Rascunho restaurado', text: 'voltou a ser rascunho.' },
+};
+
 /**
  * Status, the publication checklist of the saved product and the
  * buttons that change the status (`catalog.publish`).
@@ -52,6 +59,7 @@ export function PublicationPanel({
   activatedAt,
   checklist,
   canPublish,
+  inUse = false,
   onChanged,
 }: {
   productId: string;
@@ -61,15 +69,20 @@ export function PublicationPanel({
   activatedAt: string | null;
   checklist: readonly ChecklistItem[];
   canPublish: boolean;
+  /** Stock points at it, so a draft is archived instead of deleted. */
+  inUse?: boolean;
   onChanged: (version: number) => void;
 }) {
   const router = useRouter();
   const notice = useNotice();
   const [running, setRunning] = useState<StatusAction | null>(null);
   const [archiving, setArchiving] = useState(false);
-  const actions = statusActions(status, activatedAt);
+  const actions = statusActions(status, activatedAt, inUse);
   const pending = checklist.length > 0;
   const active = status === 'active';
+  const neverActive = !activatedAt && !active;
+  const archivedDraft = neverActive && status === 'archived';
+  const archiveTitle = neverActive ? 'Arquivar rascunho' : 'Arquivar produto';
 
   async function run(action: StatusAction) {
     setRunning(action);
@@ -84,10 +97,11 @@ export function PublicationPanel({
         router.refresh();
         return;
       }
+      const done = (neverActive && DRAFT_DONE[action]) || DONE[action];
       notice({
         variant: 'success',
-        title: DONE[action].title,
-        description: `O produto ${name} ${DONE[action].text}`,
+        title: done.title,
+        description: `O produto ${name} ${done.text}`,
       });
       if (action === 'delete') {
         router.push(LISTING);
@@ -121,13 +135,17 @@ export function PublicationPanel({
           doneText={
             active
               ? 'Nada pendente. O produto continua completo.'
-              : 'Nada pendente. O produto pode ser ativado.'
+              : archivedDraft
+                ? RESTORE_FIRST
+                : 'Nada pendente. O produto pode ser ativado.'
           }
           description={
             pending
               ? active
                 ? 'Este produto está ativo, mas os dados salvos não estão completos.'
-                : 'Resolva os itens abaixo para ativar o produto.'
+                : archivedDraft
+                  ? RESTORE_FIRST
+                  : 'Resolva os itens abaixo para ativar o produto.'
               : undefined
           }
         />
@@ -146,12 +164,12 @@ export function PublicationPanel({
             ) : null}
             {actions.includes('restore') ? (
               <Button
-                disabled={pending || running !== null}
+                disabled={(pending && !neverActive) || running !== null}
                 loading={running === 'restore'}
                 loadingLabel="Restaurando…"
                 onClick={() => void run('restore')}
               >
-                Restaurar
+                {neverActive ? 'Restaurar rascunho' : 'Restaurar'}
               </Button>
             ) : null}
             {actions.includes('archive') ? (
@@ -162,7 +180,7 @@ export function PublicationPanel({
                 loadingLabel="Arquivando…"
                 onClick={() => setArchiving(true)}
               >
-                Arquivar
+                {neverActive ? archiveTitle : 'Arquivar'}
               </Button>
             ) : null}
             {actions.includes('delete') ? (
@@ -183,10 +201,14 @@ export function PublicationPanel({
         <ConfirmDialog
           open
           onOpenChange={() => setArchiving(false)}
-          label="Arquivar produto"
-          title="Arquivar produto"
-          description={`O produto ${name} sai do catálogo. Os dados ficam guardados e ele pode ser restaurado.`}
-          confirmLabel="Arquivar"
+          label={archiveTitle}
+          title={archiveTitle}
+          description={
+            neverActive
+              ? `O produto ${name} sai dos rascunhos. Os dados e o histórico de estoque ficam guardados e ele pode ser restaurado. Para usar o mesmo SKU ou código de barras em outro produto, apague-os antes nas variantes deste.`
+              : `O produto ${name} sai do catálogo. Os dados ficam guardados e ele pode ser restaurado.`
+          }
+          confirmLabel={neverActive ? archiveTitle : 'Arquivar'}
           fields={{}}
           action={() => {
             setArchiving(false);

@@ -71,7 +71,7 @@ Saving the product (`saveProductAction`, `catalog.edit`):
 3. `checkProductInput` compares the type with the stored one before any other rule. If it differs, it returns only the `form` error “O tipo não muda depois do cadastro. Recarregue a página.” No facet, option or label error comes with it, because those would point at fields the form does not show. The form already shows a `form` error in the focused summary above the fields; it stays open with the other edits, with no link, toast or refresh.
 4. The other rules run against the stored type. The save no longer writes `product_type`, and no longer deletes `variant_fit` or `kit_components` rows.
 
-Loading the edit page: for a never-active draft, the page passes the product's variant ids to `hasMovements` and gives the result to the form as `inUse`. For any other product, an archived draft included, it is false without a query. `hasMovements` accepts a plain connection as well as a transaction.
+Loading the edit page: for a never-active draft, the page passes the product's variant ids to `variantsHaveMovements`, which `lib/inventory/io/` exports for pages, and gives the result to the form as `inUse`. For any other product, an archived draft included, it is false without a query. It runs the same query as `hasMovements`, the check the actions use inside their transaction.
 
 Changing the status (`catalog.publish`), under the product lock:
 

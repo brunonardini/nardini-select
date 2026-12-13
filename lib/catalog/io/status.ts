@@ -25,7 +25,7 @@ export async function changeProductStatus(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: { id: string; version: number; action: StatusAction; now: Date },
-  inUse: VariantsInUse,
+  variantsInUse: VariantsInUse,
 ): Promise<CatalogResult<{ version: number; status: string | null }>> {
   const locked = await lockProduct(trx, input.id, input.version);
   if (!locked.ok) return locked.result;
@@ -37,18 +37,13 @@ export async function changeProductStatus(
     activatedAt: product.activated_at,
     pending,
     activeKits: await activeKitsUsing(trx, { productId: input.id }),
+    inUse: await productInUse(trx, input.id, variantsInUse),
   });
   if (!change.ok) {
     return { ...refusal('form', change.message), pending };
   }
 
   if (change.to === null) {
-    if (await productInUse(trx, input.id, inUse)) {
-      return refusal(
-        'form',
-        'Este produto tem movimentos de estoque ou compras e não pode ser excluído.',
-      );
-    }
     // Owned rows cascade; image blobs stay for `npm run catalog:sweep`.
     await trx.deleteFrom('products').where('id', '=', input.id).execute();
     await ctx.audit('catalog.product_deleted', input.id, {});
@@ -59,9 +54,11 @@ export async function changeProductStatus(
   await trx
     .updateTable('products')
     .set(
-      change.to === 'active'
-        ? { status: 'active', activated_at: now, archived_at: null }
-        : { status: 'archived', archived_at: now },
+      {
+        active: { status: 'active', activated_at: now, archived_at: null },
+        archived: { status: 'archived', archived_at: now },
+        draft: { status: 'draft', archived_at: null },
+      }[change.to],
     )
     .where('id', '=', input.id)
     .execute();

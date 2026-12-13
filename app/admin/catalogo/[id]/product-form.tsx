@@ -109,6 +109,7 @@ export function ProductForm({
   componentChoices = [],
   canEdit,
   canPublish = false,
+  inUse = false,
 }: {
   product: ProductDetail;
   categories: CategoryOption[];
@@ -117,6 +118,8 @@ export function ProductForm({
   componentChoices?: ComponentChoice[];
   canEdit: boolean;
   canPublish?: boolean;
+  /** Whether stock points at a variant of this never-active draft. */
+  inUse?: boolean;
 }) {
   const router = useRouter();
   const notice = useNotice();
@@ -215,6 +218,7 @@ export function ProductForm({
         activatedAt={product.activatedAt}
         checklist={product.checklist}
         canPublish={canPublish}
+        inUse={inUse}
         onChanged={(next) => {
           setVersion(next);
           router.refresh();

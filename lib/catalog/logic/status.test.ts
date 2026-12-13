@@ -254,6 +254,7 @@ describe('statusChange', () => {
         activatedAt: null,
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual({ ok: true, to: 'active' });
     expect(
@@ -263,6 +264,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual({ ok: true, to: 'active' });
   });
@@ -275,6 +277,7 @@ describe('statusChange', () => {
         activatedAt: null,
         pending: [...pending, { key: 'note', label: 'Nota', href: '#n' }],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual({
       ok: false,
@@ -295,6 +298,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual(stale);
     expect(
@@ -304,6 +308,7 @@ describe('statusChange', () => {
         activatedAt: null,
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual(stale);
     expect(
@@ -313,6 +318,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual(stale);
   });
@@ -325,6 +331,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending,
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual({ ok: true, to: 'archived' });
   });
@@ -337,6 +344,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: ['Kit passeio'],
+        inUse: false,
       }),
     ).toEqual({
       ok: false,
@@ -353,6 +361,7 @@ describe('statusChange', () => {
         activatedAt: null,
         pending,
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual({ ok: true, to: null });
     const refused = {
@@ -366,6 +375,7 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual(refused);
     expect(
@@ -375,17 +385,66 @@ describe('statusChange', () => {
         activatedAt: '2026-12-01',
         pending: [],
         activeKits: [],
+        inUse: false,
       }),
     ).toEqual(refused);
   });
 });
 
+describe('statusChange of a product that was never active', () => {
+  const draft = {
+    status: 'draft',
+    activatedAt: null,
+    pending,
+    activeKits: [],
+    inUse: true,
+  };
+
+  it('archives a draft in use and refuses to delete it', () => {
+    expect(statusChange({ ...draft, action: 'archive' })).toEqual({
+      ok: true,
+      to: 'archived',
+    });
+    expect(statusChange({ ...draft, action: 'delete' })).toEqual({
+      ok: false,
+      message:
+        'Este produto tem movimentos de estoque ou compras e não pode ser excluído. Arquive o rascunho.',
+    });
+  });
+
+  it('refuses to archive a draft that can be deleted', () => {
+    expect(statusChange({ ...draft, inUse: false, action: 'archive' })).toEqual(
+      {
+        ok: false,
+        message:
+          'Este rascunho não tem movimentos de estoque nem compras. Exclua-o em vez de arquivar.',
+      },
+    );
+  });
+
+  it.each([{ items: pending }, { items: [] }])(
+    'restores it to draft, never to active, with $items.length items pending',
+    ({ items }) => {
+      expect(
+        statusChange({
+          ...draft,
+          status: 'archived',
+          pending: items,
+          action: 'restore',
+        }),
+      ).toEqual({ ok: true, to: 'draft' });
+    },
+  );
+});
+
 describe('statusActions', () => {
   it('offers the buttons for each state', () => {
-    expect(statusActions('draft', null)).toEqual(['activate', 'delete']);
-    expect(statusActions('draft', '2026-12-01')).toEqual(['activate']);
-    expect(statusActions('active', '2026-12-01')).toEqual(['archive']);
-    expect(statusActions('archived', '2026-12-01')).toEqual(['restore']);
+    expect(statusActions('draft', null, false)).toEqual(['activate', 'delete']);
+    expect(statusActions('draft', '2026-12-01', false)).toEqual(['activate']);
+    expect(statusActions('active', '2026-12-01', false)).toEqual(['archive']);
+    expect(statusActions('archived', '2026-12-01', false)).toEqual(['restore']);
+    expect(statusActions('draft', null, true)).toEqual(['activate', 'archive']);
+    expect(statusActions('archived', null, false)).toEqual(['restore']);
   });
 });
 

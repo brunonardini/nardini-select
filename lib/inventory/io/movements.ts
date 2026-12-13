@@ -209,15 +209,23 @@ export async function listMovements(
  * this under its product lock before it deletes or repurposes one.
  */
 export async function hasMovements(
-  trx: Transaction<DB>,
+  db: Awaited<ReturnType<typeof getDatabase>> | Transaction<DB>,
   variantIds: readonly string[],
 ): Promise<boolean> {
   if (variantIds.length === 0) return false;
-  const row = await trx
+  const row = await db
     .selectFrom('stock_movements')
     .select('id')
     .where('variant_id', 'in', variantIds)
     .limit(1)
     .executeTakeFirst();
   return row !== undefined;
+}
+
+/** The same check for a page, outside any transaction. */
+export async function variantsHaveMovements(
+  _ctx: AuthorizedContext,
+  variantIds: readonly string[],
+): Promise<boolean> {
+  return hasMovements(await getDatabase(), variantIds);
 }
