@@ -25,6 +25,7 @@ export const ENTITY_LABELS: Record<AuditEntityType, string> = {
   invitation: 'Convite',
   role: 'Papel',
   product: 'Produto',
+  variant: 'Variante',
   category: 'Categoria',
   brand: 'Marca',
 };

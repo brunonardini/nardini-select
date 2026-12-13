@@ -16,7 +16,10 @@ const active = ['active'] as const;
 const terms = ['terms_outdated'] as const;
 const allStates = ['terms_outdated', 'pending', 'active'] as const;
 
-function catalogRoute(file: string, permission: PermissionKey): GuardedRoute[] {
+function permissionRoute(
+  file: string,
+  permission: PermissionKey,
+): GuardedRoute[] {
   return [{ file, allow: active, adminOnly: false, permission }];
 }
 
@@ -65,23 +68,33 @@ export const guardedRoutes: readonly GuardedRoute[] = [
   { file: 'app/admin/papeis/actions.ts', allow: active, adminOnly: true },
   { file: 'app/admin/auditoria/page.tsx', allow: active, adminOnly: true },
   { file: 'app/admin/api/usuarios/route.ts', allow: active, adminOnly: true },
-  ...catalogRoute('app/admin/catalogo/page.tsx', 'catalog.view'),
-  ...catalogRoute('app/admin/catalogo/novo/page.tsx', 'catalog.edit'),
-  ...catalogRoute('app/admin/catalogo/[id]/page.tsx', 'catalog.view'),
-  ...catalogRoute('app/admin/catalogo/actions.ts', 'catalog.edit'),
-  ...catalogRoute('app/admin/catalogo/status-actions.ts', 'catalog.publish'),
-  ...catalogRoute('app/admin/catalogo/categorias/page.tsx', 'catalog.view'),
-  ...catalogRoute('app/admin/catalogo/categorias/actions.ts', 'catalog.edit'),
-  ...catalogRoute('app/admin/catalogo/marcas/page.tsx', 'catalog.view'),
-  ...catalogRoute('app/admin/catalogo/marcas/actions.ts', 'catalog.edit'),
-  ...catalogRoute(
+  ...permissionRoute('app/admin/catalogo/page.tsx', 'catalog.view'),
+  ...permissionRoute('app/admin/catalogo/novo/page.tsx', 'catalog.edit'),
+  ...permissionRoute('app/admin/catalogo/[id]/page.tsx', 'catalog.view'),
+  ...permissionRoute('app/admin/catalogo/actions.ts', 'catalog.edit'),
+  ...permissionRoute('app/admin/catalogo/status-actions.ts', 'catalog.publish'),
+  ...permissionRoute('app/admin/catalogo/categorias/page.tsx', 'catalog.view'),
+  ...permissionRoute(
+    'app/admin/catalogo/categorias/actions.ts',
+    'catalog.edit',
+  ),
+  ...permissionRoute('app/admin/catalogo/marcas/page.tsx', 'catalog.view'),
+  ...permissionRoute('app/admin/catalogo/marcas/actions.ts', 'catalog.edit'),
+  ...permissionRoute(
     'app/admin/api/catalogo/[id]/imagens/route.ts',
     'catalog.edit',
   ),
-  ...catalogRoute(
+  ...permissionRoute(
     'app/admin/api/catalogo/imagens/[key]/[width]/route.ts',
     'catalog.view',
   ),
+  ...permissionRoute('app/admin/estoque/page.tsx', 'inventory.view'),
+  ...permissionRoute(
+    'app/admin/estoque/[variantId]/page.tsx',
+    'inventory.view',
+  ),
+  ...permissionRoute('app/admin/estoque/movimentos/page.tsx', 'inventory.view'),
+  ...permissionRoute('app/admin/estoque/actions.ts', 'inventory.edit'),
   {
     file: 'app/admin/api/avatar/[userId]/route.ts',
     allow: pendingOrActive,

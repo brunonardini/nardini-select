@@ -100,7 +100,12 @@ it('keeps public and signed-out pages outside the private shell', () => {
 it('preserves the active section on a detail route', () => {
   router.pathname = '/admin/usuarios/equipe';
   render(
-    <AdminShell access="administrator" name="Ana" signOutAction={vi.fn()}>
+    <AdminShell
+      access="administrator"
+      areas={['admin']}
+      name="Ana"
+      signOutAction={vi.fn()}
+    >
       Usuário
     </AdminShell>,
   );

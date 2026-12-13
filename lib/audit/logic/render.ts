@@ -1,4 +1,9 @@
 import { formatPrice } from '@/lib/catalog/logic/numbers';
+import {
+  movementKind,
+  reasonLabel,
+  unitsText,
+} from '@/lib/inventory/logic/reasons';
 import { permissionLabel } from '@/lib/permissions/logic/check';
 
 import { auditCatalog, type AuditAction } from './actions';
@@ -36,6 +41,13 @@ function permissionChanges(metadata: Record<string, unknown>): string {
 
 function cents(value: unknown): string {
   return typeof value === 'number' ? formatPrice(value) : '';
+}
+
+function movement(metadata: Record<string, unknown>): string {
+  const { quantity, reason } = metadata;
+  if (typeof quantity !== 'number') return 'registrou um movimento de estoque';
+  const kind = movementKind(quantity) === 'entry' ? 'entrada' : 'saída';
+  return `registrou uma ${kind} de ${unitsText(Math.abs(quantity))} no estoque: ${reasonLabel(label(reason))}`;
 }
 
 function roleLabel(value: unknown): string {
@@ -122,6 +134,10 @@ export function renderAudit(
       return 'salvou uma marca';
     case 'catalog.brand_deleted':
       return 'excluiu uma marca';
+    case 'inventory.movement_recorded':
+      return movement(metadata);
+    case 'inventory.movement_reversed':
+      return 'estornou um movimento de estoque';
   }
 }
 

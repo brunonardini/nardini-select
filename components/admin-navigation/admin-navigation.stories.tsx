@@ -10,6 +10,7 @@ const meta = preview.meta({
   args: {
     pathname: '/admin/usuarios/124',
     access: 'administrator',
+    areas: ['catalog', 'inventory', 'admin'],
     name: 'Ana Martins',
     collapsed: false,
     onToggle: () => {},
@@ -57,6 +58,28 @@ export const Desktop = meta.story({
     await expect(
       canvas.getByRole('button', { name: 'Recolher menu lateral' }),
     ).toHaveAttribute('aria-expanded', 'true');
+  },
+});
+
+export const StockOnly = meta.story({
+  args: {
+    pathname: '/admin/estoque',
+    access: 'staff',
+    areas: ['inventory'],
+    children: <h1>Saldos</h1>,
+  },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Saldos' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      canvas.getByRole('link', { name: 'Movimentos' }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('link', { name: 'Produtos' }),
+    ).not.toBeInTheDocument();
   },
 });
 

@@ -1,6 +1,6 @@
 import preview from '../../.storybook/preview';
 import { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { ActionMenu, type ActionMenuItem } from './action-menu';
 
@@ -85,7 +85,10 @@ export const Callback = meta.story({
       await page.findByRole('menuitem', { name: 'Mover para cima' }),
     );
     await expect(canvas.getByText('Movimentos: 1')).toBeVisible();
-    await expect(page.queryByRole('menu')).not.toBeInTheDocument();
-    await expect(trigger).toHaveFocus();
+    // The menu leaves the page only after its closing transition.
+    await waitFor(() =>
+      expect(page.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 });

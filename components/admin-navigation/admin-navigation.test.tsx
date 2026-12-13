@@ -141,7 +141,7 @@ it('shows the catalog group only to people who may open it', async () => {
     <AdminNavigation
       pathname="/admin/catalogo/novo"
       access="staff"
-      catalog
+      areas={['catalog']}
       name="Ana Martins"
       collapsed={false}
       onToggle={vi.fn()}
@@ -193,7 +193,7 @@ it('marks the deepest matching destination and lists flat links when compact', (
     <AdminNavigation
       pathname="/admin/catalogo/marcas"
       access="administrator"
-      catalog
+      areas={['catalog', 'inventory', 'admin']}
       name="Ana Martins"
       collapsed
       onToggle={vi.fn()}
@@ -210,6 +210,33 @@ it('marks the deepest matching destination and lists flat links when compact', (
   expect(
     within(nav).getByRole('link', { name: 'Produtos' }),
   ).not.toHaveAttribute('aria-current');
+  expect(within(nav).getByRole('link', { name: 'Saldos' })).toBeVisible();
   expect(within(nav).queryByRole('button', { name: 'Catálogo' })).toBeNull();
   expect(within(nav).getByRole('link', { name: 'Auditoria' })).toBeVisible();
+});
+
+it('shows the stock group on its own and marks the deepest link', () => {
+  render(
+    <AdminNavigation
+      pathname="/admin/estoque/movimentos"
+      access="staff"
+      areas={['inventory']}
+      name="Ana Martins"
+      collapsed={false}
+      onToggle={vi.fn()}
+      signOutAction={vi.fn()}
+    >
+      <h1>Movimentos</h1>
+    </AdminNavigation>,
+  );
+  const nav = screen.getByRole('navigation', { name: 'Administração' });
+  expect(within(nav).getByRole('button', { name: 'Estoque' })).toBeVisible();
+  expect(within(nav).getByRole('link', { name: 'Movimentos' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(within(nav).getByRole('link', { name: 'Saldos' })).not.toHaveAttribute(
+    'aria-current',
+  );
+  expect(within(nav).queryByRole('link', { name: 'Produtos' })).toBeNull();
 });

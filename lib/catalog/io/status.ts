@@ -11,8 +11,10 @@ import { activeKitsUsing } from './kits';
 import {
   bumpVersion,
   lockProduct,
+  productInUse,
   refusal,
   type CatalogResult,
+  type VariantsInUse,
 } from './shared';
 
 /**
@@ -23,6 +25,7 @@ export async function changeProductStatus(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: { id: string; version: number; action: StatusAction; now: Date },
+  inUse: VariantsInUse,
 ): Promise<CatalogResult<{ version: number; status: string | null }>> {
   const locked = await lockProduct(trx, input.id, input.version);
   if (!locked.ok) return locked.result;
@@ -40,6 +43,12 @@ export async function changeProductStatus(
   }
 
   if (change.to === null) {
+    if (await productInUse(trx, input.id, inUse)) {
+      return refusal(
+        'form',
+        'Este produto tem movimentos de estoque ou compras e não pode ser excluído.',
+      );
+    }
     // Owned rows cascade; image blobs stay for `npm run catalog:sweep`.
     await trx.deleteFrom('products').where('id', '=', input.id).execute();
     await ctx.audit('catalog.product_deleted', input.id, {});

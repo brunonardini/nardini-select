@@ -14,7 +14,7 @@ How the [inventory and purchases design](design.md) ships, one pull request at a
 | 6   | Suppliers and draft purchases                   | `feat(purchasing): manage suppliers and purchases` | minor   | 2, 3, 4    |
 | 7   | Receiving, cancelling and duplicating purchases | `feat(purchasing): receive purchases into stock`   | minor   | 5, 6       |
 
-Items 1 to 3 ship together in one pull request, titled like item 3, because they are small and change no shared rule. Items 5 and 6 can run in parallel.
+Items 1 to 3 ship together in one pull request, titled like item 3, because they are small and change no shared rule. Items 4 and 5 also ship together, titled like item 4.
 
 ## Tasks
 
@@ -34,36 +34,36 @@ Items 1 to 3 ship together in one pull request, titled like item 3, because they
 
 Database and access:
 
-- [ ] Migration for `stock_movements` (without the purchase reference) and `stock_balances`, then `db:codegen` and `db:lint`.
-- [ ] Make movements append-only: revoke in the migration, and teach the exception to `db/provision/roles.sql` and `db:grants`.
-- [ ] Permission keys `inventory.view` and `inventory.edit`, and the route table entries.
-- [ ] `AdminNavigation` takes the set of areas the viewer can open; add the “Estoque” group with Saldos.
+- [x] Migration for `stock_movements` (without the purchase reference) and `stock_balances`, then `db:codegen` and `db:lint`.
+- [x] Make movements append-only: revoke in the migration, and teach the exception to `db/provision/roles.sql` and `db:grants`.
+- [x] Permission keys `inventory.view` and `inventory.edit`, and the route table entries.
+- [x] `AdminNavigation` takes the set of areas the viewer can open; add the “Estoque” group with Saldos.
 
 Modules:
 
-- [ ] `lib/catalog/public.ts` (list variants, lock variants) and `lib/users/public.ts` (display names).
-- [ ] ESLint rules for `inventory`, and the rule that keeps the catalog from importing it.
-- [ ] Pure logic: reasons, input validation, `planMovements`, reversal rules, the Saldos query.
-- [ ] The ledger write function, with the lock order and the repeated-id check.
-- [ ] Audit actions `inventory.movement_recorded` and `inventory.movement_reversed`.
+- [x] `lib/catalog/public.ts` (list variants, lock variants) and `lib/users/public.ts` (display names).
+- [x] ESLint rules for `inventory`, and the rule that keeps the catalog from importing it.
+- [x] Pure logic: reasons, input validation, `planMovements`, reversal rules, the Saldos query.
+- [x] The ledger write function, with the lock order and the repeated-id check.
+- [x] Audit actions `inventory.movement_recorded` and `inventory.movement_reversed`.
 
 Pages:
 
-- [ ] Saldos, with search, filter, sort, pagination and empty states.
-- [ ] The variant page, with its balance and movement history.
-- [ ] The movement dialog and the “Estornar” confirmation.
-- [ ] Catalog refusals when a variant has movements: delete a draft product, delete a variant, change the type to or from kit.
+- [x] Saldos, with search, filter, sort, pagination and empty states.
+- [x] The variant page, with its balance and movement history.
+- [x] The movement dialog and the “Estornar” confirmation.
+- [x] Catalog refusals when a variant has movements: delete a draft product, delete a variant, change the type to or from kit.
 
 Closing:
 
-- [ ] Seeds, the “Estoque e compras” privacy entries for movement authors and notes, and the module rules in AGENTS.md and the PR template.
-- [ ] E2E: entry and exit, exit above the balance, two identical submits at once, two contexts on the last unit, reverse once, catalog refusals, balance equal to the sum of movements, a view-only role.
+- [x] Seeds, the “Estoque e compras” privacy entries for movement authors and notes, and the module rules in AGENTS.md and the PR template.
+- [x] E2E: entry and exit, exit above the balance, two identical submits at once, two contexts on the last unit, reverse once, catalog refusals, balance equal to the sum of movements, a view-only role.
 
 ### PR 5: Movimentos
 
-- [ ] `/admin/estoque/movimentos` with its route table entry and navigation link.
-- [ ] Filters for variant, kind, reason and period in São Paulo days, kept in the address, with cursor pagination.
-- [ ] Unit tests for the query and the day limits; E2E for filters and empty results.
+- [x] `/admin/estoque/movimentos` with its route table entry and navigation link.
+- [x] Filters for variant, kind, reason and period in São Paulo days, kept in the address, with cursor pagination.
+- [x] Unit tests for the query and the day limits; E2E for filters and empty results.
 
 ### PR 6: Suppliers and draft purchases
 

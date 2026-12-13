@@ -196,13 +196,14 @@ Database:
 - Primary keys are UUIDs. Table names are plural snake_case. Timestamp columns end in `_at` and leave Postgres as UTC ISO 8601 strings.
 - Migrations are forward-only SQL, run inside a transaction, and must work with the previous release (expand/contract).
 - The database enforces structure and grants, not business rules.
+- Stock changes only through `recordMovements` in `lib/inventory/io/ledger.ts`, which locks the products and the balances and writes both tables. `stock_movements` is append-only: `app_runtime` can read and insert, never update or delete, so a mistake is corrected with a reversal. Another append-only table needs the same exception in its migration, in `db/provision/roles.sql` and in `db/provision/grants-check.ts`.
 - Ask before using a feature that only Neon provides.
 
 Code:
 
 - Business rules live in `lib/**/logic/` as pure functions with 100% unit coverage. Inputs are passed in: no I/O, clock, or randomness.
 - Code that touches Postgres, Better Auth, Google, Sentry, cookies, or the clock lives in `lib/**/io/`.
-- Each module in `lib/<module>/` owns its tables. Another module may hold a foreign key to them but reads them only through functions the owner exports for it, never with its own queries. ESLint keeps other `lib` modules out of `lib/catalog/io` and keeps the catalog out of other modules' `io` (the database client and the access guard are shared).
+- Each module in `lib/<module>/` owns its tables. Another module may hold a foreign key to them but reads them only through functions the owner exports for it, never with its own queries. What a module offers the others sits in `lib/<module>/public.ts`, which only re-exports from its own `io/`. ESLint keeps other `lib` modules out of `lib/catalog/io` and `lib/inventory/io`, and keeps the catalog out of other modules' `io` (the database client and the access guard are shared) and out of `inventory` and `purchasing` altogether. When the catalog needs to know something about them, the action in `app/` passes the check in.
 - Route every application use of `localStorage` through [the browser storage module](lib/browser-storage/README.md). It falls back to memory for the current browser document when persistent storage is unavailable.
 
 Backoffice forms (see [Admin forms](docs/designs/20261129113313-admin-forms/design.md)):
@@ -221,6 +222,7 @@ Access:
 
 - Every private entry point is listed in the guard route table, as admin-only or with one permission key, never both. The guard reads the role and its permissions on each request.
 - Permission keys live only in `lib/permissions/catalog.ts`, with their pt-BR labels and the keys each one requires; the role form saves only those keys.
+- The sidebar shows each group of links to whoever may open that area. A new area goes in `lib/permissions/logic/areas.ts`.
 - Do not cache role or permission data in the session or the cookie.
 
 Privacy:

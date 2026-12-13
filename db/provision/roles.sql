@@ -135,6 +135,12 @@ BEGIN
 
   EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_runtime';
 
+  -- Stock movements are append-only. The table is missing on a database
+  -- that has not been migrated yet; its migration revokes this too.
+  IF to_regclass('public.stock_movements') IS NOT NULL THEN
+    EXECUTE 'REVOKE UPDATE, DELETE ON TABLE public.stock_movements FROM app_runtime';
+  END IF;
+
   IF switched THEN
     EXECUTE 'RESET ROLE';
   END IF;

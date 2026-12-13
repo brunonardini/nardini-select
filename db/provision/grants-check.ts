@@ -1,6 +1,9 @@
 import { requiredEnv, withClient } from './sql.ts';
 
 const RUNTIME_TABLE = ['DELETE', 'INSERT', 'SELECT', 'UPDATE'];
+/** Public tables the application only reads and inserts into. */
+const APPEND_ONLY = new Set(['stock_movements']);
+const APPEND_ONLY_TABLE = ['INSERT', 'SELECT'];
 const connectionString = requiredEnv('DATABASE_MIGRATION_URL');
 
 type Row = Record<string, string | null>;
@@ -37,7 +40,10 @@ await withClient(connectionString, async (client) => {
   const expectedTableGrants: string[] = [];
   for (const table of tables.rows) {
     if (table.schema === 'public') {
-      for (const privilege of RUNTIME_TABLE) {
+      const privileges = APPEND_ONLY.has(table.name)
+        ? APPEND_ONLY_TABLE
+        : RUNTIME_TABLE;
+      for (const privilege of privileges) {
         expectedTableGrants.push(
           `public ${table.name} app_runtime ${privilege}`,
         );

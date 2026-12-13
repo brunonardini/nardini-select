@@ -119,9 +119,10 @@ describe('RoleForm', () => {
       expect(checkbox).toBeChecked();
       expect(checkbox).toHaveAttribute('aria-disabled', 'true');
     }
+    // One reason under each permission group.
     expect(
-      screen.getByText('O papel admin tem todas as permissões.'),
-    ).toBeVisible();
+      screen.getAllByText('O papel admin tem todas as permissões.'),
+    ).toHaveLength(screen.getAllByRole('group', { name: /^\p{L}+$/u }).length);
   });
 
   it('shows the saved permissions and submits the closure', async () => {

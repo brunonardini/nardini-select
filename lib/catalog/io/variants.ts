@@ -24,6 +24,7 @@ import {
   refreshSearchText,
   refusal,
   type CatalogResult,
+  type VariantsInUse,
 } from './shared';
 
 type Reader = Awaited<ReturnType<typeof getDatabase>> | Transaction<DB>;
@@ -346,6 +347,7 @@ export async function removeVariant(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: { productId: string; version: number; variantId: string; now: Date },
+  inUse: VariantsInUse,
 ): Promise<CatalogResult<{ version: number }>> {
   const locked = await lockProduct(trx, input.productId, input.version);
   if (!locked.ok) return locked.result;
@@ -353,6 +355,12 @@ export async function removeVariant(
     return refusal(
       'form',
       'Este produto já foi ativado, então a variante não pode ser excluída. Desative a variante.',
+    );
+  }
+  if (await inUse(trx, [input.variantId])) {
+    return refusal(
+      'form',
+      'Esta variante tem movimentos de estoque ou compras e não pode ser excluída. Desative a variante.',
     );
   }
   const deleted = await trx

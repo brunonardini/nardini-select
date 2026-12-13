@@ -48,6 +48,18 @@ for (const [name, route, action, isLink] of [
   ],
   ['users', '/admin/usuarios', 'Limpar busca e filtros', false],
   [
+    'stock balances',
+    '/admin/estoque?busca=zzzz-no-matches-feedback',
+    'Limpar busca e filtros',
+    false,
+  ],
+  [
+    'stock movements',
+    '/admin/estoque/movimentos?de=2020-01-01&ate=2020-01-02',
+    'Limpar filtros',
+    true,
+  ],
+  [
     'audit',
     '/admin/auditoria?de=2020-01-01&ate=2020-01-02',
     'Limpar filtros',

@@ -10,6 +10,8 @@ import type { DB } from '../schema';
 import { seedBase } from './base.ts';
 import { seedCatalog } from './catalog.ts';
 import { seedFake } from './fake.ts';
+import { ADMIN_USER_ID } from './ids.ts';
+import { seedInventory } from './inventory.ts';
 import { seedTestUsers } from './test-users.ts';
 
 const TIMESTAMPTZ_OID = 1184;
@@ -44,6 +46,8 @@ try {
       await seedTestUsers(trx);
       await seedFake(trx);
     }
+    // Only the test database has a user to be the author.
+    await seedInventory(trx, profile === 'test' ? ADMIN_USER_ID : null);
   });
 
   console.log(`Seeded ${name} (${profile}).`);

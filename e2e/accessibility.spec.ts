@@ -16,6 +16,7 @@ import {
   productVersion,
   runToken,
 } from './fixtures/catalog';
+import { addEntries } from './fixtures/inventory';
 
 // WCAG 2.2 level A and AA, plus axe best practices.
 const tags = [
@@ -507,6 +508,84 @@ test('the kit components and their dialogs have no detectable violations', async
     await page.getByRole('menuitem', { name: 'Remover' }).click();
     const remove = page.getByRole('dialog', { name: 'Remover componente' });
     await expect(remove).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the stock pages and their dialogs have no detectable violations', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  const settled = async (name: string) => {
+    const dialog = page.getByRole('dialog', { name });
+    await expect(dialog).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+  };
+  const close = async (name: string) => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name })).toHaveCount(0);
+  };
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    const token = runToken(test.info().parallelIndex);
+    const product = await createCompleteProduct(token);
+    const variant = await firstVariant(product.productId);
+
+    await page.goto('/admin/estoque');
+    expect(await scan(page)).toEqual([]);
+    for (const [name, title] of [
+      ['Filtros', 'Filtrar saldos'],
+      ['Ordenar', 'Ordenar saldos'],
+    ] as const) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await settled(title);
+      await close(title);
+    }
+    await page.getByRole('button', { name: 'Novo movimento' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Novo movimento' });
+    await dialog.getByRole('button', { name: 'Registrar movimento' }).click();
+    await expect(
+      dialog.getByText('Escolha um produto da lista.'),
+    ).toBeVisible();
+    await settled('Novo movimento');
+    await dialog.getByRole('combobox', { name: 'Produto' }).fill(token);
+    const options = page.getByRole('region', { name: 'Opções de Produto' });
+    await expect(options.getByRole('option')).toHaveCount(1);
+    await expect(options).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+
+    await page.goto('/admin/estoque?busca=nada-encontrado');
+    expect(await scan(page)).toEqual([]);
+
+    // A variant without movements, then with some and the reversal dialog.
+    await page.goto(`/admin/estoque/${variant.id}`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Registrar saída' }).click();
+    await settled('Registrar saída');
+    await addEntries(variant.id, 2);
+    await page.reload();
+    await expect(
+      page.getByRole('region', { name: 'Resultados' }).getByRole('listitem'),
+    ).toHaveCount(2);
+    expect(await scan(page)).toEqual([]);
+    await page
+      .getByRole('button', { name: /^Ações de/ })
+      .first()
+      .click();
+    await page.getByRole('menuitem', { name: 'Estornar' }).click();
+    await settled('Estornar movimento');
+
+    await page.goto('/admin/estoque/movimentos');
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await settled('Filtrar movimentos');
+    await page.goto('/admin/estoque/movimentos?de=2026-01-02&ate=2026-01-01');
+    await expect(page.getByText('Período inválido')).toBeVisible();
     expect(await scan(page)).toEqual([]);
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);
