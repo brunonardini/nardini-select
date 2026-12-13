@@ -347,6 +347,14 @@ export async function productStatus(productId: string): Promise<{
   });
 }
 
+export async function deleteFacets(productId: string): Promise<void> {
+  await withDb(async (client) => {
+    await client.query('delete from product_facets where product_id = $1', [
+      productId,
+    ]);
+  });
+}
+
 export async function deleteImageRows(productId: string): Promise<void> {
   await withDb(async (client) => {
     await client.query('delete from product_images where product_id = $1', [
