@@ -78,7 +78,7 @@ export function fieldId(key: string): string {
 
 const SECTION_LABELS: [RegExp, string][] = [
   [/^name$/, 'Nome'],
-  [/^slug$/, 'Endereço'],
+  [/^slug$/, 'Nome na URL'],
   [/^categoryId$/, 'Categoria'],
   [/^brandId$/, 'Marca'],
   [/^description$/, 'Descrição'],
@@ -243,16 +243,16 @@ export function ProductForm({
               <FormField span={6}>
                 <TextField
                   {...field('slug')}
-                  label="Endereço"
+                  label="Nome na URL"
                   value={form.slug}
                   onChange={(event) => set('slug', event.target.value)}
                   maxLength={80}
                   autoComplete="off"
-                  description="Letras minúsculas, números e hífens. Fixo depois da primeira ativação."
+                  description="Parte final do link do produto na loja. Letras minúsculas, números e hífens. Fixo depois da primeira ativação."
                   disabled={disabled || frozen}
                   disabledReason={
                     frozen
-                      ? 'O endereço não muda depois que o produto foi ativado.'
+                      ? 'O nome na URL não muda depois que o produto foi ativado.'
                       : reason
                   }
                 />

@@ -206,7 +206,7 @@ export function checkProductInput(
   if (!isSlug(slug)) {
     fail('slug', 'Use letras minúsculas, números e hífens, até 80 caracteres.');
   } else if (RESERVED_SLUGS.includes(slug)) {
-    fail('slug', 'Este endereço é reservado. Escolha outro.');
+    fail('slug', 'Este nome é reservado. Escolha outro.');
   }
 
   if (!context.brandIds.has(input.brandId))

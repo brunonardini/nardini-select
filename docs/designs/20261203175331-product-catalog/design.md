@@ -125,7 +125,7 @@ Status rules (pure, in `lib/catalog/logic/status.ts`): draft → active and arch
 
 Product rules (pure, in `lib/catalog/logic/`):
 
-- The slug is generated from the name (lowercase, no accents, `[a-z0-9-]`, at most 80 characters), with `-2`, `-3` appended on collision. Staff can edit it while the product is a draft; it is frozen once `activated_at` is set, because the storefront doc will own redirects. `novo`, `categorias`, `marcas` and `imagens` are reserved. Category and product slugs are separate namespaces; the storefront will serve them under different paths.
+- The slug is generated from the name (lowercase, no accents, `[a-z0-9-]`, at most 80 characters), with `-2`, `-3` appended on collision. The form calls it “Nome na URL”. Staff can edit it while the product is a draft; it is frozen once `activated_at` is set, because the storefront doc will own redirects. `novo`, `categorias`, `marcas` and `imagens` are reserved. Category and product slugs are separate namespaces; the storefront will serve them under different paths.
 - The type is set when the product is created and never changes. A save with another type is refused; a wrong type is corrected by deleting the draft, or archiving it when stock points at it, and creating the product again (see [product type fixed at creation](../20261213102205-product-type-lock/design.md)).
 - Limits: 3 options (2 for `alimento` and `bem-estar`: “Tamanho” and “Embalagem”), 100 variants, 12 images and 20 kit components per product, re-checked inside the locked transaction.
 - Facet values removed from the code catalog follow expand/contract: release N stops offering and reading them, release N+1 deletes their rows in a migration. A unit test checks that every seeded facet value exists in the catalog.

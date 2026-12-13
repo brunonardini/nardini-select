@@ -321,7 +321,7 @@ describe('checkProductInput', () => {
     expect(result).toEqual({
       ok: false,
       errors: {
-        slug: 'Este endereço é reservado. Escolha outro.',
+        slug: 'Este nome é reservado. Escolha outro.',
         leadTimeDays: 'Informe o prazo de produção, de 1 a 60 dias.',
       },
     });

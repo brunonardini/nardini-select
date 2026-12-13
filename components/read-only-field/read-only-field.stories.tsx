@@ -66,7 +66,7 @@ export const WithDescriptionInGrid = meta.story({
         <ReadOnlyField {...args} />
       </FormField>
       <FormField span={6}>
-        <TextField label="Endereço" name="slug" defaultValue="bifinho" />
+        <TextField label="Nome na URL" name="slug" defaultValue="bifinho" />
       </FormField>
     </FormGrid>
   ),
@@ -80,7 +80,7 @@ export const WithDescriptionInGrid = meta.story({
   globals: { viewport: { value: 'desktop' } },
   play: async ({ canvas }) => {
     const value = canvas.getAllByRole('definition')[0] as HTMLElement;
-    const input = canvas.getByRole('textbox', { name: 'Endereço' });
+    const input = canvas.getByRole('textbox', { name: 'Nome na URL' });
     const center = (element: HTMLElement) => {
       const box = element.getBoundingClientRect();
       return box.top + box.height / 2;

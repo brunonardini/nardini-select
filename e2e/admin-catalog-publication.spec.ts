@@ -97,7 +97,7 @@ test.describe('catalog publication', () => {
     expect(stored?.activated_at).not.toBeNull();
     // The address freezes once the product was active.
     await expect(
-      page.getByRole('textbox', { name: 'Endereço' }),
+      page.getByRole('textbox', { name: 'Nome na URL' }),
     ).toBeDisabled();
   });
 

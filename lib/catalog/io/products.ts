@@ -654,7 +654,7 @@ export async function saveProduct(
     if (product.activated_at) {
       return refusal(
         'slug',
-        'O endereço não muda depois que o produto foi ativado.',
+        'O nome na URL não muda depois que o produto foi ativado.',
       );
     }
     const taken = await trx
@@ -664,7 +664,7 @@ export async function saveProduct(
       .where('id', '<>', input.id)
       .executeTakeFirst();
     if (taken)
-      return refusal('slug', 'Já existe um produto com este endereço.');
+      return refusal('slug', 'Já existe um produto com este nome na URL.');
   }
 
   const fields = changedFields(before, values);

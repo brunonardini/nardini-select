@@ -156,8 +156,8 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     const name = textbox('Nome');
     await userEvent.clear(name);
     await userEvent.type(name, 'Bifinho de pato');
-    await userEvent.clear(textbox('Endereço'));
-    await userEvent.type(textbox('Endereço'), 'bifinho-de-pato');
+    await userEvent.clear(textbox('Nome na URL'));
+    await userEvent.type(textbox('Nome na URL'), 'bifinho-de-pato');
     await pick('Categoria', 'Brinquedos');
     await pick('Marca', 'Mordida Firme');
     await userEvent.type(textbox('Descrição'), 'Assado.');
@@ -418,9 +418,9 @@ describe('ProductForm', { timeout: 30_000 }, () => {
         { status: 'active', activatedAt: '2026-12-02T00:00:00.000Z' },
       ),
     );
-    expect(textbox('Endereço')).toBeDisabled();
-    expect(textbox('Endereço')).toHaveAccessibleDescription(
-      /O endereço não muda depois que o produto foi ativado\./,
+    expect(textbox('Nome na URL')).toBeDisabled();
+    expect(textbox('Nome na URL')).toHaveAccessibleDescription(
+      /O nome na URL não muda depois que o produto foi ativado\./,
     );
     expect(
       screen.getByText('O tipo não muda depois do cadastro.'),
@@ -587,7 +587,7 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     renderForm();
     await userEvent.click(textbox('Nome'));
     await userEvent.keyboard('{Enter}');
-    expect(textbox('Endereço')).toHaveFocus();
+    expect(textbox('Nome na URL')).toHaveFocus();
     expect(save).not.toHaveBeenCalled();
   });
 
