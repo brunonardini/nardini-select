@@ -156,8 +156,8 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     const name = textbox('Nome');
     await userEvent.clear(name);
     await userEvent.type(name, 'Bifinho de pato');
-    await userEvent.clear(textbox('Endereço'));
-    await userEvent.type(textbox('Endereço'), 'bifinho-de-pato');
+    await userEvent.clear(textbox('Nome na URL'));
+    await userEvent.type(textbox('Nome na URL'), 'bifinho-de-pato');
     await pick('Categoria', 'Brinquedos');
     await pick('Marca', 'Mordida Firme');
     await userEvent.type(textbox('Descrição'), 'Assado.');
@@ -270,7 +270,6 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(payload()).toMatchObject({
       id: PRODUCT_ID,
       version: 4,
-      confirmTypeChange: false,
       name: 'Bifinho de pato',
       slug: 'bifinho-de-pato',
       brandId: 'b2',
@@ -385,71 +384,46 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     expect(await screen.findByText('Não foi possível salvar')).toBeVisible();
   });
 
-  it('asks before a type change drops data, and can be canceled', async () => {
-    save.mockResolvedValueOnce({ ok: true, version: 5 });
-    renderForm();
-    await pick('Tipo', /^Brinquedo/);
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Mudar para Brinquedo?',
+  it('shows the type as text and sends the stored one', async () => {
+    save.mockResolvedValueOnce({
+      ok: false,
+      errors: {
+        form: 'O tipo não muda depois do cadastro. Recarregue a página.',
+      },
     });
-    expect(dialog).toHaveTextContent('Rótulo e dosagem');
-    await userEvent.click(
-      within(dialog).getByRole('button', { name: 'Cancelar' }),
-    );
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByRole('textbox', { name: 'Composição' })).toBeVisible();
-
-    await pick('Tipo', /^Brinquedo/);
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Mudar o tipo',
-      }),
-    );
-    await waitFor(() =>
-      expect(screen.queryByRole('textbox', { name: 'Composição' })).toBeNull(),
-    );
-    expect(
-      screen.getByRole('combobox', { name: 'Intensidade de mastigação' }),
-    ).toBeVisible();
+    renderForm(product(), true, true);
+    expect(screen.queryByRole('combobox', { name: 'Tipo' })).toBeNull();
+    expect(screen.getByText('Alimento')).toBeVisible();
     expect(
       screen.getByText(
-        'Salve as alterações de tipo e opções antes de editar as variantes.',
+        'O tipo não muda depois do cadastro. Se estiver errado, exclua o rascunho e cadastre de novo.',
       ),
     ).toBeVisible();
+    await userEvent.type(textbox('Nome'), ' novo');
     await saveForm();
-    await waitFor(() => expect(save).toHaveBeenCalled());
-    expect(payload()).toMatchObject({
-      productType: 'brinquedo',
-      confirmTypeChange: true,
-    });
-  });
-
-  it('changes type at once when nothing is lost', async () => {
-    renderForm(
-      product(
-        { productType: 'vestivel', facets: {}, options: [] },
-        { variants: [] },
+    expect(
+      await screen.findByText(
+        'O tipo não muda depois do cadastro. Recarregue a página.',
       ),
-    );
-    await pick('Tipo', /^Outro/);
-    expect(screen.queryByRole('dialog')).toBeNull();
-    await pick('Tipo', /^Outro/);
-    expect(screen.getByText('Nenhuma variante cadastrada.')).toBeVisible();
+    ).toBeVisible();
+    expect(payload()).toMatchObject({ productType: 'alimento' });
+    expect(textbox('Nome')).toHaveValue('Bifinho de frango novo');
+    expect(screen.queryByRole('link', { name: 'Formulário' })).toBeNull();
   });
 
-  it('freezes slug and type once the product was active', () => {
+  it('freezes the slug once the product was active', () => {
     renderForm(
       product(
         {},
         { status: 'active', activatedAt: '2026-12-02T00:00:00.000Z' },
       ),
     );
-    expect(textbox('Endereço')).toBeDisabled();
-    expect(textbox('Endereço')).toHaveAccessibleDescription(
-      /O endereço não muda depois que o produto foi ativado\./,
+    expect(textbox('Nome na URL')).toBeDisabled();
+    expect(textbox('Nome na URL')).toHaveAccessibleDescription(
+      /O nome na URL não muda depois que o produto foi ativado\./,
     );
     expect(
-      screen.getByText('O tipo só muda enquanto o produto é rascunho.'),
+      screen.getByText('O tipo não muda depois do cadastro.'),
     ).toBeVisible();
   });
 
@@ -613,7 +587,7 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     renderForm();
     await userEvent.click(textbox('Nome'));
     await userEvent.keyboard('{Enter}');
-    expect(textbox('Endereço')).toHaveFocus();
+    expect(textbox('Nome na URL')).toHaveFocus();
     expect(save).not.toHaveBeenCalled();
   });
 
@@ -707,11 +681,5 @@ describe('ProductForm', { timeout: 30_000 }, () => {
     await saveForm();
     await waitFor(() => expect(save).toHaveBeenCalled());
     expect(payload().version).toBe(9);
-
-    // Leaving the kit type names the components as lost.
-    await pick('Tipo', /^Outro/);
-    expect(
-      await screen.findByRole('dialog', { name: 'Mudar para Outro?' }),
-    ).toHaveTextContent('Componentes do kit');
   });
 });

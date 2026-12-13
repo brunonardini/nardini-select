@@ -459,6 +459,21 @@ test('the publication panel and its dialogs have no detectable violations', asyn
     await page.keyboard.press('Escape');
     await expect(remove).toHaveCount(0);
 
+    // A draft with stock movements: archived, with its confirmation.
+    const used = await createCompleteProduct(`${token}s`);
+    await addEntries((await firstVariant(used.productId)).id, 1);
+    await page.goto(`/admin/catalogo/${used.productId}`);
+    await page.getByRole('button', { name: 'Arquivar rascunho' }).click();
+    const shelve = page.getByRole('dialog', { name: 'Arquivar rascunho' });
+    await expect(shelve).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+    await shelve.getByRole('button', { name: 'Arquivar rascunho' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Restaurar rascunho' }),
+    ).toBeVisible();
+    await expect(shelve).toHaveCount(0);
+    expect(await scan(page)).toEqual([]);
+
     // An active product and the archive confirmation.
     const product = await createCompleteProduct(`${token}a`, 'active');
     await page.goto(`/admin/catalogo/${product.productId}`);

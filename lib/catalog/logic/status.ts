@@ -206,15 +206,11 @@ export type StatusAction = 'activate' | 'archive' | 'restore' | 'delete';
 const STATE_CHANGED =
   'O estado do produto mudou. Recarregue a página para ver o atual.';
 
-/** Draft and archived products go live through these actions. */
-const GOES_LIVE: Partial<Record<StatusAction, ProductStatus>> = {
-  activate: 'draft',
-  restore: 'archived',
-};
-
 /**
  * Checks a status change against the stored state and the checklist.
- * `to` is null when the draft is deleted.
+ * `to` is null when the draft is deleted. A product that was never active
+ * goes between draft and archived, and is archived only while it is in
+ * use, because then it cannot be deleted.
  */
 export function statusChange(input: {
   action: StatusAction;
@@ -223,10 +219,16 @@ export function statusChange(input: {
   pending: readonly ChecklistItem[];
   /** Names of the active kits that use one of its variants. */
   activeKits: readonly string[];
+  /** Whether stock or purchases point at one of its variants. */
+  inUse: boolean;
 }): { ok: true; to: ProductStatus | null } | { ok: false; message: string } {
-  const from = GOES_LIVE[input.action];
-  if (from) {
+  const neverActiveDraft = input.status === 'draft' && !input.activatedAt;
+  if (input.action === 'activate' || input.action === 'restore') {
+    const from = input.action === 'activate' ? 'draft' : 'archived';
     if (input.status !== from) return { ok: false, message: STATE_CHANGED };
+    if (input.action === 'restore' && !input.activatedAt) {
+      return { ok: true, to: 'draft' };
+    }
     if (input.pending.length > 0) {
       return {
         ok: false,
@@ -236,6 +238,15 @@ export function statusChange(input: {
     return { ok: true, to: 'active' };
   }
   if (input.action === 'archive') {
+    if (neverActiveDraft) {
+      return input.inUse
+        ? { ok: true, to: 'archived' }
+        : {
+            ok: false,
+            message:
+              'Este rascunho não tem movimentos de estoque nem compras. Exclua-o em vez de arquivar.',
+          };
+    }
     if (input.status !== 'active') return { ok: false, message: STATE_CHANGED };
     if (input.activeKits.length > 0) {
       return {
@@ -245,10 +256,17 @@ export function statusChange(input: {
     }
     return { ok: true, to: 'archived' };
   }
-  if (input.status !== 'draft' || input.activatedAt) {
+  if (!neverActiveDraft) {
     return {
       ok: false,
       message: 'Só um rascunho que nunca foi ativado pode ser excluído.',
+    };
+  }
+  if (input.inUse) {
+    return {
+      ok: false,
+      message:
+        'Este produto tem movimentos de estoque ou compras e não pode ser excluído. Arquive o rascunho.',
     };
   }
   return { ok: true, to: null };
@@ -258,10 +276,12 @@ export function statusChange(input: {
 export function statusActions(
   status: string,
   activatedAt: string | null,
+  inUse: boolean,
 ): StatusAction[] {
   if (status === 'active') return ['archive'];
   if (status === 'archived') return ['restore'];
-  return activatedAt ? ['activate'] : ['activate', 'delete'];
+  if (activatedAt) return ['activate'];
+  return ['activate', inUse ? 'archive' : 'delete'];
 }
 
 function labels(items: readonly ChecklistItem[]): string {

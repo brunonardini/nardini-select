@@ -275,6 +275,18 @@ describe('renderAudit', () => {
         {},
       ),
     ).toBe('restaurou um produto');
+    // A draft that was never active, archived because stock points at it.
+    for (const [change, text] of [
+      [{ from: 'draft', to: 'archived' }, 'arquivou um produto'],
+      [{ from: 'archived', to: 'draft' }, 'restaurou um produto'],
+    ] as const) {
+      expect(
+        parseAuditMetadata('catalog.product_status_changed', change),
+      ).toEqual(change);
+      expect(renderAudit('catalog.product_status_changed', change, {})).toBe(
+        text,
+      );
+    }
     expect(
       renderAudit(
         'catalog.variant_price_changed',

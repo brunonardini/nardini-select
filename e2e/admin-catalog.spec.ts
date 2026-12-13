@@ -18,6 +18,7 @@ import {
   productName,
   runToken,
   setPermissions,
+  setProductType,
 } from './fixtures/catalog';
 
 const STALE =
@@ -94,14 +95,16 @@ test('an editor creates, edits and duplicates a product', async ({
   await signInAs(page, adminId);
   try {
     await page.goto('/admin/catalogo/novo');
-    await page.getByRole('textbox', { name: 'Nome' }).fill(`Petisco ${token}`);
+    await page
+      .getByRole('textbox', { name: 'Nome', exact: true })
+      .fill(`Petisco ${token}`);
     await pick(page, 'Tipo', /^Alimento/);
     await pick(page, 'Categoria', 'Petiscos naturais');
     // A brand created from the form is chosen at once.
     await page.getByRole('button', { name: 'Nova marca' }).click();
     const brandDialog = page.getByRole('dialog', { name: 'Nova marca' });
     await brandDialog
-      .getByRole('textbox', { name: 'Nome' })
+      .getByRole('textbox', { name: 'Nome', exact: true })
       .fill(`Marca ${token}`);
     await brandDialog.getByRole('button', { name: 'Salvar marca' }).click();
     await expect(brandDialog).toHaveCount(0);
@@ -111,6 +114,14 @@ test('an editor creates, edits and duplicates a product', async ({
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
     await expect(page).toHaveURL(PRODUCT_URL);
     const productUrl = page.url();
+    await expect(
+      page.getByText(
+        'O tipo não muda depois do cadastro. Se estiver errado, exclua o rascunho e cadastre de novo.',
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('combobox', { name: 'Tipo', exact: true }),
+    ).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Nova variante' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nova variante' });
@@ -145,6 +156,8 @@ test('an editor creates, edits and duplicates a product', async ({
     await page.getByRole('link', { name: 'Cancelar' }).click();
     await expect(page).toHaveURL(/\/admin\/catalogo$/);
 
+    // Other tests change products too and push this one off the first page.
+    await page.goto(`/admin/catalogo?busca=${token}`);
     await page
       .getByRole('button', { name: `Ações de Petisco ${token}` })
       .click();
@@ -206,17 +219,47 @@ test('a stale save from a second session is refused', async ({
     await a.goto(`/admin/catalogo/${draft.productId}`);
     await b.goto(`/admin/catalogo/${draft.productId}`);
 
-    await a.getByRole('textbox', { name: 'Nome' }).fill(`${draft.name} A`);
+    await a
+      .getByRole('textbox', { name: 'Nome', exact: true })
+      .fill(`${draft.name} A`);
     await a.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(toast(a, 'Alterações salvas')).toBeVisible();
 
-    await b.getByRole('textbox', { name: 'Nome' }).fill(`${draft.name} B`);
+    await b
+      .getByRole('textbox', { name: 'Nome', exact: true })
+      .fill(`${draft.name} B`);
     await b.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(b.getByText(STALE)).toBeVisible();
     expect(await productName(draft.productId)).toBe(`${draft.name} A`);
   } finally {
     await first.close();
     await second.close();
+    await setRole(adminId, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('a save whose type differs from the stored one is refused', async ({
+  page,
+}, testInfo) => {
+  const slot = testInfo.parallelIndex;
+  const adminId = slotUser(slot, 'approved');
+  await setRole(adminId, ADMIN_ROLE_ID);
+  await signInAs(page, adminId);
+  try {
+    const draft = await createDraft(runToken(slot));
+    await page.goto(`/admin/catalogo/${draft.productId}`);
+    await setProductType(draft.productId, 'kit');
+    await page
+      .getByRole('textbox', { name: 'Nome', exact: true })
+      .fill(`${draft.name} B`);
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(
+      page.getByText(
+        'O tipo não muda depois do cadastro. Recarregue a página.',
+      ),
+    ).toBeVisible();
+    expect(await productName(draft.productId)).toBe(draft.name);
+  } finally {
     await setRole(adminId, ATENDIMENTO_ROLE_ID);
   }
 });
@@ -236,7 +279,7 @@ test('renaming a brand updates the product search', async ({
     await page.getByRole('menuitem', { name: 'Renomear' }).click();
     await page
       .getByRole('dialog', { name: 'Renomear marca' })
-      .getByRole('textbox', { name: 'Nome' })
+      .getByRole('textbox', { name: 'Nome', exact: true })
       .fill(`Renomeada ${token}`);
     await page.getByRole('button', { name: 'Salvar marca' }).click();
     await expect(toast(page, 'Marca salva')).toBeVisible();
@@ -331,7 +374,9 @@ test('a viewer role sees no edit controls, and a removed grant changes nothing',
     expect(response?.status()).toBe(403);
 
     await page.goto(`/admin/catalogo/${draft.productId}`);
-    await expect(page.getByRole('textbox', { name: 'Nome' })).toBeDisabled();
+    await expect(
+      page.getByRole('textbox', { name: 'Nome', exact: true }),
+    ).toBeDisabled();
     await expect(
       page.getByRole('button', { name: 'Salvar alterações' }),
     ).toHaveCount(0);
@@ -342,7 +387,7 @@ test('a viewer role sees no edit controls, and a removed grant changes nothing',
     await setPermissions(roleId, ['catalog.view', 'catalog.edit']);
     await page.reload();
     await page
-      .getByRole('textbox', { name: 'Nome' })
+      .getByRole('textbox', { name: 'Nome', exact: true })
       .fill(`${draft.name} mudou`);
     await setPermissions(roleId, ['catalog.view']);
     const done = page.waitForResponse(
@@ -354,9 +399,9 @@ test('a viewer role sees no edit controls, and a removed grant changes nothing',
     expect(await productName(draft.productId)).toBe(draft.name);
 
     await page.goto(`/admin/catalogo/${draft.productId}`);
-    await expect(page.getByRole('textbox', { name: 'Nome' })).toHaveValue(
-      draft.name,
-    );
+    await expect(
+      page.getByRole('textbox', { name: 'Nome', exact: true }),
+    ).toHaveValue(draft.name);
     await expect(
       page.getByRole('button', { name: 'Salvar alterações' }),
     ).toHaveCount(0);

@@ -29,8 +29,6 @@ import {
   uniqueSlug,
 } from '@/lib/catalog/logic/text';
 import {
-  hasComponents,
-  hasFit,
   hasLabel,
   isProductType,
   type ProductType,
@@ -42,11 +40,9 @@ import {
   bumpVersion,
   lockProduct,
   MISSING_PRODUCT,
-  productInUse,
   refreshSearchText,
   refusal,
   type CatalogResult,
-  type VariantsInUse,
 } from './shared';
 import { loadChecklist } from './checklist';
 import { copyComponents, loadComponents, type ComponentRow } from './kits';
@@ -190,7 +186,7 @@ export type ProductDetail = {
   status: string;
   activatedAt: string | null;
   updatedAt: string;
-  form: Omit<ProductInput, 'confirmTypeChange'>;
+  form: ProductInput;
   variants: VariantRow[];
   /** What a kit is made of; empty for every other type. */
   components: ComponentRow[];
@@ -602,25 +598,6 @@ async function writeDetails(
     }
   }
 
-  if (!hasFit(values.productType)) {
-    await trx
-      .deleteFrom('variant_fit')
-      .where('variant_id', 'in', (eb) =>
-        eb
-          .selectFrom('product_variants')
-          .select('id')
-          .where('product_id', '=', productId),
-      )
-      .execute();
-  }
-
-  if (!hasComponents(values.productType)) {
-    await trx
-      .deleteFrom('kit_components')
-      .where('kit_product_id', '=', productId)
-      .execute();
-  }
-
   await trx
     .deleteFrom('personalization_fields')
     .where('product_id', '=', productId)
@@ -646,7 +623,6 @@ export async function saveProduct(
   ctx: AuthorizedContext,
   trx: Transaction<DB>,
   input: ProductInput & { now: Date },
-  variantsInUse: VariantsInUse,
 ): Promise<CatalogResult<{ version: number }>> {
   const locked = await lockProduct(trx, input.id, input.version);
   if (!locked.ok) return locked.result;
@@ -666,7 +642,6 @@ export async function saveProduct(
   ]);
   const checked = checkProductInput(input, {
     productType: before.productType,
-    activatedAt: product.activated_at,
     options: before.options as { id: string; name: string }[],
     optionsInUse: new Set(inUse.map((row) => row.option_id)),
     brandIds: new Set(brands.map((row) => row.id)),
@@ -679,7 +654,7 @@ export async function saveProduct(
     if (product.activated_at) {
       return refusal(
         'slug',
-        'O endereço não muda depois que o produto foi ativado.',
+        'O nome na URL não muda depois que o produto foi ativado.',
       );
     }
     const taken = await trx
@@ -689,17 +664,7 @@ export async function saveProduct(
       .where('id', '<>', input.id)
       .executeTakeFirst();
     if (taken)
-      return refusal('slug', 'Já existe um produto com este endereço.');
-  }
-
-  if (
-    hasComponents(values.productType) !== hasComponents(before.productType) &&
-    (await productInUse(trx, input.id, variantsInUse))
-  ) {
-    return refusal(
-      'productType',
-      'Este produto tem movimentos de estoque ou compras, então o tipo não muda para Kit nem de Kit.',
-    );
+      return refusal('slug', 'Já existe um produto com este nome na URL.');
   }
 
   const fields = changedFields(before, values);
@@ -712,7 +677,6 @@ export async function saveProduct(
       slug: values.slug,
       brand_id: values.brandId,
       category_id: values.categoryId,
-      product_type: values.productType,
       description: values.description,
       curator_note: values.curatorNote,
       material: values.material,

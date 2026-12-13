@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  changedFields,
-  duplicateName,
-  formLosses,
-  PRODUCT_FIELDS,
-  typeChangeLosses,
-} from './changes';
+import { changedFields, duplicateName, PRODUCT_FIELDS } from './changes';
 import type { ProductValues } from './product-input';
 
 const values: ProductValues = {
@@ -31,8 +25,6 @@ const values: ProductValues = {
   dosage: [],
   personalization: [],
 };
-
-const NONE = { fit: false, components: false };
 
 describe('product changes', () => {
   it('lists the fields that changed', () => {
@@ -88,84 +80,6 @@ describe('product changes', () => {
       personalization: [{ label: 'Nome', maxLength: 10, required: true }],
     };
     expect(changedFields(values, everything)).toEqual([...PRODUCT_FIELDS]);
-  });
-
-  it('names what a type change loses', () => {
-    expect(
-      typeChangeLosses('alimento', 'brinquedo', {
-        label: true,
-        fit: false,
-        components: false,
-        facets: { tipo_alimento: ['petisco'], porte: ['mini'], indicacao: [] },
-      }),
-    ).toEqual(['Rótulo e dosagem', 'Indicação: Tipo de alimento']);
-    expect(
-      typeChangeLosses('vestivel', 'outro', {
-        label: false,
-        fit: true,
-        components: false,
-        facets: {},
-      }),
-    ).toEqual(['Medidas do corpo das variantes']);
-    expect(
-      typeChangeLosses('alimento', 'bem-estar', {
-        label: true,
-        fit: true,
-        components: false,
-        facets: {},
-      }),
-    ).toEqual([]);
-    expect(
-      typeChangeLosses('outro', 'vestivel', {
-        label: true,
-        fit: true,
-        components: false,
-        facets: {},
-      }),
-    ).toEqual([]);
-  });
-
-  it('reads losses from the form', () => {
-    const empty = {
-      label: { composition: ' ' },
-      nutrients: [{ value: '' }],
-      dosage: [],
-      facets: {},
-    };
-    expect(formLosses('alimento', 'outro', empty, NONE)).toEqual([]);
-    expect(
-      formLosses(
-        'alimento',
-        'outro',
-        { ...empty, label: { composition: 'x' } },
-        NONE,
-      ),
-    ).toEqual(['Rótulo e dosagem']);
-    expect(
-      formLosses(
-        'alimento',
-        'outro',
-        { ...empty, nutrients: [{ value: '1' }] },
-        NONE,
-      ),
-    ).toEqual(['Rótulo e dosagem']);
-    expect(
-      formLosses('alimento', 'outro', { ...empty, dosage: [{}] }, NONE),
-    ).toEqual(['Rótulo e dosagem']);
-    expect(
-      formLosses('vestivel', 'outro', empty, { fit: true, components: false }),
-    ).toEqual(['Medidas do corpo das variantes']);
-  });
-
-  it('names the components a kit loses', () => {
-    const data = { label: false, fit: false, components: true, facets: {} };
-    expect(typeChangeLosses('kit', 'outro', data)).toEqual([
-      'Componentes do kit',
-    ]);
-    expect(typeChangeLosses('outro', 'kit', data)).toEqual([]);
-    expect(
-      typeChangeLosses('kit', 'outro', { ...data, components: false }),
-    ).toEqual([]);
   });
 
   it('names a copy within the limit', () => {

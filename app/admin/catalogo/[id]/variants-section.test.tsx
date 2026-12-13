@@ -27,7 +27,6 @@ function renderSection(
           productId={PRODUCT_ID}
           version={4}
           productType="vestivel"
-          savedType="vestivel"
           options={[{ id: SIZE_ID, name: 'Tamanho' }]}
           optionsChanged={false}
           variants={[
@@ -65,7 +64,6 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
   it('keeps a kit to one variant', () => {
     renderSection({
       productType: 'kit',
-      savedType: 'kit',
       variants: [variant()],
     });
     expect(screen.getByText(/Um kit tem uma variante só/)).toBeVisible();
@@ -175,7 +173,6 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
     renderSection({
       variants: [variant({ netContent: '1', netContentUnit: 'ml' })],
       productType: 'brinquedo',
-      savedType: 'brinquedo',
     });
     await menu(0, 'Editar');
     const dialog = await screen.findByRole('dialog', {
@@ -322,9 +319,7 @@ describe('VariantsSection', { timeout: 30_000 }, () => {
   it('keeps variants of a product that was active, and waits for unsaved options', async () => {
     renderSection({ canRemove: false, optionsChanged: true });
     expect(
-      screen.getByText(
-        'Salve as alterações de tipo e opções antes de editar as variantes.',
-      ),
+      screen.getByText('Salve as opções antes de editar as variantes.'),
     ).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Nova variante' }),

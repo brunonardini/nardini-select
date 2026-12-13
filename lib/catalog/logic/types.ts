@@ -17,9 +17,21 @@ const PRODUCT_TYPE_KEYS = PRODUCT_TYPES.map((type) => type.key) as [
   ...ProductType[],
 ];
 
-/** Shown under the type field: regulated veterinary products have no type. */
-export const TYPE_HINT =
-  'Alimento inclui petiscos e mastigáveis; bem-estar, suplementos e florais; vestível, coleiras, peitorais, guias e roupas; acessório, camas e comedouros; kit, um conjunto de outros produtos com preço próprio. Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
+/** The type drives the rest of the product, so only creation sets it. */
+export const TYPE_FIXED = 'O tipo não muda depois do cadastro.';
+
+/** What the less obvious types include, listed under the type field. */
+export const TYPE_EXAMPLES: readonly { type: ProductType; text: string }[] = [
+  { type: 'alimento', text: 'inclui petiscos e mastigáveis.' },
+  { type: 'bem-estar', text: 'suplementos e florais.' },
+  { type: 'vestivel', text: 'coleiras, peitorais, guias e roupas.' },
+  { type: 'acessorio', text: 'camas e comedouros.' },
+  { type: 'kit', text: 'um conjunto de outros produtos, com preço próprio.' },
+];
+
+/** Regulated veterinary products have no type. */
+export const TYPE_NOT_SOLD =
+  'Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
 
 export function isProductType(value: string): value is ProductType {
   return PRODUCT_TYPE_KEYS.includes(value as ProductType);
@@ -74,4 +86,28 @@ export type ProductStatus = keyof typeof STATUS_LABELS;
 
 export function statusLabel(status: string): string {
   return STATUS_LABELS[status as ProductStatus] ?? status;
+}
+
+/**
+ * The hint under the read-only type of an existing product. Staff who
+ * can edit a draft that was never active also read how to correct it.
+ */
+export function typeEditHint(product: {
+  status: string;
+  activatedAt: string | null;
+  inUse: boolean;
+  canEdit: boolean;
+  canPublish: boolean;
+}): string {
+  if (
+    !product.canEdit ||
+    product.status !== 'draft' ||
+    product.activatedAt !== null
+  ) {
+    return TYPE_FIXED;
+  }
+  if (product.canPublish) {
+    return `${TYPE_FIXED} Se estiver errado, ${product.inUse ? 'arquive' : 'exclua'} o rascunho e cadastre de novo.`;
+  }
+  return `${TYPE_FIXED} Se estiver errado, cadastre de novo e peça a quem publica para ${product.inUse ? 'arquivar' : 'excluir'} este rascunho.`;
 }

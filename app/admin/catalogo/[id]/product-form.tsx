@@ -7,7 +7,6 @@ import { Alert } from '@/components/alert/alert';
 import { Button } from '@/components/button/button';
 import { ChecklistPanel } from '@/components/checklist-panel/checklist-panel';
 import { Checkbox } from '@/components/checkbox/checkbox';
-import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormActions } from '@/components/form-actions/form-actions';
 import {
   FormField,
@@ -24,7 +23,6 @@ import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
 import type { ComponentChoice } from '@/lib/catalog/io/kits';
 import type { ProductDetail } from '@/lib/catalog/io/products';
-import { formLosses } from '@/lib/catalog/logic/changes';
 import { facetsFor } from '@/lib/catalog/logic/facets';
 import {
   NUTRIENTS,
@@ -48,9 +46,8 @@ import {
   hasComponents,
   hasLabel,
   isProductType,
-  PRODUCT_TYPES,
   statusLabel,
-  TYPE_HINT,
+  typeEditHint,
   typeLabel,
   type ProductType,
 } from '@/lib/catalog/logic/types';
@@ -68,7 +65,7 @@ import { PublicationPanel } from './publication-panel';
 import { VariantsSection } from './variants-section';
 import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
-type Form = Omit<ProductInput, 'confirmTypeChange'>;
+type Form = ProductInput;
 const LISTING = '/admin/catalogo';
 
 const READ_ONLY = 'Seu papel pode ver o catálogo, sem alterar.';
@@ -81,8 +78,7 @@ export function fieldId(key: string): string {
 
 const SECTION_LABELS: [RegExp, string][] = [
   [/^name$/, 'Nome'],
-  [/^slug$/, 'Endereço'],
-  [/^productType$/, 'Tipo'],
+  [/^slug$/, 'Nome na URL'],
   [/^categoryId$/, 'Categoria'],
   [/^brandId$/, 'Marca'],
   [/^description$/, 'Descrição'],
@@ -109,6 +105,7 @@ export function ProductForm({
   componentChoices = [],
   canEdit,
   canPublish = false,
+  inUse = false,
 }: {
   product: ProductDetail;
   categories: CategoryOption[];
@@ -117,18 +114,14 @@ export function ProductForm({
   componentChoices?: ComponentChoice[];
   canEdit: boolean;
   canPublish?: boolean;
+  /** Whether stock points at a variant of this never-active draft. */
+  inUse?: boolean;
 }) {
   const router = useRouter();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<Form>(product.form);
   const [version, setVersion] = useState(product.version);
-  const [confirmTypeChange, setConfirmTypeChange] = useState(false);
-  const [pendingType, setPendingType] = useState<{
-    type: ProductType;
-    losses: string[];
-  } | null>(null);
-  const [typeKey, setTypeKey] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [refused, setRefused] = useState<ChecklistItem[]>([]);
   const [pending, setPending] = useState(false);
@@ -148,27 +141,6 @@ export function ProductForm({
     }));
   const field = (key: string) => ({ id: fieldId(key), error: errors[key] });
 
-  function chooseType(next: string) {
-    if (!isProductType(next) || next === form.productType) return;
-    const losses = formLosses(
-      type,
-      next,
-      { ...form, facets: form.facets },
-      {
-        fit: product.variants.some((variant) =>
-          Object.values(variant.form.fit).some((value) => value !== ''),
-        ),
-        components: product.components.length > 0,
-      },
-    );
-    if (losses.length === 0) {
-      set('productType', next);
-      setConfirmTypeChange(true);
-    } else {
-      setPendingType({ type: next, losses });
-    }
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
@@ -176,7 +148,6 @@ export function ProductForm({
       const result = await saveProductAction({
         ...form,
         version,
-        confirmTypeChange,
       });
       if (result.ok) {
         notice({
@@ -215,6 +186,7 @@ export function ProductForm({
         activatedAt={product.activatedAt}
         checklist={product.checklist}
         canPublish={canPublish}
+        inUse={inUse}
         onChanged={(next) => {
           setVersion(next);
           router.refresh();
@@ -271,16 +243,16 @@ export function ProductForm({
               <FormField span={6}>
                 <TextField
                   {...field('slug')}
-                  label="Endereço"
+                  label="Nome na URL"
                   value={form.slug}
                   onChange={(event) => set('slug', event.target.value)}
                   maxLength={80}
                   autoComplete="off"
-                  description="Letras minúsculas, números e hífens. Fixo depois da primeira ativação."
+                  description="Parte final do link do produto na loja. Letras minúsculas, números e hífens. Fixo depois da primeira ativação."
                   disabled={disabled || frozen}
                   disabledReason={
                     frozen
-                      ? 'O endereço não muda depois que o produto foi ativado.'
+                      ? 'O nome na URL não muda depois que o produto foi ativado.'
                       : reason
                   }
                 />
@@ -291,25 +263,18 @@ export function ProductForm({
                 </ReadOnlyField>
               </FormField>
               <FormField span={6}>
-                <SelectField
-                  key={typeKey}
-                  {...field('productType')}
+                <ReadOnlyField
                   label="Tipo"
-                  name="productType"
-                  defaultValue={form.productType}
-                  options={PRODUCT_TYPES.map((item) => ({
-                    value: item.key,
-                    label: item.label,
-                  }))}
-                  description={TYPE_HINT}
-                  onValueChange={chooseType}
-                  disabled={disabled || frozen}
-                  disabledReason={
-                    frozen
-                      ? 'O tipo só muda enquanto o produto é rascunho.'
-                      : reason
-                  }
-                />
+                  description={typeEditHint({
+                    status: product.status,
+                    activatedAt: product.activatedAt,
+                    inUse,
+                    canEdit,
+                    canPublish,
+                  })}
+                >
+                  {typeLabel(form.productType)}
+                </ReadOnlyField>
               </FormField>
               <FormField span={6}>
                 <CategoryChoice
@@ -732,7 +697,6 @@ export function ProductForm({
           <ComponentsSection
             productId={product.id}
             version={version}
-            unsaved={product.form.productType !== type}
             components={product.components}
             choices={componentChoices}
             canEdit={canEdit}
@@ -749,7 +713,6 @@ export function ProductForm({
           productId={product.id}
           version={version}
           productType={type}
-          savedType={product.form.productType}
           options={product.form.options.filter(
             (option): option is { id: string; name: string } =>
               option.id !== null,
@@ -784,26 +747,6 @@ export function ProductForm({
           }}
         />
       </div>
-
-      {pendingType ? (
-        <ConfirmDialog
-          open
-          onOpenChange={() => {
-            setPendingType(null);
-            setTypeKey((key) => key + 1);
-          }}
-          label="Mudar o tipo"
-          title={`Mudar para ${typeLabel(pendingType.type)}?`}
-          description={`Ao salvar, estes dados serão apagados: ${pendingType.losses.join('; ')}.`}
-          confirmLabel="Mudar o tipo"
-          fields={{}}
-          action={() => {
-            set('productType', pendingType.type);
-            setConfirmTypeChange(true);
-            setPendingType(null);
-          }}
-        />
-      ) : null}
     </>
   );
 }

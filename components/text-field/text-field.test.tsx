@@ -36,6 +36,12 @@ describe('TextField', () => {
     expect(screen.getByRole('textbox')).toHaveValue('Ana');
   });
 
+  it('shows the unit and reads it after the label', () => {
+    render(<TextField label="Largura" unit="cm" />);
+    expect(screen.getByRole('textbox', { name: 'Largura (cm)' })).toBeVisible();
+    expect(screen.getByText('cm')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('keeps a leading icon decorative and the search input labeled', () => {
     render(
       <TextField

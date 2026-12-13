@@ -26,7 +26,8 @@ type Props = {
   /** Lets the summary of form errors link to the trigger. */
   id?: string;
   error?: string;
-  description?: string;
+  /** Text, or paragraphs and lists for longer help. */
+  description?: ReactNode;
   disabled?: boolean;
   /** Why the field is disabled. Shown only while `disabled` is set. */
   disabledReason?: string;

@@ -202,6 +202,47 @@ describe('PublicationPanel', () => {
     expect(onChanged).not.toHaveBeenCalled();
   });
 
+  it('archives a draft in use instead of deleting it', async () => {
+    archive.mockResolvedValue({ ok: true, version: 5, status: 'archived' });
+    const onChanged = renderPanel({ inUse: true, checklist: pendingItems });
+    expect(
+      screen.queryByRole('button', { name: 'Excluir rascunho' }),
+    ).toBeNull();
+    await userEvent.click(button('Arquivar rascunho'));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Arquivar rascunho',
+    });
+    expect(dialog).toHaveTextContent(/apague-os antes nas variantes deste/);
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Arquivar rascunho' }),
+    );
+    expect(await screen.findByText('Rascunho arquivado')).toBeInTheDocument();
+    expect(onChanged).toHaveBeenCalledWith(5);
+  });
+
+  it('restores an archived draft with items pending', async () => {
+    restore.mockResolvedValue({ ok: true, version: 6, status: 'draft' });
+    const onChanged = renderPanel({
+      status: 'archived',
+      checklist: pendingItems,
+    });
+    expect(
+      screen.getByText('Restaure o rascunho para continuar o cadastro.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/para ativar o produto/)).toBeNull();
+    await userEvent.click(button('Restaurar rascunho'));
+    expect(await screen.findByText('Rascunho restaurado')).toBeInTheDocument();
+    expect(onChanged).toHaveBeenCalledWith(6);
+  });
+
+  it('does not announce that a complete archived draft can be activated', () => {
+    renderPanel({ status: 'archived' });
+    expect(
+      screen.getByText('Restaure o rascunho para continuar o cadastro.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/pode ser ativado/)).toBeNull();
+  });
+
   it('shows the checklist without buttons to a role that cannot publish', () => {
     renderPanel({ canPublish: false, checklist: pendingItems });
     expect(

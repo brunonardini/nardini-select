@@ -1600,6 +1600,16 @@ button.button {
 .text-field-input:has(.text-field-leading-icon) .text-field-control {
   padding-inline-start: 42px;
 }
+.text-field-unit {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.text-field-input:has(.text-field-unit) .text-field-control {
+  padding-inline-end: 48px;
+}
 .text-field-messages {
   display: grid;
   gap: 6px;
@@ -1616,6 +1626,13 @@ button.button {
 }
 .text-field-description {
   color: var(--cafe);
+}
+.text-field-description-rich {
+  display: grid;
+}
+.text-field-description-rich ul {
+  margin: 0;
+  padding-inline-start: 18px;
 }
 .text-field-error {
   color: var(--error-text);

@@ -10,7 +10,7 @@ import { isSlug, RESERVED_SLUGS, tidy } from './text';
 import {
   classificationsFor,
   hasLabel,
-  isProductType,
+  TYPE_FIXED,
   type ProductType,
 } from './types';
 
@@ -35,7 +35,6 @@ export const productInputSchema = z.object({
   brandId: field(64),
   categoryId: field(64),
   productType: field(40),
-  confirmTypeChange: z.boolean(),
   description: field(20_000),
   curatorNote: field(4_000),
   material: field(400),
@@ -139,11 +138,11 @@ export type ProductValues = {
   personalization: PersonalizationField[];
 };
 
+const TYPE_CHANGED = `${TYPE_FIXED} Recarregue a página.`;
+
 /** What the save needs to know about the stored product. */
 export type ProductContext = {
   productType: ProductType;
-  /** Set once the product was ever active: slug and type freeze. */
-  activatedAt: string | null;
   options: readonly { id: string; name: string }[];
   optionsInUse: ReadonlySet<string>;
   brandIds: ReadonlySet<string>;
@@ -186,8 +185,13 @@ export function checkProductInput(
   input: ProductInput,
   context: ProductContext,
 ):
-  | { ok: true; values: ProductValues; typeChanged: boolean }
+  | { ok: true; values: ProductValues }
   | { ok: false; errors: Record<string, string> } {
+  const type = context.productType;
+  // Alone, without the errors of fields the form does not show.
+  if (input.productType !== type) {
+    return { ok: false, errors: { form: TYPE_CHANGED } };
+  }
   const errors: Record<string, string> = {};
   const fail = (key: string, message: string) => {
     errors[key] ??= message;
@@ -202,7 +206,7 @@ export function checkProductInput(
   if (!isSlug(slug)) {
     fail('slug', 'Use letras minúsculas, números e hífens, até 80 caracteres.');
   } else if (RESERVED_SLUGS.includes(slug)) {
-    fail('slug', 'Este endereço é reservado. Escolha outro.');
+    fail('slug', 'Este nome é reservado. Escolha outro.');
   }
 
   if (!context.brandIds.has(input.brandId))
@@ -210,19 +214,6 @@ export function checkProductInput(
   if (!context.categoryIds.has(input.categoryId)) {
     fail('categoryId', 'Escolha uma categoria.');
   }
-
-  const productType = isProductType(input.productType)
-    ? input.productType
-    : null;
-  if (!productType) fail('productType', 'Escolha um tipo.');
-  const typeChanged =
-    productType !== null && productType !== context.productType;
-  if (typeChanged && context.activatedAt) {
-    fail('productType', 'O tipo só muda enquanto o produto é rascunho.');
-  } else if (typeChanged && !input.confirmTypeChange) {
-    fail('productType', 'Confirme a mudança de tipo.');
-  }
-  const type = productType ?? context.productType;
 
   const description = input.description.trim();
   if (description.length > 5_000)
@@ -421,23 +412,17 @@ export function checkProductInput(
     }
   });
 
-  if (
-    !productType ||
-    !options.ok ||
-    !facets.ok ||
-    Object.keys(errors).length > 0
-  ) {
+  if (!options.ok || !facets.ok || Object.keys(errors).length > 0) {
     return { ok: false, errors };
   }
   return {
     ok: true,
-    typeChanged,
     values: {
       name,
       slug,
       brandId: input.brandId,
       categoryId: input.categoryId,
-      productType,
+      productType: type,
       description,
       curatorNote,
       material: material as string | null,

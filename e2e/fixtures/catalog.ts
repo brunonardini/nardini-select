@@ -347,10 +347,15 @@ export async function productStatus(productId: string): Promise<{
   });
 }
 
-export async function deleteFacets(productId: string): Promise<void> {
+/** Changes the stored type behind an open page, without a new version. */
+export async function setProductType(
+  productId: string,
+  type: string,
+): Promise<void> {
   await withDb(async (client) => {
-    await client.query('delete from product_facets where product_id = $1', [
+    await client.query('update products set product_type = $2 where id = $1', [
       productId,
+      type,
     ]);
   });
 }

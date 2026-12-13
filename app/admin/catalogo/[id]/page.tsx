@@ -7,6 +7,7 @@ import { listCategories } from '@/lib/catalog/io/categories';
 import { listComponentChoices } from '@/lib/catalog/io/kits';
 import { getProduct } from '@/lib/catalog/io/products';
 import { statusLabel } from '@/lib/catalog/logic/types';
+import { variantsHaveMovements } from '@/lib/inventory/io/movements';
 import { isUuid } from '@/lib/users/logic/rules';
 import { can } from '@/lib/permissions/logic/check';
 
@@ -33,6 +34,14 @@ export default async function ProductPage({
     canEdit && product.form.productType === 'kit'
       ? await listComponentChoices(ctx)
       : [];
+  // Only a draft that was never active can be deleted or, in use, archived.
+  const inUse =
+    product.status === 'draft' && !product.activatedAt
+      ? await variantsHaveMovements(
+          ctx,
+          product.variants.map((variant) => variant.id),
+        )
+      : false;
   const canPublish = can(ctx.viewer, 'catalog.publish');
 
   return (
@@ -58,6 +67,7 @@ export default async function ProductPage({
         componentChoices={componentChoices}
         canEdit={canEdit}
         canPublish={canPublish}
+        inUse={inUse}
       />
     </FormPage>
   );
