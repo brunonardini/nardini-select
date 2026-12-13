@@ -40,18 +40,25 @@ Product photos are product shots, not personal data, but a phone photo can carry
 
 ## Estoque e compras
 
-`/admin/estoque` holds the stock ledger: each entry and exit of a product variant, and the balance it leaves. It collects no customer data.
+`/admin/estoque` holds the stock ledger: each entry and exit of a product variant, and the balance it leaves. `/admin/compras` holds the purchases that bring stock in and their suppliers. Neither collects customer data.
 
-| Data                                                 | Purpose                                             | Legal basis | Retention               | Stored in | Processors |
-| ---------------------------------------------------- | --------------------------------------------------- | ----------- | ----------------------- | --------- | ---------- |
-| Author of a stock movement (user UUID)               | Accountability for stock                            | IX          | As long as the movement | Neon (US) | Neon       |
-| Note on a movement (free text, up to 300 characters) | Explain an unusual movement, such as a damaged item | IX          | As long as the movement | Neon (US) | Neon       |
+| Data                                                                                        | Purpose                                             | Legal basis | Retention                                                           | Stored in | Processors |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------- | ------------------------------------------------------------------- | --------- | ---------- |
+| Author of a stock movement (user UUID)                                                      | Accountability for stock                            | IX          | As long as the movement                                             | Neon (US) | Neon       |
+| Note on a movement (free text, up to 300 characters)                                        | Explain an unusual movement, such as a damaged item | IX          | As long as the movement                                             | Neon (US) | Neon       |
+| Author of a purchase, and who received or cancelled it (user UUID)                          | Accountability for stock and spending               | IX          | As long as the purchase                                             | Neon (US) | Neon       |
+| Supplier name and CNPJ, which identify a person when the supplier is an individual business | Record who supplied the goods                       | II and IX   | While a purchase refers to the supplier; then until staff delete it | Neon (US) | Neon       |
+| Note on a purchase (free text, up to 300 characters)                                        | Explain an unusual purchase                         | IX          | As long as the purchase                                             | Neon (US) | Neon       |
 
 Movements are never edited or deleted, so the author's UUID outlives the 6 months of the audit trail. The display name is not copied: it is read from the account and shown to staff with `inventory.view`. Anonymizing the user leaves "Usuário removido", and deleting the account clears the UUID. The note field asks staff not to write people's names.
 
 Recording and reversing a movement create the audit events `inventory.movement_recorded` and `inventory.movement_reversed`. Their metadata holds only ids, the quantity and the reason key, never the note. They fall under the audit events entry above: same purpose, legal basis and retention.
 
-The listings keep their filters in the address bar as ids, keys and dates. A search term in Saldos names products, brands or SKUs, not people.
+Suppliers, purchases and their costs are shown only to staff with `purchasing.view`. No CPF, contact person, phone or email of a supplier is stored, and the form asks staff not to enter a person's CPF. A draft purchase can be deleted; a received or cancelled one is kept. The people on a purchase are handled like the author of a movement: only the UUID is stored, anonymizing leaves "Usuário removido", and deleting the account clears it.
+
+Purchases and suppliers create the audit events `purchasing.purchase_created`, `purchasing.purchase_updated`, `purchasing.purchase_deleted`, `purchasing.purchase_duplicated`, `purchasing.purchase_received`, `purchasing.purchase_cancelled`, `purchasing.supplier_saved` and `purchasing.supplier_deleted`. Their metadata holds only the id of the purchase a copy came from and item and unit counts, never a name, a CNPJ, a note or a cost. They fall under the audit events entry above.
+
+The listings keep their filters in the address bar as ids, keys and dates. Compras has no text search, so a supplier's name never reaches an address. A search term in Saldos names products, brands or SKUs, not people.
 
 ## Browser storage
 

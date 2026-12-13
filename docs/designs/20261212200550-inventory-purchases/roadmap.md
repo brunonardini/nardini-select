@@ -14,7 +14,7 @@ How the [inventory and purchases design](design.md) ships, one pull request at a
 | 6   | Suppliers and draft purchases                   | `feat(purchasing): manage suppliers and purchases` | minor   | 2, 3, 4    |
 | 7   | Receiving, cancelling and duplicating purchases | `feat(purchasing): receive purchases into stock`   | minor   | 5, 6       |
 
-Items 1 to 3 ship together in one pull request, titled like item 3, because they are small and change no shared rule. Items 4 and 5 also ship together, titled like item 4.
+Items 1 to 3 ship together in one pull request, titled like item 3, because they are small and change no shared rule. Items 4 and 5 also ship together, titled like item 4, and items 6 and 7, titled `feat(purchasing): record purchases and receive them into stock`.
 
 ## Tasks
 
@@ -67,27 +67,27 @@ Closing:
 
 ### PR 6: Suppliers and draft purchases
 
-- [ ] Migration for `suppliers`, `purchases` and `purchase_items`.
-- [ ] Permission keys `purchasing.view` and `purchasing.edit`, route table entries, and the Compras and Fornecedores links.
-- [ ] ESLint rules for `purchasing`.
-- [ ] Pure logic: purchase and supplier validation, totals at the limits, the São Paulo date limit, item eligibility.
-- [ ] Fornecedores, with its dialog, and deletion only when unused.
-- [ ] The purchase form: items, live total, “Novo fornecedor”, save, stale version refusal, read-only view for viewers without `purchasing.edit`.
-- [ ] The purchase listing, with filters, sort, pagination and “Excluir rascunho”.
-- [ ] Extend the catalog refusals to variants used in purchase items: deleting a draft product and deleting a variant. The same check feeds the edit page, which offers “Arquivar rascunho” for a draft in use. The type needs no check, since it is [fixed at creation](../20261213102205-product-type-lock/design.md).
-- [ ] Audit actions for suppliers and for purchases created, updated and deleted; seeds; privacy entries for suppliers and purchase authors and notes.
-- [ ] E2E: save, edit and delete a draft; stale save; supplier in use; catalog refusals; a role with only `inventory.view` is forbidden on `/admin/compras`.
+- [x] Migration for `suppliers`, `purchases` and `purchase_items`.
+- [x] Permission keys `purchasing.view` and `purchasing.edit`, route table entries, and the Compras and Fornecedores links.
+- [x] ESLint rules for `purchasing`.
+- [x] Pure logic: purchase and supplier validation, totals at the limits, the São Paulo date limit, item eligibility.
+- [x] Fornecedores, with its dialog, and deletion only when unused.
+- [x] The purchase form: items, live total, “Novo fornecedor”, save, stale version refusal, read-only view for viewers without `purchasing.edit`.
+- [x] The purchase listing, with filters, sort, pagination and “Excluir rascunho”.
+- [x] Extend the catalog refusals to variants used in purchase items: deleting a draft product and deleting a variant. The same check feeds the edit page, which offers “Arquivar rascunho” for a draft in use. The type needs no check, since it is [fixed at creation](../20261213102205-product-type-lock/design.md).
+- [x] Audit actions for suppliers and for purchases created, updated and deleted; seeds; privacy entries for suppliers and purchase authors and notes.
+- [x] E2E: save, edit and delete a draft; stale save; supplier in use; catalog refusals; a role with only `inventory.view` is forbidden on `/admin/compras`.
 
 ### PR 7: Receiving and cancelling
 
-- [ ] Migration that adds the nullable purchase reference to `stock_movements`.
-- [ ] `lib/inventory/public.ts` exports the ledger write function to `purchasing`.
-- [ ] Pure transitions, and the entries, reversals and duplicate they produce.
-- [ ] The “Recebimento” panel, disabled while the form has unsaved changes, and the read-only received and cancelled states.
-- [ ] “Receber compra” and “Duplicar compra” in the card menu, each with a confirmation.
-- [ ] Purchase link on movement cards for viewers with `purchasing.view`.
-- [ ] Audit actions for purchases received, cancelled and duplicated.
-- [ ] E2E: receive and see the balances; receive a stale version; receive an item whose variant was deactivated; cancel; refuse cancelling when the balance no longer covers it; duplicate a cancelled purchase.
+- [x] Migration that adds the nullable purchase reference to `stock_movements`.
+- [x] `lib/inventory/public.ts` exports the ledger write function to `purchasing`.
+- [x] Pure transitions, and the entries, reversals and duplicate they produce.
+- [x] The “Recebimento” panel, disabled while the form has unsaved changes, and the read-only received and cancelled states.
+- [x] “Receber compra” and “Duplicar compra” in the card menu, each with a confirmation.
+- [x] Purchase link on movement cards for viewers with `purchasing.view`.
+- [x] Audit actions for purchases received, cancelled and duplicated.
+- [x] E2E: receive and see the balances; receive a stale version; receive an item whose variant was deactivated; cancel; refuse cancelling when the balance no longer covers it; duplicate a cancelled purchase.
 
 ### Every PR
 
