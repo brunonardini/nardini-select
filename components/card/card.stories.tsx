@@ -253,7 +253,10 @@ export const ActionCallback = meta.story({
       await page.findByRole('menuitem', { name: 'Ver histórico' }),
     );
     await expect(canvas.getByText('Histórico solicitado.')).toBeVisible();
-    await expect(page.queryByRole('menu')).not.toBeInTheDocument();
+    // The menu leaves the page only after its closing transition.
+    await waitFor(() =>
+      expect(page.queryByRole('menu')).not.toBeInTheDocument(),
+    );
     await expect(canvas.getByRole('checkbox')).toBeChecked();
   },
 });
@@ -277,7 +280,10 @@ export const ActionsKeyboardFocus = meta.story({
     );
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
-    await expect(page.queryByRole('menu')).not.toBeInTheDocument();
+    // The menu leaves the page only after its closing transition.
+    await waitFor(() =>
+      expect(page.queryByRole('menu')).not.toBeInTheDocument(),
+    );
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
       expect(page.getByRole('menuitem', { name: 'Ver perfil' })).toHaveFocus(),
