@@ -7,6 +7,7 @@ import { Button } from '@/components/button/button';
 import { Checkbox } from '@/components/checkbox/checkbox';
 import { Dialog, DialogClose } from '@/components/dialog/dialog';
 import { FormField, FormGrid } from '@/components/form-grid/form-grid';
+import { MeasureField } from '@/components/measure-field/measure-field';
 import { PriceField } from '@/components/price-field/price-field';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
@@ -88,7 +89,7 @@ export function VariantDialog({
   const text = (
     key: TextKey,
     label: string,
-    extra: { description?: string; numeric?: boolean } = {},
+    extra: { numeric?: boolean } = {},
   ) => (
     <TextField
       id={`variant-${key}`}
@@ -96,20 +97,32 @@ export function VariantDialog({
       value={form[key]}
       onChange={(event) => set(key, event.target.value)}
       inputMode={extra.numeric ? 'decimal' : undefined}
-      description={extra.description}
       error={errors[key]}
       autoComplete="off"
     />
   );
+  const measure = (
+    key: TextKey,
+    label: string,
+    extra: { unit?: string; decimals?: number; description?: string },
+  ) => (
+    <MeasureField
+      id={`variant-${key}`}
+      label={label}
+      value={form[key]}
+      onValueChange={(value) => set(key, value)}
+      error={errors[key]}
+      {...extra}
+    />
+  );
   const fit = (key: keyof VariantForm['fit'], label: string) => (
-    <TextField
+    <MeasureField
       id={`variant-fit-${key}`}
       label={label}
       value={form.fit[key]}
-      onChange={(event) =>
-        set('fit', { ...form.fit, [key]: event.target.value })
-      }
-      inputMode="decimal"
+      unit="cm"
+      decimals={1}
+      onValueChange={(value) => set('fit', { ...form.fit, [key]: value })}
       error={errors[`fit.${key}`]}
     />
   );
@@ -186,13 +199,11 @@ export function VariantDialog({
               />
             </FormField>
             <FormField span={6}>
-              {text('unitsPerPack', 'Unidades por embalagem', {
-                numeric: true,
-              })}
+              {measure('unitsPerPack', 'Unidades por embalagem', {})}
             </FormField>
             <FormField span={6}>
-              {text('netContent', 'Conteúdo líquido por unidade', {
-                numeric: true,
+              {measure('netContent', 'Conteúdo líquido por unidade', {
+                unit: form.netContentUnit || undefined,
               })}
             </FormField>
             <FormField span={6}>
@@ -212,66 +223,60 @@ export function VariantDialog({
               />
             </FormField>
             <FormField span={6}>
-              {text('dogWeightMinKg', 'Peso do cão a partir de (kg)', {
-                numeric: true,
+              {measure('dogWeightMinKg', 'Peso do cão a partir de', {
+                unit: 'kg',
+                decimals: 1,
                 description: sized
                   ? 'Obrigatório com a opção Tamanho.'
                   : undefined,
               })}
             </FormField>
             <FormField span={6}>
-              {text('dogWeightMaxKg', 'Peso do cão até (kg)', {
-                numeric: true,
+              {measure('dogWeightMaxKg', 'Peso do cão até', {
+                unit: 'kg',
+                decimals: 1,
               })}
             </FormField>
             <FormField span={4}>
-              {text('lengthCm', 'Comprimento (cm)', { numeric: true })}
+              {measure('lengthCm', 'Comprimento', { unit: 'cm', decimals: 1 })}
             </FormField>
             <FormField span={4}>
-              {text('widthCm', 'Largura (cm)', { numeric: true })}
+              {measure('widthCm', 'Largura', { unit: 'cm', decimals: 1 })}
             </FormField>
             <FormField span={4}>
-              {text('heightCm', 'Altura (cm)', { numeric: true })}
+              {measure('heightCm', 'Altura', { unit: 'cm', decimals: 1 })}
             </FormField>
             <FormField span={6}>
-              {text('capacityMl', 'Capacidade (ml)', { numeric: true })}
+              {measure('capacityMl', 'Capacidade', { unit: 'ml' })}
             </FormField>
             <FormField span={6}>
-              {text('shippingWeightG', 'Peso para envio (g)', {
-                numeric: true,
-              })}
+              {measure('shippingWeightG', 'Peso para envio', { unit: 'g' })}
             </FormField>
             <FormField span={4}>
-              {text('boxLengthMm', 'Caixa: comprimento (mm)', {
-                numeric: true,
-              })}
+              {measure('boxLengthMm', 'Caixa: comprimento', { unit: 'mm' })}
             </FormField>
             <FormField span={4}>
-              {text('boxWidthMm', 'Caixa: largura (mm)', { numeric: true })}
+              {measure('boxWidthMm', 'Caixa: largura', { unit: 'mm' })}
             </FormField>
             <FormField span={4}>
-              {text('boxHeightMm', 'Caixa: altura (mm)', { numeric: true })}
+              {measure('boxHeightMm', 'Caixa: altura', { unit: 'mm' })}
             </FormField>
             {hasFit(productType) ? (
               <>
                 <FormField span={6}>
-                  {fit('neckMinCm', 'Pescoço a partir de (cm)')}
+                  {fit('neckMinCm', 'Pescoço a partir de')}
                 </FormField>
                 <FormField span={6}>
-                  {fit('neckMaxCm', 'Pescoço até (cm)')}
+                  {fit('neckMaxCm', 'Pescoço até')}
                 </FormField>
                 <FormField span={6}>
-                  {fit('chestMinCm', 'Tórax a partir de (cm)')}
+                  {fit('chestMinCm', 'Tórax a partir de')}
                 </FormField>
+                <FormField span={6}>{fit('chestMaxCm', 'Tórax até')}</FormField>
                 <FormField span={6}>
-                  {fit('chestMaxCm', 'Tórax até (cm)')}
+                  {fit('backMinCm', 'Dorso a partir de')}
                 </FormField>
-                <FormField span={6}>
-                  {fit('backMinCm', 'Dorso a partir de (cm)')}
-                </FormField>
-                <FormField span={6}>
-                  {fit('backMaxCm', 'Dorso até (cm)')}
-                </FormField>
+                <FormField span={6}>{fit('backMaxCm', 'Dorso até')}</FormField>
               </>
             ) : null}
             <FormField>

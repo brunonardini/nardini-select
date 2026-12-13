@@ -11,6 +11,11 @@ type Props = Omit<ComponentProps<'input'>, 'className'> & {
   description?: string;
   /** Why the field is disabled. Shown only while `disabled` is set. */
   disabledReason?: string;
+  /**
+   * Unit of the value (“cm”), shown inside the input on the right. The
+   * accessible name reads it after the label: “Largura (cm)”.
+   */
+  unit?: string;
   /** Decorative icon displayed inside the input on the left. */
   leadingIcon?: ReactNode;
   /**
@@ -29,6 +34,7 @@ export function TextField({
   error,
   description,
   disabledReason,
+  unit,
   leadingIcon,
   action,
   disabled,
@@ -40,7 +46,15 @@ export function TextField({
       invalid={Boolean(error)}
       disabled={disabled}
     >
-      <Field.Label className="text-field-label">{label}</Field.Label>
+      <Field.Label className="text-field-label">
+        {label}
+        {unit ? (
+          <>
+            {' '}
+            <span className="sr-only">({unit})</span>
+          </>
+        ) : null}
+      </Field.Label>
       <div className="text-field-row">
         <div className="text-field-input">
           {leadingIcon ? (
@@ -53,6 +67,11 @@ export function TextField({
             aria-invalid={error ? true : undefined}
             {...props}
           />
+          {unit ? (
+            <span className="text-field-unit" aria-hidden="true">
+              {unit}
+            </span>
+          ) : null}
         </div>
         {action}
       </div>
