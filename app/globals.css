@@ -1617,6 +1617,13 @@ button.button {
 .text-field-description {
   color: var(--cafe);
 }
+.text-field-description-rich {
+  display: grid;
+}
+.text-field-description-rich ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
 .text-field-error {
   color: var(--error-text);
   font-weight: 650;

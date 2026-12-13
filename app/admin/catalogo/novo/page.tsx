@@ -20,7 +20,7 @@ export default async function NewProductPage() {
       backHref="/admin/catalogo"
       backLabel="Produtos"
       title="Novo produto"
-      lede="Comece com o nome, o tipo, a categoria e a marca. O restante entra na página do produto."
+      lede="Comece com o nome, a marca, a categoria e o tipo. O restante entra na página do produto."
     >
       <NewProductForm
         action={createProductAction}

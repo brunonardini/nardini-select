@@ -93,6 +93,28 @@ describe('SelectField', () => {
     );
   });
 
+  it('describes the trigger with a list', () => {
+    render(
+      <SelectField
+        label="Papel"
+        name="role_id"
+        defaultValue="none"
+        options={options}
+        description={
+          <ul>
+            <li>Estoque vê saldos.</li>
+          </ul>
+        }
+      />,
+    );
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      'Estoque vê saldos.',
+    );
+    expect(
+      screen.getByRole('combobox', { name: 'Papel' }),
+    ).toHaveAccessibleDescription('Estoque vê saldos.');
+  });
+
   it('puts an action beside the trigger', () => {
     render(
       <SelectField

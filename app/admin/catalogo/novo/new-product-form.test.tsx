@@ -54,6 +54,12 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
     expect(
       screen.getByRole('combobox', { name: 'Tipo' }),
     ).toHaveAccessibleDescription(/^O tipo não muda depois do cadastro\./);
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent),
+    ).toContain('Vestível: coleiras, peitorais, guias e roupas.');
+    expect(
+      screen.getAllByRole('combobox').map((field) => field.getAttribute('id')),
+    ).toEqual(['product-brandId', 'product-categoryId', 'product-productType']);
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Nome' }),
       'Bifinho',
@@ -81,6 +87,7 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
     const action = vi.fn<Action>(async () => ({
       ok: false,
       errors: {
+        productType: 'Escolha um tipo.',
         name: 'Informe um nome de até 120 caracteres.',
         brandId: 'Escolha uma marca.',
       },
@@ -97,6 +104,12 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
       'href',
       '#product-brandId',
     );
+    expect(
+      screen
+        .getAllByRole('link')
+        .slice(0, 3)
+        .map((link) => link.textContent),
+    ).toEqual(['Nome', 'Marca', 'Tipo']);
     expect(screen.getByText('Corrija os campos indicados.')).toBeVisible();
     expect(push).not.toHaveBeenCalled();
   });
@@ -179,6 +192,8 @@ describe('NewProductForm', { timeout: 30_000 }, () => {
       screen.getByRole('button', { name: 'Criar rascunho' }),
     );
     expect(await screen.findByText('Tente de novo.')).toBeVisible();
-    expect(screen.queryByRole('list')).toBeNull();
+    for (const name of ['Nome', 'Marca', 'Categoria', 'Tipo']) {
+      expect(screen.queryByRole('link', { name })).toBeNull();
+    }
   });
 });

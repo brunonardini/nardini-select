@@ -80,6 +80,31 @@ export const WithError = meta.story({
   },
 });
 
+/** Help that explains several options reads better as a list. */
+export const WithListDescription = meta.story({
+  args: {
+    description: (
+      <>
+        <p>O papel pode mudar depois.</p>
+        <ul>
+          <li>
+            <strong>Sem papel:</strong> entra no painel, sem abrir nenhuma área.
+          </li>
+          <li>
+            <strong>Estoque:</strong> vê saldos e registra movimentos.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+    await expect(
+      canvas.getByRole('combobox', { name: 'Papel' }),
+    ).toHaveAccessibleDescription(/O papel pode mudar depois/);
+  },
+});
+
 export const DisabledWithReason = meta.story({
   args: {
     disabled: true,

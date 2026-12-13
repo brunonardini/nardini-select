@@ -22,7 +22,13 @@ import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { NAME_MAX } from '@/lib/catalog/logic/product-input';
-import { PRODUCT_TYPES, TYPE_HINT } from '@/lib/catalog/logic/types';
+import {
+  PRODUCT_TYPES,
+  TYPE_EXAMPLES,
+  TYPE_FIXED,
+  TYPE_NOT_SOLD,
+  typeLabel,
+} from '@/lib/catalog/logic/types';
 
 import {
   BrandChoice,
@@ -32,11 +38,12 @@ import {
 } from '../catalog-choice';
 import { enterToNextField } from '@/components/form-actions/enter-to-next';
 
+/** In the order of the form, which the error links follow. */
 const LABELS: Record<string, string> = {
   name: 'Nome',
-  productType: 'Tipo',
-  categoryId: 'Categoria',
   brandId: 'Marca',
+  categoryId: 'Categoria',
+  productType: 'Tipo',
 };
 
 type Props = {
@@ -48,7 +55,7 @@ type Props = {
   brands: BrandOption[];
 };
 
-/** Name, type, category and brand. Saving opens the new draft. */
+/** Name, brand, category and type. Saving opens the new draft. */
 export function NewProductForm({ action, categories, brands }: Props) {
   const [state, dispatch, pending] = useActionState(action, null);
   const router = useRouter();
@@ -78,7 +85,7 @@ export function NewProductForm({ action, categories, brands }: Props) {
   }
 
   const errors = state && !state.ok ? state.errors : {};
-  const fields = Object.keys(errors).filter((key) => key in LABELS);
+  const fields = Object.keys(LABELS).filter((key) => key in errors);
 
   return (
     <form onSubmit={submit} noValidate onKeyDown={enterToNextField}>
@@ -118,17 +125,13 @@ export function NewProductForm({ action, categories, brands }: Props) {
               />
             </FormField>
             <FormField span={6}>
-              <SelectField
-                id="product-productType"
-                label="Tipo"
-                name="productType"
+              <BrandChoice
+                id="product-brandId"
+                name="brandId"
                 defaultValue=""
-                options={PRODUCT_TYPES.map((type) => ({
-                  value: type.key,
-                  label: type.label,
-                }))}
-                description={TYPE_HINT}
-                error={errors.productType}
+                brands={brands}
+                error={errors.brandId}
+                canCreate
               />
             </FormField>
             <FormField span={6}>
@@ -141,14 +144,30 @@ export function NewProductForm({ action, categories, brands }: Props) {
                 canCreate
               />
             </FormField>
-            <FormField span={6}>
-              <BrandChoice
-                id="product-brandId"
-                name="brandId"
+            <FormField>
+              <SelectField
+                id="product-productType"
+                label="Tipo"
+                name="productType"
                 defaultValue=""
-                brands={brands}
-                error={errors.brandId}
-                canCreate
+                options={PRODUCT_TYPES.map((type) => ({
+                  value: type.key,
+                  label: type.label,
+                }))}
+                description={
+                  <>
+                    <p>{TYPE_FIXED}</p>
+                    <ul>
+                      {TYPE_EXAMPLES.map(({ type, text }) => (
+                        <li key={type}>
+                          <strong>{typeLabel(type)}:</strong> {text}
+                        </li>
+                      ))}
+                    </ul>
+                    <p>{TYPE_NOT_SOLD}</p>
+                  </>
+                }
+                error={errors.productType}
               />
             </FormField>
           </FormGrid>

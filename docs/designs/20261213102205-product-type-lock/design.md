@@ -30,7 +30,7 @@ Non-goals: changing the type in any other way, including from “Duplicar produt
 
 ## Type field
 
-**Creation.** “Tipo” stays a select. Its hint starts with “O tipo não muda depois do cadastro.”, followed by the current text about what each type includes.
+**Creation.** “Tipo” stays a select. Its hint starts with “O tipo não muda depois do cadastro.”, followed by a list of what the less obvious types include and the sentence about products the shop does not sell. The field comes last, after “Nome”, “Marca” and “Categoria”, and takes the full width so the list has room.
 
 **Edit page.** “Tipo” becomes a `ReadOnlyField` in the same cell, for every viewer and status, with a hint below it. The hint always starts with “O tipo não muda depois do cadastro.” For a never-active product whose status is draft, and only for a viewer with `catalog.edit`, a second sentence says how to correct it:
 

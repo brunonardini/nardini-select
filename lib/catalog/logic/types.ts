@@ -20,8 +20,18 @@ const PRODUCT_TYPE_KEYS = PRODUCT_TYPES.map((type) => type.key) as [
 /** The type drives the rest of the product, so only creation sets it. */
 export const TYPE_FIXED = 'O tipo não muda depois do cadastro.';
 
-/** Shown under the type field: regulated veterinary products have no type. */
-export const TYPE_HINT = `${TYPE_FIXED} Alimento inclui petiscos e mastigáveis; bem-estar, suplementos e florais; vestível, coleiras, peitorais, guias e roupas; acessório, camas e comedouros; kit, um conjunto de outros produtos com preço próprio. Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.`;
+/** What the less obvious types include, listed under the type field. */
+export const TYPE_EXAMPLES: readonly { type: ProductType; text: string }[] = [
+  { type: 'alimento', text: 'inclui petiscos e mastigáveis.' },
+  { type: 'bem-estar', text: 'suplementos e florais.' },
+  { type: 'vestivel', text: 'coleiras, peitorais, guias e roupas.' },
+  { type: 'acessorio', text: 'camas e comedouros.' },
+  { type: 'kit', text: 'um conjunto de outros produtos, com preço próprio.' },
+];
+
+/** Regulated veterinary products have no type. */
+export const TYPE_NOT_SOLD =
+  'Medicamentos, antiparasitários, vermífugos e dietas terapêuticas não são vendidos.';
 
 export function isProductType(value: string): value is ProductType {
   return PRODUCT_TYPE_KEYS.includes(value as ProductType);
