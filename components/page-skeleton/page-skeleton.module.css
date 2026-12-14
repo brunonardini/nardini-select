@@ -44,6 +44,10 @@
 .row + .row {
   border-top: 1px solid var(--argila);
 }
+/* The space a FormSection keeps above its fields. */
+.form {
+  padding-block: 28px;
+}
 .label {
   width: 40%;
   height: 14px;

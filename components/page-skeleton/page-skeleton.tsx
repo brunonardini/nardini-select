@@ -59,7 +59,7 @@ export function ListingSkeleton({
 export function FormSkeleton() {
   return (
     <Busy>
-      <div aria-hidden="true">
+      <div className={styles.form} aria-hidden="true">
         <FormGrid>
           {slots.map((slot) => (
             <FormField key={slot} span={6}>
