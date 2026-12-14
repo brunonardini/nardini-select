@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { dayStart, nextDay, parseDay } from './sao-paulo';
+import {
+  dayStart,
+  formatDay,
+  nextDay,
+  parseDay,
+  saoPauloDay,
+} from './sao-paulo';
 
 describe('parseDay', () => {
   it('accepts real days only', () => {
@@ -28,5 +34,22 @@ describe('dayStart', () => {
     expect(dayStart('2018-11-04')).toBe('2018-11-04T03:00:00.000Z');
     expect(dayStart('2018-02-18')).toBe('2018-02-18T03:00:00.000Z');
     expect(dayStart('2018-12-01')).toBe('2018-12-01T02:00:00.000Z');
+  });
+});
+
+describe('saoPauloDay', () => {
+  it('changes at midnight in São Paulo, not in UTC', () => {
+    expect(saoPauloDay(new Date('2026-12-13T02:59:59.999Z'))).toBe(
+      '2026-12-12',
+    );
+    expect(saoPauloDay(new Date('2026-12-13T03:00:00.000Z'))).toBe(
+      '2026-12-13',
+    );
+  });
+});
+
+describe('formatDay', () => {
+  it('writes the day in pt-BR', () => {
+    expect(formatDay('2026-12-03')).toBe('03/12/2026');
   });
 });

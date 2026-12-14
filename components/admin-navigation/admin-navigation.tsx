@@ -29,53 +29,91 @@ type Destination = {
   icon: ComponentProps<typeof Icon>['name'];
 };
 
+/** A destination shown to whoever may open its area. */
+type GuardedDestination = Destination & { area: AdminArea };
+
 const home: Destination = { href: '/admin', label: 'Início', icon: 'home' };
 
-/** Destinations in collapsible groups, each shown to whoever may open it. */
-const groups = [
+/** Destinations in collapsible groups. A group without any is hidden. */
+const groups: readonly {
+  key: string;
+  label: string;
+  links: readonly GuardedDestination[];
+}[] = [
   {
     key: 'catalog',
     label: 'Catálogo',
-    area: 'catalog',
     links: [
-      { href: '/admin/catalogo', label: 'Produtos', icon: 'catalog' },
+      {
+        href: '/admin/catalogo',
+        label: 'Produtos',
+        icon: 'catalog',
+        area: 'catalog',
+      },
       {
         href: '/admin/catalogo/categorias',
         label: 'Categorias',
         icon: 'category',
+        area: 'catalog',
       },
-      { href: '/admin/catalogo/marcas', label: 'Marcas', icon: 'brand' },
+      {
+        href: '/admin/catalogo/marcas',
+        label: 'Marcas',
+        icon: 'brand',
+        area: 'catalog',
+      },
     ],
   },
   {
     key: 'inventory',
     label: 'Estoque',
-    area: 'inventory',
     links: [
-      { href: '/admin/estoque', label: 'Saldos', icon: 'stock' },
+      {
+        href: '/admin/estoque',
+        label: 'Saldos',
+        icon: 'stock',
+        area: 'inventory',
+      },
       {
         href: '/admin/estoque/movimentos',
         label: 'Movimentos',
         icon: 'movement',
+        area: 'inventory',
+      },
+      {
+        href: '/admin/compras',
+        label: 'Compras',
+        icon: 'purchase',
+        area: 'purchasing',
+      },
+      {
+        href: '/admin/compras/fornecedores',
+        label: 'Fornecedores',
+        icon: 'supplier',
+        area: 'purchasing',
       },
     ],
   },
   {
     key: 'admin',
     label: 'Administração',
-    area: 'admin',
     links: [
-      { href: '/admin/usuarios', label: 'Usuários', icon: 'users' },
-      { href: '/admin/papeis', label: 'Papéis', icon: 'roles' },
-      { href: '/admin/auditoria', label: 'Auditoria', icon: 'history' },
+      {
+        href: '/admin/usuarios',
+        label: 'Usuários',
+        icon: 'users',
+        area: 'admin',
+      },
+      { href: '/admin/papeis', label: 'Papéis', icon: 'roles', area: 'admin' },
+      {
+        href: '/admin/auditoria',
+        label: 'Auditoria',
+        icon: 'history',
+        area: 'admin',
+      },
     ],
   },
-] as const satisfies readonly {
-  key: string;
-  label: string;
-  area: AdminArea;
-  links: readonly Destination[];
-}[];
+];
 
 /** The destination whose address is the longest prefix of the page. */
 function currentHref(
@@ -90,7 +128,7 @@ function currentHref(
 type Props = {
   pathname: string;
   access: 'administrator' | 'staff' | 'pending' | 'terms';
-  /** The areas the person may open. Each shows its group of links. */
+  /** The areas the person may open. Each shows its links. */
   areas?: readonly AdminArea[];
   name: string | null;
   /** Same-origin avatar route. Omitted when the person has no photo. */
@@ -112,7 +150,12 @@ function Links({
   compact?: boolean;
   onSelect?: () => void;
 }) {
-  const shown = groups.filter(({ area }) => areas.includes(area));
+  const shown = groups
+    .map((group) => ({
+      ...group,
+      links: group.links.filter(({ area }) => areas.includes(area)),
+    }))
+    .filter(({ links }) => links.length > 0);
   const current = currentHref(pathname, [
     home.href,
     ...shown.flatMap((group) => group.links.map((link) => link.href)),

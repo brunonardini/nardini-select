@@ -43,6 +43,34 @@ describe('PriceField', () => {
     expect(submitted(screen.getByTestId('form'))).toBe('');
   });
 
+  it('raises a typed zero to one centavo unless zero is allowed', async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(
+      <PriceField label="Custo" name="cost" onValueChange={onValueChange} />,
+    );
+    const input = screen.getByRole('textbox', { name: 'Custo' });
+    await userEvent.type(input, '0');
+    await userEvent.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(1);
+    rerender(
+      <PriceField
+        label="Custo"
+        name="cost"
+        onValueChange={onValueChange}
+        minCents={0}
+        maxCents={20_000_000}
+      />,
+    );
+    await userEvent.clear(input);
+    await userEvent.type(input, '0');
+    await userEvent.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(0);
+    await userEvent.clear(input);
+    await userEvent.type(input, '150000');
+    await userEvent.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(15_000_000);
+  });
+
   it('follows a controlled value', () => {
     const { rerender } = render(
       <PriceField label="Preço" name="price_cents" value={500} />,

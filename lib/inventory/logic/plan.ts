@@ -6,7 +6,7 @@ import {
 } from './reasons';
 
 const BALANCE_MAX = 1_000_000;
-const BALANCE_MAX_TEXT = '1.000.000 de unidades';
+export const BALANCE_MAX_TEXT = '1.000.000 de unidades';
 
 /** One movement to write. A reversal points at the movement it cancels. */
 export type LedgerLine = {
@@ -17,6 +17,8 @@ export type LedgerLine = {
   reason: MovementReason;
   note: string | null;
   reversedMovementId: string | null;
+  /** The purchase that was received or cancelled. */
+  purchaseId: string | null;
 };
 
 export type StoredMovement = {
@@ -161,6 +163,7 @@ export function planReversal(
       reason: 'estorno',
       note: null,
       reversedMovementId: target.id,
+      purchaseId: null,
     },
   };
 }

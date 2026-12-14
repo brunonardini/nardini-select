@@ -52,6 +52,18 @@ const inventoryIo = {
     'Only lib/inventory and the admin pages import inventory io. Export a function from lib/inventory/public.ts for other modules.',
 };
 
+const purchasingIo = {
+  group: ['@/lib/purchasing/io', '@/lib/purchasing/io/**'],
+  message:
+    'Only lib/purchasing and the admin pages import purchasing io. Export a function from lib/purchasing/public.ts for other modules.',
+};
+
+// Purchases write to the ledger; the ledger knows nothing about them.
+const inventoryDependents = {
+  regex: '^@/lib/purchasing(/.*)?$',
+  message: 'Inventory does not import purchasing, which depends on it.',
+};
+
 // Stock and purchases depend on the catalog, never the other way around.
 const catalogDependents = {
   regex: '^@/lib/(inventory|purchasing)(/.*)?$',
@@ -132,11 +144,52 @@ const eslintConfig = defineConfig([
   },
   {
     files: ['lib/**/io/**/*.{ts,tsx}'],
-    ignores: ['lib/auth/io/**', 'lib/catalog/io/**', 'lib/inventory/io/**'],
+    ignores: [
+      'lib/auth/io/**',
+      'lib/catalog/io/**',
+      'lib/inventory/io/**',
+      'lib/purchasing/io/**',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [betterAuth, testSession, catalogIo, inventoryIo] },
+        {
+          patterns: [
+            betterAuth,
+            testSession,
+            catalogIo,
+            inventoryIo,
+            purchasingIo,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['lib/inventory/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [databaseIo, betterAuth, testSession, inventoryDependents],
+        },
+      ],
+    },
+  },
+  {
+    files: ['lib/inventory/logic/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            databaseIo,
+            betterAuth,
+            testSession,
+            logicIo,
+            inventoryDependents,
+          ],
+        },
       ],
     },
   },
@@ -145,7 +198,18 @@ const eslintConfig = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [betterAuth, testSession, catalogIo] },
+        {
+          patterns: [betterAuth, testSession, catalogIo, inventoryDependents],
+        },
+      ],
+    },
+  },
+  {
+    files: ['lib/purchasing/io/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [betterAuth, testSession, catalogIo, inventoryIo] },
       ],
     },
   },
@@ -163,7 +227,7 @@ const eslintConfig = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [testSession, catalogIo, inventoryIo] },
+        { patterns: [testSession, catalogIo, inventoryIo, purchasingIo] },
       ],
     },
   },

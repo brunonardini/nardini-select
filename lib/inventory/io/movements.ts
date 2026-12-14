@@ -22,6 +22,7 @@ import {
   reversalMessage,
 } from '@/lib/inventory/logic/plan';
 import type { TimeCursor } from '@/lib/pagination/logic/cursor';
+import { can } from '@/lib/permissions/logic/check';
 import { displayNames } from '@/lib/users/public';
 
 import { recordMovements } from './ledger';
@@ -47,6 +48,7 @@ export async function recordMovement(
         reason: checked.reason,
         note: checked.note,
         reversedMovementId: null,
+        purchaseId: null,
       },
     ],
     refuse: (refusal): InventoryResult => ({
@@ -113,6 +115,8 @@ export type MovementItem = {
   note: string | null;
   /** Whether a later movement cancelled this one. */
   reversed: boolean;
+  /** Null also when the viewer may not open purchases. */
+  purchaseId: string | null;
   /** Null when the person was removed. */
   author: string | null;
   createdAt: string;
@@ -123,7 +127,7 @@ export async function listMovements(
   ctx: AuthorizedContext,
   query: MovementQuery,
 ): Promise<{ items: MovementItem[]; next: TimeCursor | null }> {
-  void ctx;
+  const seesPurchases = can(ctx.viewer, 'purchasing.view');
   const { filters, range, cursor } = query;
   if (!range) return { items: [], next: null };
   const db = await getDatabase();
@@ -142,6 +146,7 @@ export async function listMovements(
       'movement.reason',
       'movement.note',
       'movement.author_id',
+      'movement.purchase_id',
       'movement.created_at',
       'reversal.id as reversal_id',
     ])
@@ -194,6 +199,7 @@ export async function listMovements(
       reason: row.reason,
       note: row.note,
       reversed: row.reversal_id !== null,
+      purchaseId: seesPurchases ? row.purchase_id : null,
       author: (row.author_id && authors.get(row.author_id)) || null,
       createdAt: row.created_at,
     })),

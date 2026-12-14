@@ -31,6 +31,7 @@ const MOVEMENT_REASONS = [
     manual: ['exit'],
   },
   { key: 'outro', label: 'Outro', manual: ['entry', 'exit'] },
+  { key: 'compra', label: 'Compra', manual: [] },
   { key: 'estorno', label: 'Estorno', manual: [] },
 ] as const satisfies readonly ReasonDefinition[];
 

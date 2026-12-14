@@ -92,7 +92,7 @@ footer in this description isn't part of the commit.
 
 - [ ] Migrations are forward-only and safe for the previous release (expand/contract), and `db/schema.d.ts` was regenerated
 - [ ] New private entry points are listed in the guard route table
-- [ ] A module reads another module's tables only through functions the owner exports in `lib/<module>/public.ts` (ESLint checks the catalog and inventory boundaries)
+- [ ] A module reads another module's tables only through functions the owner exports in `lib/<module>/public.ts` (ESLint checks the catalog, inventory and purchasing boundaries)
 - [ ] Stock changes only through `recordMovements`, and `npm run db:grants` still proves `stock_movements` is append-only
 - [ ] New audit actions include their metadata schema
 - [ ] Personal-data changes are reflected in `docs/privacy/backoffice-data-inventory.md`

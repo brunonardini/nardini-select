@@ -17,6 +17,7 @@ import {
   runToken,
 } from './fixtures/catalog';
 import { addEntries } from './fixtures/inventory';
+import { createPurchase, createSupplier } from './fixtures/purchasing';
 
 // WCAG 2.2 level A and AA, plus axe best practices.
 const tags = [
@@ -35,8 +36,10 @@ const tags = [
 // the rule still checks the rest of the page. Same in .storybook/preview.tsx.
 const baseUiFocusGuards = '[data-base-ui-focus-guard]';
 
-async function scan(page: Page) {
+/** Scans the page, or only the part of it that `part` selects. */
+async function scan(page: Page, part = 'html') {
   const results = await new AxeBuilder({ page })
+    .include(part)
     .withTags(tags)
     .exclude(baseUiFocusGuards)
     .analyze();
@@ -602,6 +605,109 @@ test('the stock pages and their dialogs have no detectable violations', async ({
     await page.goto('/admin/estoque/movimentos?de=2026-01-02&ate=2026-01-01');
     await expect(page.getByText('Período inválido')).toBeVisible();
     expect(await scan(page)).toEqual([]);
+  } finally {
+    await setRole(admin, ATENDIMENTO_ROLE_ID);
+  }
+});
+
+test('the purchasing pages have no detectable violations', async ({ page }) => {
+  test.setTimeout(90_000);
+  const admin = slotUser(test.info().parallelIndex, 'approved');
+  await setTerms(admin, 'current');
+  await setRole(admin, ADMIN_ROLE_ID);
+  const settled = async (name: string) => {
+    await expect(page.getByRole('dialog', { name })).toHaveCSS('opacity', '1');
+    expect(await scan(page)).toEqual([]);
+  };
+  const close = async (name: string) => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name })).toHaveCount(0);
+  };
+  try {
+    await page.context().addCookies([await sessionCookie(admin)]);
+    const token = runToken(test.info().parallelIndex);
+    const product = await createCompleteProduct(token);
+    const variant = await firstVariant(product.productId);
+    const supplier = await createSupplier(token);
+    const id = await createPurchase(supplier.id, [
+      { variantId: variant.id, quantity: 2 },
+    ]);
+
+    await page.goto(`/admin/compras?fornecedor=${supplier.id}`);
+    expect(await scan(page)).toEqual([]);
+    for (const [name, title] of [
+      ['Filtros (1)', 'Filtrar compras'],
+      ['Ordenar', 'Ordenar compras'],
+    ] as const) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await settled(title);
+      await close(title);
+    }
+    for (const command of ['Duplicar compra', 'Excluir rascunho']) {
+      await page
+        .getByRole('button', { name: `Ações de ${supplier.name}` })
+        .click();
+      await page.getByRole('menuitem', { name: command }).click();
+      await settled(command);
+      await close(command);
+    }
+    await page.goto(`/admin/compras?fornecedor=${supplier.id}&estado=recebida`);
+    await expect(page.getByText(/^Não encontramos compras/)).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+
+    await page.goto('/admin/compras/nova');
+    await page.getByRole('button', { name: 'Salvar rascunho' }).click();
+    await expect(
+      page.getByRole('link', { name: 'Item 1: Produto' }),
+    ).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('combobox', { name: 'Produto' }).fill(token);
+    const options = page.getByRole('region', { name: 'Opções de Produto' });
+    await expect(options.getByRole('option')).toHaveCount(1);
+    await expect(options).toHaveCSS('opacity', '1');
+    // Base UI hides the rest of the page from assistive technology while
+    // the list is open, and closes it when focus leaves the input, so only
+    // the list is scanned here. The page itself was scanned above.
+    expect(await scan(page, '.combobox-popup')).toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Novo fornecedor' }).click();
+    await settled('Novo fornecedor');
+
+    // The saved draft, then the received and the cancelled purchase.
+    await page.goto(`/admin/compras/${id}`);
+    expect(await scan(page)).toEqual([]);
+    await page.goto(`/admin/compras/${id}/receber`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('checkbox', { name: product.name }).check();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Receber', exact: true }).click();
+    await settled('Receber compra');
+    await page
+      .getByRole('dialog', { name: 'Receber compra' })
+      .getByRole('button', { name: 'Receber compra' })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/compras$/);
+    await page.goto(`/admin/compras/${id}`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Cancelar compra' }).click();
+    await settled('Cancelar compra');
+    await page
+      .getByRole('dialog', { name: 'Cancelar compra' })
+      .getByRole('button', { name: 'Cancelar compra' })
+      .click();
+    await expect(page.getByText(/^Cancelada em/)).toBeVisible();
+    await page.reload();
+    expect(await scan(page)).toEqual([]);
+
+    await page.goto('/admin/compras/fornecedores');
+    expect(await scan(page)).toEqual([]);
+    await createSupplier(`${token}x`);
+    await page.reload();
+    await page
+      .getByRole('button', { name: `Ações de ${supplier.name}x` })
+      .click();
+    await page.getByRole('menuitem', { name: 'Excluir' }).click();
+    await settled('Excluir fornecedor');
   } finally {
     await setRole(admin, ATENDIMENTO_ROLE_ID);
   }

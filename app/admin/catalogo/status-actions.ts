@@ -7,7 +7,8 @@ import { withAction } from '@/lib/auth/io/guard';
 import type { CatalogResult } from '@/lib/catalog/io/shared';
 import { changeProductStatus } from '@/lib/catalog/io/status';
 import type { StatusAction } from '@/lib/catalog/logic/status';
-import { hasMovements } from '@/lib/inventory/io/movements';
+
+import { variantsInUse } from './variants-in-use';
 
 const LISTING = '/admin/catalogo';
 const PUBLISH = { allow: ['active'], permission: 'catalog.publish' } as const;
@@ -33,7 +34,7 @@ function statusAction(name: string, action: StatusAction) {
           ctx,
           trx,
           { ...values, action, now: new Date() },
-          hasMovements,
+          variantsInUse,
         ),
     )(parsed);
     if (result.ok) {

@@ -1,0 +1,89 @@
+.receipt {
+  margin-bottom: 32px;
+}
+.receipt > section {
+  display: grid;
+  gap: 16px;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 700;
+}
+.events {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.totals {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.totals div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.totals dt,
+.totals dd {
+  margin: 0;
+}
+.totals .total {
+  padding-top: 8px;
+  border-top: 1px solid var(--argila);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.checkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.checkBar p {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.checkList {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--argila);
+  border-radius: 10px;
+  list-style: none;
+}
+.checkList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 8px 16px;
+}
+.checkList li + li {
+  border-top: 1px solid var(--argila);
+}
+/* The whole name is the target, which helps on a phone. */
+.checkItem {
+  flex: 1 1 260px;
+  min-height: 44px;
+}
+.checkQuantity {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}

@@ -12,6 +12,9 @@ describe('StatusText', () => {
     'Anonimizado',
     'Ativa',
     'Inativa',
+    'Rascunho',
+    'Recebida',
+    'Cancelada',
   ])('writes the %s state next to a hidden marker', (state) => {
     const { container } = render(<StatusText state={state} />);
     expect(screen.getByText(state)).toBeInTheDocument();

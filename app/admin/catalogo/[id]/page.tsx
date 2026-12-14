@@ -8,6 +8,7 @@ import { listComponentChoices } from '@/lib/catalog/io/kits';
 import { getProduct } from '@/lib/catalog/io/products';
 import { statusLabel } from '@/lib/catalog/logic/types';
 import { variantsHaveMovements } from '@/lib/inventory/io/movements';
+import { variantsHavePurchases } from '@/lib/purchasing/io/purchases';
 import { isUuid } from '@/lib/users/logic/rules';
 import { can } from '@/lib/permissions/logic/check';
 
@@ -35,12 +36,11 @@ export default async function ProductPage({
       ? await listComponentChoices(ctx)
       : [];
   // Only a draft that was never active can be deleted or, in use, archived.
+  const variantIds = product.variants.map((variant) => variant.id);
   const inUse =
     product.status === 'draft' && !product.activatedAt
-      ? await variantsHaveMovements(
-          ctx,
-          product.variants.map((variant) => variant.id),
-        )
+      ? (await variantsHaveMovements(ctx, variantIds)) ||
+        (await variantsHavePurchases(ctx, variantIds))
       : false;
   const canPublish = can(ctx.viewer, 'catalog.publish');
 

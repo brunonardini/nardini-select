@@ -42,6 +42,7 @@ describe('movement reasons', () => {
       MOVEMENT_REASON_KEYS,
     );
     expect(MOVEMENT_REASON_KEYS).toContain('estorno');
+    expect(MOVEMENT_REASON_KEYS).toContain('compra');
   });
 
   it('knows which reasons exist and which staff can use', () => {
@@ -50,6 +51,7 @@ describe('movement reasons', () => {
     expect(isManualReason('perda', 'exit')).toBe(true);
     expect(isManualReason('perda', 'entry')).toBe(false);
     expect(isManualReason('estorno', 'entry')).toBe(false);
+    expect(isManualReason('compra', 'entry')).toBe(false);
     expect(isManualReason('nope', 'entry')).toBe(false);
   });
 

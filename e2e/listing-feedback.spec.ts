@@ -60,6 +60,12 @@ for (const [name, route, action, isLink] of [
     true,
   ],
   [
+    'purchases',
+    '/admin/compras?fornecedor=a1d10000-0000-4000-8000-0000000000ff',
+    'Limpar filtros',
+    false,
+  ],
+  [
     'audit',
     '/admin/auditoria?de=2020-01-01&ate=2020-01-02',
     'Limpar filtros',

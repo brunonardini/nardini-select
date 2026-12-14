@@ -12,6 +12,14 @@ const uuid = z
 
 const empty = z.object({}).strict();
 
+/** Size of a purchase that moved stock. */
+const counts = z
+  .object({
+    item_count: z.number().int().positive(),
+    unit_count: z.number().int().positive(),
+  })
+  .strict();
+
 const productStatus = z.enum(['draft', 'active', 'archived']);
 
 const permissionKey = z.enum(
@@ -294,6 +302,54 @@ export const auditCatalog = {
     metadata: z
       .object({ movement_id: uuid, reversed_movement_id: uuid })
       .strict(),
+  },
+  'purchasing.purchase_created': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: empty,
+  },
+  'purchasing.purchase_updated': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: empty,
+  },
+  'purchasing.purchase_deleted': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: empty,
+  },
+  'purchasing.purchase_duplicated': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: z.object({ source_id: uuid }).strict(),
+  },
+  'purchasing.purchase_received': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: counts,
+  },
+  'purchasing.purchase_cancelled': {
+    actor: 'user',
+    entity: 'purchase',
+    version: 1,
+    metadata: counts,
+  },
+  'purchasing.supplier_saved': {
+    actor: 'user',
+    entity: 'supplier',
+    version: 1,
+    metadata: empty,
+  },
+  'purchasing.supplier_deleted': {
+    actor: 'user',
+    entity: 'supplier',
+    version: 1,
+    metadata: empty,
   },
 } as const;
 

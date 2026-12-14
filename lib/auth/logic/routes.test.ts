@@ -66,6 +66,23 @@ describe('route table', () => {
     });
   });
 
+  it('opens purchases and suppliers with the purchasing keys only', () => {
+    const permissions = Object.fromEntries(
+      guardedRoutes
+        .filter((route) => route.file.startsWith('app/admin/compras/'))
+        .map((route) => [route.file, route.permission]),
+    );
+    expect(permissions).toEqual({
+      'app/admin/compras/page.tsx': 'purchasing.view',
+      'app/admin/compras/[id]/page.tsx': 'purchasing.view',
+      'app/admin/compras/nova/page.tsx': 'purchasing.edit',
+      'app/admin/compras/[id]/receber/page.tsx': 'purchasing.edit',
+      'app/admin/compras/actions.ts': 'purchasing.edit',
+      'app/admin/compras/fornecedores/page.tsx': 'purchasing.view',
+      'app/admin/compras/fornecedores/actions.ts': 'purchasing.edit',
+    });
+  });
+
   it('does not list the acceptance page as public', () => {
     expect(publicAdminFiles).not.toContain('app/admin/termos/aceitar/page.tsx');
     expect(publicAdminFiles).toContain('app/admin/entrar/page.tsx');

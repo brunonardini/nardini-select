@@ -50,6 +50,12 @@ function movement(metadata: Record<string, unknown>): string {
   return `registrou uma ${kind} de ${unitsText(Math.abs(quantity))} no estoque: ${reasonLabel(label(reason))}`;
 }
 
+function purchaseUnits(metadata: Record<string, unknown>): string {
+  return typeof metadata.unit_count === 'number'
+    ? ` de ${unitsText(metadata.unit_count)}`
+    : '';
+}
+
 function roleLabel(value: unknown): string {
   return typeof value === 'string' && value.trim() ? value : 'sem papel';
 }
@@ -138,6 +144,22 @@ export function renderAudit(
       return movement(metadata);
     case 'inventory.movement_reversed':
       return 'estornou um movimento de estoque';
+    case 'purchasing.purchase_created':
+      return 'criou um rascunho de compra';
+    case 'purchasing.purchase_updated':
+      return 'alterou um rascunho de compra';
+    case 'purchasing.purchase_deleted':
+      return 'excluiu um rascunho de compra';
+    case 'purchasing.purchase_duplicated':
+      return 'duplicou uma compra';
+    case 'purchasing.purchase_received':
+      return `recebeu uma compra${purchaseUnits(metadata)}`;
+    case 'purchasing.purchase_cancelled':
+      return `cancelou uma compra recebida${purchaseUnits(metadata)}`;
+    case 'purchasing.supplier_saved':
+      return 'salvou um fornecedor';
+    case 'purchasing.supplier_deleted':
+      return 'excluiu um fornecedor';
   }
 }
 
