@@ -15,8 +15,8 @@ import { NavigationContext, type Navigation } from './navigation-context';
 import styles from './navigation-progress.module.css';
 
 /** Below this, a navigation feels immediate and the bar would only flash. */
-export const BAR_DELAY_MS = 100;
-export const ANNOUNCE_DELAY_MS = 1000;
+const BAR_DELAY_MS = 100;
+const ANNOUNCE_DELAY_MS = 1000;
 
 /** Renders its children once it has been mounted for a while. */
 function After({ ms, children }: { ms: number; children: ReactNode }) {
