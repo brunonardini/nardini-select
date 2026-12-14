@@ -6,6 +6,7 @@ import {
   purchaseHref,
   purchaseResultText,
   purchasesHref,
+  receivePurchaseHref,
 } from './list-query';
 
 const ID = 'a1d10000-0000-4000-8000-000000000010';
@@ -52,6 +53,7 @@ describe('purchase query', () => {
 
   it('writes the address of a purchase and the result count', () => {
     expect(purchaseHref(ID)).toBe(`/admin/compras/${ID}`);
+    expect(receivePurchaseHref(ID)).toBe(`/admin/compras/${ID}/receber`);
     expect([0, 1, 2].map(purchaseResultText)).toEqual([
       'Nenhum resultado',
       '1 compra encontrada',

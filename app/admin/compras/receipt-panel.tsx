@@ -12,45 +12,24 @@ import { LocalDateTime } from '@/components/local-date-time/local-date-time';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
+import { receivePurchaseHref } from '@/lib/purchasing/logic/list-query';
 import { purchaseStatusLabel } from '@/lib/purchasing/logic/status';
-import { cancelWarning, receiveWarning } from '@/lib/purchasing/logic/stock';
+import { cancelWarning } from '@/lib/purchasing/logic/stock';
 import { purchaseTotals } from '@/lib/purchasing/logic/totals';
 
-import { cancelPurchaseAction, receivePurchaseAction } from './actions';
+import { cancelPurchaseAction } from './actions';
 import styles from './purchases.module.css';
 
-const COPY = {
-  receive: {
-    run: receivePurchaseAction,
-    label: 'Receber compra',
-    loading: 'Recebendo…',
-    warning: receiveWarning,
-    done: 'Compra recebida',
-    failed: 'A compra não foi recebida.',
-  },
-  cancel: {
-    run: cancelPurchaseAction,
-    label: 'Cancelar compra',
-    loading: 'Cancelando…',
-    warning: cancelWarning,
-    done: 'Compra cancelada',
-    failed: 'A compra não foi cancelada.',
-  },
-};
-
 /**
- * Where a saved purchase stands, and the button that moves it on. The
- * version is the one the open page shows, so a purchase someone else
- * changed is never received unseen.
+ * Where a saved purchase stands. A draft leads to the screen where the
+ * goods are checked and received; a received purchase is cancelled here.
  */
 export function ReceiptPanel({
   purchase,
-  version,
   dirty = false,
   canEdit,
 }: {
   purchase: PurchaseDetail;
-  version: number;
   /** Whether the form has changes that were not saved. */
   dirty?: boolean;
   canEdit: boolean;
@@ -60,23 +39,19 @@ export function ReceiptPanel({
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const copy =
-    purchase.status === 'draft'
-      ? COPY.receive
-      : purchase.status === 'received'
-        ? COPY.cancel
-        : null;
-  const { units } = purchaseTotals(purchase);
 
-  async function run(chosen: NonNullable<typeof copy>) {
+  async function cancel() {
     setPending(true);
     setError(null);
     try {
-      const result = await chosen.run({ id: purchase.id, version });
+      const result = await cancelPurchaseAction({
+        id: purchase.id,
+        version: purchase.version,
+      });
       if (result.ok) {
         notice({
           variant: 'success',
-          title: chosen.done,
+          title: 'Compra cancelada',
           description: 'O estoque foi atualizado.',
         });
       } else {
@@ -102,8 +77,12 @@ export function ReceiptPanel({
         title="Recebimento"
         description="Receber uma compra dá entrada de todos os itens no estoque de uma vez."
       >
-        {error && copy ? (
-          <Alert variant="danger" icon="error" title={copy.failed}>
+        {error ? (
+          <Alert
+            variant="danger"
+            icon="error"
+            title="A compra não foi cancelada."
+          >
             {error}
           </Alert>
         ) : null}
@@ -120,20 +99,36 @@ export function ReceiptPanel({
             ) : null,
           )}
         </ul>
-        {canEdit && copy ? (
+        {canEdit && purchase.status === 'draft' ? (
+          <div>
+            {dirty ? (
+              <Button
+                type="button"
+                leadingIcon={<Icon name="check" />}
+                disabled
+              >
+                Receber compra
+              </Button>
+            ) : (
+              <Button
+                href={receivePurchaseHref(purchase.id)}
+                leadingIcon={<Icon name="check" />}
+              >
+                Receber compra
+              </Button>
+            )}
+          </div>
+        ) : null}
+        {canEdit && purchase.status === 'received' ? (
           <div>
             <Button
               type="button"
-              variant={purchase.status === 'draft' ? 'primary' : 'outline'}
-              leadingIcon={
-                purchase.status === 'draft' ? <Icon name="check" /> : undefined
-              }
-              disabled={dirty || pending}
+              variant="outline"
               loading={pending}
-              loadingLabel={copy.loading}
+              loadingLabel="Cancelando…"
               onClick={() => setConfirming(true)}
             >
-              {copy.label}
+              Cancelar compra
             </Button>
           </div>
         ) : null}
@@ -141,18 +136,21 @@ export function ReceiptPanel({
           <p className={styles.hint}>Salve o rascunho antes de receber.</p>
         ) : null}
       </FormSection>
-      {confirming && copy ? (
+      {confirming ? (
         <ConfirmDialog
           open
           onOpenChange={() => setConfirming(false)}
-          label={copy.label}
-          title={copy.label}
-          description={copy.warning(units, purchase.items.length)}
-          confirmLabel={copy.label}
+          label="Cancelar compra"
+          title="Cancelar compra"
+          description={cancelWarning(
+            purchaseTotals(purchase).units,
+            purchase.items.length,
+          )}
+          confirmLabel="Cancelar compra"
           fields={{}}
           action={() => {
             setConfirming(false);
-            return run(copy);
+            return cancel();
           }}
         />
       ) : null}

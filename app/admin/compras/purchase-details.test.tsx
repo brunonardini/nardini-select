@@ -5,18 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/toast/toast';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
 
-import { cancelPurchaseAction, receivePurchaseAction } from './actions';
+import { cancelPurchaseAction } from './actions';
 import { draft } from './fixtures';
 import { PurchaseDetails } from './purchase-details';
 
 const refresh = vi.fn();
 const router = { refresh };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('./actions', () => ({
-  receivePurchaseAction: vi.fn(),
-  cancelPurchaseAction: vi.fn(),
-}));
-const receive = vi.mocked(receivePurchaseAction);
+vi.mock('./actions', () => ({ cancelPurchaseAction: vi.fn() }));
 const cancel = vi.mocked(cancelPurchaseAction);
 
 const received: PurchaseDetail = {
@@ -86,15 +82,15 @@ describe('PurchaseDetails', () => {
     expect(await screen.findByText('Tente novamente.')).toBeVisible();
   });
 
-  it('receives a draft, and reports a failure', async () => {
-    receive.mockRejectedValueOnce(new Error('offline'));
+  it('reports a failure, and sends a draft to the check screen', async () => {
+    cancel.mockRejectedValueOnce(new Error('offline'));
+    renderDetails(received);
+    await confirm('Cancelar compra');
+    expect(await screen.findByText('Tente novamente.')).toBeVisible();
     renderDetails(draft);
-    await confirm('Receber compra');
-    expect(await screen.findByText('A compra não foi recebida.')).toBeVisible();
-    receive.mockResolvedValueOnce({ ok: true });
-    await confirm('Receber compra');
-    expect(receive).toHaveBeenLastCalledWith({ id: 'p1', version: 2 });
-    expect(await screen.findByText('Compra recebida')).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: 'Receber compra' }),
+    ).toHaveAttribute('href', '/admin/compras/p1/receber');
   });
 
   it('offers nothing on a cancelled purchase', () => {

@@ -643,11 +643,7 @@ test('the purchasing pages have no detectable violations', async ({ page }) => {
       await settled(title);
       await close(title);
     }
-    for (const command of [
-      'Receber compra',
-      'Duplicar compra',
-      'Excluir rascunho',
-    ]) {
+    for (const command of ['Duplicar compra', 'Excluir rascunho']) {
       await page
         .getByRole('button', { name: `Ações de ${supplier.name}` })
         .click();
@@ -680,20 +676,28 @@ test('the purchasing pages have no detectable violations', async ({ page }) => {
     // The saved draft, then the received and the cancelled purchase.
     await page.goto(`/admin/compras/${id}`);
     expect(await scan(page)).toEqual([]);
-    for (const [command, done] of [
-      ['Receber compra', /^Recebida em/],
-      ['Cancelar compra', /^Cancelada em/],
-    ] as const) {
-      await page.getByRole('button', { name: command }).click();
-      await settled(command);
-      await page
-        .getByRole('dialog', { name: command })
-        .getByRole('button', { name: command })
-        .click();
-      await expect(page.getByText(done)).toBeVisible();
-      await page.reload();
-      expect(await scan(page)).toEqual([]);
-    }
+    await page.goto(`/admin/compras/${id}/receber`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('checkbox', { name: product.name }).check();
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Receber', exact: true }).click();
+    await settled('Receber compra');
+    await page
+      .getByRole('dialog', { name: 'Receber compra' })
+      .getByRole('button', { name: 'Receber compra' })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/compras$/);
+    await page.goto(`/admin/compras/${id}`);
+    expect(await scan(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Cancelar compra' }).click();
+    await settled('Cancelar compra');
+    await page
+      .getByRole('dialog', { name: 'Cancelar compra' })
+      .getByRole('button', { name: 'Cancelar compra' })
+      .click();
+    await expect(page.getByText(/^Cancelada em/)).toBeVisible();
+    await page.reload();
+    expect(await scan(page)).toEqual([]);
 
     await page.goto('/admin/compras/fornecedores');
     expect(await scan(page)).toEqual([]);

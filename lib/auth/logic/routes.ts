@@ -98,6 +98,10 @@ export const guardedRoutes: readonly GuardedRoute[] = [
   ...permissionRoute('app/admin/compras/page.tsx', 'purchasing.view'),
   ...permissionRoute('app/admin/compras/[id]/page.tsx', 'purchasing.view'),
   ...permissionRoute('app/admin/compras/nova/page.tsx', 'purchasing.edit'),
+  ...permissionRoute(
+    'app/admin/compras/[id]/receber/page.tsx',
+    'purchasing.edit',
+  ),
   ...permissionRoute('app/admin/compras/actions.ts', 'purchasing.edit'),
   ...permissionRoute(
     'app/admin/compras/fornecedores/page.tsx',

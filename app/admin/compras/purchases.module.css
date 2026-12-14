@@ -47,3 +47,47 @@
   font-size: 1.125rem;
   font-weight: 800;
 }
+.checkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.checkBar p {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.checkList {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--argila);
+  border-radius: 10px;
+  list-style: none;
+}
+.checkList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 8px 16px;
+}
+.checkList li + li {
+  border-top: 1px solid var(--argila);
+}
+/* The whole name is the target, which helps on a phone. */
+.checkItem {
+  flex: 1 1 260px;
+  min-height: 44px;
+}
+.checkFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}

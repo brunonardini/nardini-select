@@ -27,6 +27,13 @@ export function purchaseTotals(purchase: PurchaseAmounts): {
   };
 }
 
+/** “2 de 5 itens conferidos”, while the goods are checked. */
+export function checkedText(checked: number, total: number): string {
+  return total === 1
+    ? `${checked} de 1 item conferido`
+    : `${checked} de ${total} itens conferidos`;
+}
+
 export function itemCountText(count: number): string {
   return count === 1 ? '1 item' : `${count} itens`;
 }

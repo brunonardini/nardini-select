@@ -6,11 +6,7 @@ import { ToastProvider } from '@/components/toast/toast';
 import type { PurchaseItem } from '@/lib/purchasing/io/purchases';
 import { parsePurchaseQuery } from '@/lib/purchasing/logic/list-query';
 
-import {
-  deletePurchaseAction,
-  duplicatePurchaseAction,
-  receivePurchaseAction,
-} from './actions';
+import { deletePurchaseAction, duplicatePurchaseAction } from './actions';
 import { PurchasesList } from './purchases-list';
 
 const push = vi.fn();
@@ -18,7 +14,6 @@ const refresh = vi.fn();
 const router = { push, refresh };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('./actions', () => ({
-  receivePurchaseAction: vi.fn(),
   duplicatePurchaseAction: vi.fn(),
   deletePurchaseAction: vi.fn(),
 }));
@@ -31,7 +26,6 @@ const purchase: PurchaseItem = {
   purchasedOn: '2026-12-01',
   status: 'draft',
   itemCount: 2,
-  units: 12,
   totalCents: 35_000,
 };
 
@@ -91,6 +85,16 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     expect(screen.queryByRole('link', { name: 'Nova compra' })).toBeNull();
   });
 
+  it('sends a draft to the check screen to be received', async () => {
+    renderList();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Campo Manso' }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Receber compra' }),
+    ).toHaveAttribute('href', '/admin/compras/p1/receber');
+  });
+
   it('only duplicates a purchase that is not a draft', async () => {
     renderList({ items: [{ ...purchase, status: 'received' }] });
     await userEvent.click(
@@ -100,27 +104,20 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     expect(screen.getAllByRole('menuitem')).toHaveLength(1);
   });
 
-  it('receives, deletes and duplicates after a confirmation', async () => {
-    vi.mocked(receivePurchaseAction).mockResolvedValueOnce({ ok: true });
+  it('deletes and duplicates after a confirmation', async () => {
     vi.mocked(deletePurchaseAction).mockResolvedValueOnce({ ok: true });
     vi.mocked(duplicatePurchaseAction).mockResolvedValueOnce({
       ok: true,
       id: 'p2',
     });
     renderList();
-    await run('Receber compra');
-    expect(await screen.findByText('Compra recebida')).toBeVisible();
-    expect(receivePurchaseAction).toHaveBeenCalledWith({
-      id: 'p1',
-      version: 2,
-    });
     await run('Excluir rascunho');
     expect(await screen.findByText('Rascunho excluído')).toBeVisible();
     expect(deletePurchaseAction).toHaveBeenCalledWith({ id: 'p1', version: 2 });
-    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(1);
     await run('Duplicar compra');
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/compras/p2'));
-    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -136,12 +133,12 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     ],
     ['a failure', new Error('offline'), 'Tente novamente.'],
   ])('reports %s', async (_name, outcome, message) => {
-    const receive = vi.mocked(receivePurchaseAction);
-    if (outcome instanceof Error) receive.mockRejectedValueOnce(outcome);
-    else receive.mockResolvedValueOnce(outcome);
+    const remove = vi.mocked(deletePurchaseAction);
+    if (outcome instanceof Error) remove.mockRejectedValueOnce(outcome);
+    else remove.mockResolvedValueOnce(outcome);
     renderList();
-    await run('Receber compra');
-    expect(await screen.findByText('Não foi possível receber')).toBeVisible();
+    await run('Excluir rascunho');
+    expect(await screen.findByText('Não foi possível excluir')).toBeVisible();
     expect(screen.getByText(message)).toBeVisible();
   });
 

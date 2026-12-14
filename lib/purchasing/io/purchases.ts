@@ -65,7 +65,6 @@ export type PurchaseItem = {
   purchasedOn: string;
   status: PurchaseStatus;
   itemCount: number;
-  units: number;
   totalCents: number;
 };
 
@@ -124,7 +123,7 @@ export async function listPurchases(
     page,
     items: rows.map((row) => {
       const own = items.filter((item) => item.purchaseId === row.id);
-      const { units, totalCents } = purchaseTotals({
+      const { totalCents } = purchaseTotals({
         items: own,
         freightCents: row.freight_cents,
         discountCents: Number(row.discount_cents),
@@ -136,7 +135,6 @@ export async function listPurchases(
         purchasedOn: row.purchased_on,
         status: row.status as PurchaseStatus,
         itemCount: own.length,
-        units,
         totalCents,
       };
     }),

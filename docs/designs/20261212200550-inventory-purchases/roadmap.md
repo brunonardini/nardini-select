@@ -84,7 +84,8 @@ Closing:
 - [x] `lib/inventory/public.ts` exports the ledger write function to `purchasing`.
 - [x] Pure transitions, and the entries, reversals and duplicate they produce.
 - [x] The “Recebimento” panel, disabled while the form has unsaved changes, and the read-only received and cancelled states.
-- [x] “Receber compra” and “Duplicar compra” in the card menu, each with a confirmation.
+- [x] “Receber compra” in the card menu and in the panel, leading to the check screen, where every item is ticked before the receipt is confirmed.
+- [x] “Duplicar compra” in the card menu, with a confirmation.
 - [x] Purchase link on movement cards for viewers with `purchasing.view`.
 - [x] Audit actions for purchases received, cancelled and duplicated.
 - [x] E2E: receive and see the balances; receive a stale version; receive an item whose variant was deactivated; cancel; refuse cancelling when the balance no longer covers it; duplicate a cancelled purchase.

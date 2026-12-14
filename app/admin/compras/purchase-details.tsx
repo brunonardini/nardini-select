@@ -7,12 +7,12 @@ import {
 } from '@/components/form-grid/form-grid';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { formatPrice } from '@/lib/catalog/logic/numbers';
-import { formatDay } from '@/lib/dates/logic/sao-paulo';
 import { unitsText } from '@/lib/inventory/logic/reasons';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
 import { PURCHASES } from '@/lib/purchasing/logic/list-query';
 import { purchaseTotals } from '@/lib/purchasing/logic/totals';
 
+import { PurchaseIdentification } from './purchase-identification';
 import { PurchaseTotals } from './purchase-totals';
 import { ReceiptPanel } from './receipt-panel';
 
@@ -26,33 +26,8 @@ export function PurchaseDetails({
 }) {
   return (
     <>
-      <ReceiptPanel
-        purchase={purchase}
-        version={purchase.version}
-        canEdit={canEdit}
-      />
-      <FormSection title="Identificação">
-        <FormGrid>
-          <FormField span={6}>
-            <ReadOnlyField label="Fornecedor">
-              {purchase.supplier}
-            </ReadOnlyField>
-          </FormField>
-          <FormField span={6}>
-            <ReadOnlyField label="Data da compra">
-              {formatDay(purchase.purchasedOn)}
-            </ReadOnlyField>
-          </FormField>
-          <FormField>
-            <ReadOnlyField label="Número do documento">
-              {purchase.documentNumber}
-            </ReadOnlyField>
-          </FormField>
-          <FormField>
-            <ReadOnlyField label="Observação">{purchase.note}</ReadOnlyField>
-          </FormField>
-        </FormGrid>
-      </FormSection>
+      <ReceiptPanel purchase={purchase} canEdit={canEdit} />
+      <PurchaseIdentification purchase={purchase} />
       <FormSection title="Itens">
         <FormGrid>
           {purchase.items.map((item, index) => (

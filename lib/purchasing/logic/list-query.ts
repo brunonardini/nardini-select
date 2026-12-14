@@ -69,6 +69,11 @@ export function purchaseHref(id: string): string {
   return `${PURCHASES}/${id}`;
 }
 
+/** The screen where staff check the goods before receiving them. */
+export function receivePurchaseHref(id: string): string {
+  return `${purchaseHref(id)}/receber`;
+}
+
 /** How many filters narrow the list. */
 export function purchaseFilterCount(query: PurchaseQuery): number {
   return [query.supplierId, query.status].filter((value) => value !== null)

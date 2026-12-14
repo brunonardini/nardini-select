@@ -186,7 +186,6 @@ export function PurchaseForm({
       {purchase ? (
         <ReceiptPanel
           purchase={purchase}
-          version={version}
           dirty={JSON.stringify(form) !== JSON.stringify(initial)}
           canEdit
         />

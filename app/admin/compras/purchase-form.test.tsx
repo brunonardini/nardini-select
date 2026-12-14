@@ -15,7 +15,6 @@ const router = { push, refresh: vi.fn() };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('./actions', () => ({
   savePurchaseAction: vi.fn(),
-  receivePurchaseAction: vi.fn(),
   cancelPurchaseAction: vi.fn(),
 }));
 vi.mock('./fornecedores/actions', () => ({ saveSupplierAction: vi.fn() }));
@@ -96,16 +95,19 @@ describe('PurchaseForm', { timeout: 30_000 }, () => {
 
   it('receives only what is saved', async () => {
     renderForm(draft);
-    const receive = screen.getByRole('button', { name: 'Receber compra' });
-    expect(receive).toBeEnabled();
+    const link = () => screen.queryByRole('link', { name: 'Receber compra' });
+    expect(link()).toHaveAttribute('href', '/admin/compras/p1/receber');
     const note = screen.getByRole('textbox', { name: 'Observação (opcional)' });
     await userEvent.type(note, 'x');
-    expect(receive).toBeDisabled();
+    expect(link()).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Receber compra' }),
+    ).toBeDisabled();
     expect(
       screen.getByText('Salve o rascunho antes de receber.'),
     ).toBeVisible();
     await userEvent.clear(note);
-    expect(receive).toBeEnabled();
+    expect(link()).toBeVisible();
   });
 
   it('fills a new purchase, with a supplier created in place', async () => {

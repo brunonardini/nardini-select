@@ -30,17 +30,13 @@ import {
   PURCHASES,
   purchaseResultText,
   purchasesHref,
+  receivePurchaseHref,
   type PurchaseQuery,
 } from '@/lib/purchasing/logic/list-query';
 import { purchaseStatusLabel } from '@/lib/purchasing/logic/status';
-import { receiveWarning } from '@/lib/purchasing/logic/stock';
 import { itemCountText } from '@/lib/purchasing/logic/totals';
 
-import {
-  deletePurchaseAction,
-  duplicatePurchaseAction,
-  receivePurchaseAction,
-} from './actions';
+import { deletePurchaseAction, duplicatePurchaseAction } from './actions';
 
 const ANY = 'todos';
 
@@ -188,7 +184,7 @@ export function PurchasesList({
   );
 }
 
-type Command = 'receive' | 'duplicate' | 'delete';
+type Command = 'duplicate' | 'delete';
 
 function PurchaseCard({
   purchase,
@@ -201,20 +197,9 @@ function PurchaseCard({
   const notice = useNotice();
   const [confirming, setConfirming] = useState<Command | null>(null);
   const draft = purchase.status === 'draft';
-  const target = { id: purchase.id, version: purchase.version };
   const when = `A compra de ${formatDay(purchase.purchasedOn)} de ${purchase.supplier}`;
 
   const commands = {
-    receive: {
-      label: 'Receber compra',
-      description: receiveWarning(purchase.units, purchase.itemCount),
-      run: () => receivePurchaseAction(target),
-      done: {
-        title: 'Compra recebida',
-        description: 'O estoque foi atualizado.',
-      },
-      failed: 'Não foi possível receber',
-    },
     duplicate: {
       label: 'Duplicar compra',
       description:
@@ -233,7 +218,11 @@ function PurchaseCard({
     delete: {
       label: 'Excluir rascunho',
       description: `${when} é apagada. Esta ação não pode ser desfeita.`,
-      run: () => deletePurchaseAction(target),
+      run: () =>
+        deletePurchaseAction({
+          id: purchase.id,
+          version: purchase.version,
+        }),
       done: { title: 'Rascunho excluído', description: `${when} foi apagada.` },
       failed: 'Não foi possível excluir',
     },
@@ -288,9 +277,9 @@ function PurchaseCard({
                 ? [
                     {
                       key: 'receive',
-                      label: commands.receive.label,
+                      label: 'Receber compra',
                       icon: 'check' as const,
-                      onClick: () => setConfirming('receive'),
+                      href: receivePurchaseHref(purchase.id),
                     },
                   ]
                 : []),

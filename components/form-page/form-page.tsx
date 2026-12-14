@@ -14,12 +14,15 @@ export function FormPage({
   backLabel,
   title,
   lede,
+  action,
   children,
 }: {
   backHref: string;
   backLabel: string;
   title: string;
   lede: string;
+  /** A button or link on the right of the heading. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -33,7 +36,10 @@ export function FormPage({
           <Icon name="left" />
           {backLabel}
         </Link>
-        <h1 className={styles.title}>{title}</h1>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{title}</h1>
+          {action}
+        </div>
         <p className={styles.lede}>{lede}</p>
         {children}
       </div>

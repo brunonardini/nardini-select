@@ -39,6 +39,23 @@ async function confirm(page: Page, name: string) {
     .click();
 }
 
+/** Ticks every item on the check screen and confirms the receipt. */
+async function checkAndReceive(page: Page) {
+  await page.getByRole('button', { name: 'Selecionar todos' }).click();
+  await page.getByRole('button', { name: 'Receber', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Receber compra' })
+    .getByRole('button', { name: 'Receber compra' })
+    .click();
+}
+
+async function receive(page: Page, id: string) {
+  await page.goto(`/admin/compras/${id}/receber`);
+  await checkAndReceive(page);
+  await expect(page).toHaveURL(/\/admin\/compras$/);
+  await expect(toast(page, 'Compra recebida')).toBeVisible();
+}
+
 async function cardCommand(page: Page, title: string, name: string) {
   await page.getByRole('button', { name: `Ações de ${title}` }).click();
   await page.getByRole('menuitem', { name }).click();
@@ -156,19 +173,26 @@ test.describe('purchasing', () => {
     const id = await createPurchase(supplier.id, [
       { variantId: variant.id, quantity: 2 },
     ]);
-    await page.goto(`/admin/compras/${id}`);
+    const other = await page.context().newPage();
+    await other.goto(`/admin/compras/${id}`);
+    await page.goto(`/admin/compras/${id}/receber`);
     await bumpPurchase(id);
-    const stale = page.getByText(
-      'Esta compra foi alterada por outra pessoa. Recarregue a página.',
-    );
-    await confirm(page, 'Receber compra');
+    const message =
+      'Esta compra foi alterada por outra pessoa. Recarregue a página.';
+    const stale = page.getByText(message);
+    await checkAndReceive(page);
     await expect(stale).toBeVisible();
-    // The page still shows the old contents, so it stays refused.
-    await confirm(page, 'Receber compra');
-    await expect(stale).toBeVisible();
-    await page.getByLabel('Quantidade').fill('9');
-    await page.getByRole('button', { name: 'Salvar rascunho' }).click();
-    await expect(stale).toHaveCount(2);
+    // Loading the screen again starts the check over.
+    await page.reload();
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await expect(
+      page.getByRole('button', { name: 'Receber', exact: true }),
+    ).toBeDisabled();
+
+    await other.getByLabel('Quantidade').fill('9');
+    await other.getByRole('button', { name: 'Salvar rascunho' }).click();
+    await expect(other.getByText(message)).toBeVisible();
+    await other.close();
     expect(await purchaseRow(id)).toMatchObject({
       status: 'draft',
       quantities: [2],
@@ -189,18 +213,28 @@ test.describe('purchasing', () => {
     try {
       await other.addCookies([await sessionCookie(userId)]);
       const second = await other.newPage();
-      await page.goto(`/admin/compras/${id}`);
-      await second.goto(`/admin/compras/${id}`);
-      // Two people receive it at once; it enters the stock once.
-      await Promise.all([
-        confirm(page, 'Receber compra'),
-        confirm(second, 'Receber compra'),
-      ]);
-      for (const current of [page, second]) {
+      const people = [page, second];
+      for (const current of people) {
+        await current.goto(`/admin/compras/${id}`);
+        await current.getByRole('link', { name: 'Receber compra' }).click();
         await expect(
-          current.getByRole('button', { name: 'Cancelar compra' }),
-        ).toBeVisible();
+          current.getByRole('link', { name: 'Alterar rascunho' }),
+        ).toHaveAttribute('href', `/admin/compras/${id}`);
       }
+      // Two people receive it at once; it enters the stock once.
+      await Promise.all(people.map(checkAndReceive));
+      await expect(async () => {
+        const refused = await Promise.all(
+          people.map((current) =>
+            current.getByText('A compra não foi recebida.').count(),
+          ),
+        );
+        expect(refused.sort()).toEqual([0, 1]);
+        const listed = people.filter((current) =>
+          current.url().endsWith('/admin/compras'),
+        );
+        expect(listed).toHaveLength(1);
+      }).toPass();
     } finally {
       await other.close();
     }
@@ -209,6 +243,9 @@ test.describe('purchasing', () => {
       sum: 6,
       quantities: [6],
     });
+    // The check screen of a received purchase leads to its page.
+    await page.goto(`/admin/compras/${id}/receber`);
+    await expect(page).toHaveURL(`/admin/compras/${id}`);
     await expect(page.getByText(/^Recebida em/)).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Salvar rascunho' }),
@@ -264,7 +301,20 @@ test.describe('purchasing', () => {
       { variantId: keptVariant.id, quantity: 5 },
     ]);
     await page.goto('/admin/compras');
-    await cardCommand(page, supplier.name, 'Receber compra');
+    await page
+      .getByRole('button', { name: `Ações de ${supplier.name}` })
+      .click();
+    await page.getByRole('menuitem', { name: 'Receber compra' }).click();
+    const submit = page.getByRole('button', { name: 'Receber', exact: true });
+    await page.getByRole('checkbox', { name: `${product.name} ·` }).check();
+    await expect(page.getByText('1 de 2 itens conferidos')).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await page.getByRole('checkbox', { name: `${kept.name} ·` }).check();
+    await submit.click();
+    await page
+      .getByRole('dialog', { name: 'Receber compra' })
+      .getByRole('button', { name: 'Receber compra' })
+      .click();
     await expect(toast(page, 'Compra recebida')).toBeVisible();
 
     await page.goto(`/admin/estoque/${variant.id}`);
@@ -308,9 +358,7 @@ test.describe('purchasing', () => {
     await page.getByLabel('Quantidade').fill('3');
     await page.getByRole('button', { name: 'Salvar rascunho' }).click();
     await expect(page).toHaveURL(/\/admin\/compras$/);
-    await page.goto(`/admin/compras/${id}`);
-    await confirm(page, 'Receber compra');
-    await expect(toast(page, 'Compra recebida')).toBeVisible();
+    await receive(page, id);
     expect(await stockOf(variant.id)).toEqual({
       balance: 3,
       sum: 3,
@@ -412,9 +460,7 @@ test.describe('purchasing', () => {
     const id = await createPurchase(supplier.id, [
       { variantId: variant.id, quantity: 2 },
     ]);
-    await page.goto(`/admin/compras/${id}`);
-    await confirm(page, 'Receber compra');
-    await expect(toast(page, 'Compra recebida')).toBeVisible();
+    await receive(page, id);
 
     const stock = await createRole(`ver estoque c ${token}`, [
       'inventory.view',
@@ -455,6 +501,9 @@ test.describe('purchasing', () => {
         page.getByRole('button', { name: 'Cancelar compra' }),
       ).toHaveCount(0);
       expect((await page.goto('/admin/compras/nova'))?.status()).toBe(403);
+      expect((await page.goto(`/admin/compras/${id}/receber`))?.status()).toBe(
+        403,
+      );
       expect((await page.goto('/admin/estoque'))?.status()).toBe(403);
     } finally {
       await setRole(userId, ADMIN_ROLE_ID);

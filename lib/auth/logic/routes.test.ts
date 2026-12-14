@@ -76,6 +76,7 @@ describe('route table', () => {
       'app/admin/compras/page.tsx': 'purchasing.view',
       'app/admin/compras/[id]/page.tsx': 'purchasing.view',
       'app/admin/compras/nova/page.tsx': 'purchasing.edit',
+      'app/admin/compras/[id]/receber/page.tsx': 'purchasing.edit',
       'app/admin/compras/actions.ts': 'purchasing.edit',
       'app/admin/compras/fornecedores/page.tsx': 'purchasing.view',
       'app/admin/compras/fornecedores/actions.ts': 'purchasing.edit',

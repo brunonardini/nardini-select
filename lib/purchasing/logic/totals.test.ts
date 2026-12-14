@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DISCOUNT_MAX } from './purchase-input';
-import { itemCountText, purchaseTotals } from './totals';
+import { checkedText, itemCountText, purchaseTotals } from './totals';
 
 describe('purchaseTotals', () => {
   it('adds items and freight, and takes the discount off', () => {
@@ -37,5 +37,7 @@ describe('purchaseTotals', () => {
   it('counts items in words', () => {
     expect(itemCountText(1)).toBe('1 item');
     expect(itemCountText(2)).toBe('2 itens');
+    expect(checkedText(0, 1)).toBe('0 de 1 item conferido');
+    expect(checkedText(2, 5)).toBe('2 de 5 itens conferidos');
   });
 });

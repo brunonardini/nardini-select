@@ -71,3 +71,31 @@ export const Tablet = meta.story({
 export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile' } },
 });
+
+const withAction = {
+  backHref: '/admin/compras',
+  backLabel: 'Compras',
+  title: 'Conferência de recebimento',
+  lede: 'Marque cada item que chegou.',
+  action: (
+    <Button href="/admin/compras/1" variant="secondary">
+      Alterar rascunho
+    </Button>
+  ),
+};
+
+export const WithAction = meta.story({
+  args: withAction,
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('link', { name: 'Alterar rascunho' }),
+    ).toBeVisible();
+  },
+});
+
+/** The action wraps below the heading. */
+export const WithActionMobile = meta.story({
+  args: withAction,
+  globals: { viewport: { value: 'mobile' } },
+});
