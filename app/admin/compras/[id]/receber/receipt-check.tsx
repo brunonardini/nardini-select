@@ -10,7 +10,6 @@ import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormActions } from '@/components/form-actions/form-actions';
 import { FormSection } from '@/components/form-grid/form-grid';
 import { useNotice } from '@/components/toast/toast';
-import { formatPrice } from '@/lib/catalog/logic/numbers';
 import { unitsText } from '@/lib/inventory/logic/reasons';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
 import { PURCHASES } from '@/lib/purchasing/logic/list-query';
@@ -18,7 +17,6 @@ import { receiveWarning } from '@/lib/purchasing/logic/stock';
 import { checkedText, purchaseTotals } from '@/lib/purchasing/logic/totals';
 
 import { receivePurchaseAction } from '../../actions';
-import { PurchaseTotals } from '../../purchase-totals';
 import styles from '../../purchases.module.css';
 
 /**
@@ -33,7 +31,7 @@ export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { items } = purchase;
-  const totals = purchaseTotals(purchase);
+  const { units } = purchaseTotals(purchase);
   const complete = checked.length === items.length;
 
   async function receive() {
@@ -94,14 +92,12 @@ export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
                   )
                 }
               />
-              <p className={styles.checkFacts}>
-                <strong>{unitsText(item.quantity)}</strong>
-                <span>{formatPrice(item.unitCostCents)} cada</span>
-              </p>
+              <strong className={styles.checkQuantity}>
+                {unitsText(item.quantity)}
+              </strong>
             </li>
           ))}
         </ul>
-        <PurchaseTotals {...totals} />
       </FormSection>
       {error ? (
         <Alert variant="danger" icon="error" title="A compra não foi recebida.">
@@ -128,7 +124,7 @@ export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
           onOpenChange={() => setConfirming(false)}
           label="Receber compra"
           title="Receber compra"
-          description={receiveWarning(totals.units, items.length)}
+          description={receiveWarning(units, items.length)}
           confirmLabel="Receber compra"
           fields={{}}
           action={() => {

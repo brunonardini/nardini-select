@@ -83,11 +83,7 @@
   flex: 1 1 260px;
   min-height: 44px;
 }
-.checkFacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0;
+.checkQuantity {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }

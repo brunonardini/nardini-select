@@ -42,6 +42,8 @@ describe('ReceiptCheck', () => {
     expect(ball).not.toBeChecked();
     expect(shampoo).not.toBeChecked();
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('3 unidades');
+    // Checking the goods needs quantities, not costs.
+    expect(screen.queryByText(/R\$|Total/)).toBeNull();
     expect(button('Receber')).toBeDisabled();
 
     await userEvent.click(ball!);
