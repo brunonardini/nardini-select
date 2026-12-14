@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { INVITE_TOKENS } from '../db/seeds/tokens';
 import { PRIVACY_NOTICE_VERSION, TERMS_VERSION } from '../lib/legal/versions';
 
 import { sessionCookie, setTerms, slotUser } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 test('terms and the privacy notice publish the current version', async ({
   page,

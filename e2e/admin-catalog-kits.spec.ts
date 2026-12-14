@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -16,6 +16,7 @@ import {
   productStatus,
   runToken,
 } from './fixtures/catalog';
+import { test } from './fixtures/test';
 
 const choose = async (page: Page, name: string, quantity: string) => {
   await page.getByRole('button', { name: 'Adicionar componente' }).click();

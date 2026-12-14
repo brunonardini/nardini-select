@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -20,6 +20,7 @@ import {
   setPermissions,
   setProductType,
 } from './fixtures/catalog';
+import { test } from './fixtures/test';
 
 const STALE =
   'Este produto foi alterado por outra pessoa. Recarregue a página.';

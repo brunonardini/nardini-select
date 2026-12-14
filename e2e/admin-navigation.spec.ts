@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import { sessionCookie, slotUser } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 test.beforeEach(async ({ page }, testInfo) => {
   await page

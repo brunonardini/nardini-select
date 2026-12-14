@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -8,6 +8,7 @@ import {
   setTerms,
   slotUser,
 } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 test('an admin generates an invitation link', async ({ page }, testInfo) => {
   const slot = testInfo.parallelIndex;

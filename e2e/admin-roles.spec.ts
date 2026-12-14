@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -8,6 +8,7 @@ import {
   setTerms,
   slotUser,
 } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 const LISTING = /\/admin\/papeis$/;
 
