@@ -161,6 +161,42 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     expect(push).toHaveBeenLastCalledWith('/admin/compras?direcao=asc');
   });
 
+  it('keeps the purchase when the confirmation is dismissed', async () => {
+    renderList();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ações de Campo Manso' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Excluir rascunho' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Excluir rascunho',
+    });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(deletePurchaseAction).not.toHaveBeenCalled();
+  });
+
+  it('stays on the listing when a copy is refused', async () => {
+    vi.mocked(duplicatePurchaseAction).mockResolvedValueOnce({
+      ok: false,
+      errors: { form: 'Compra não encontrada.' },
+    });
+    renderList();
+    await run('Duplicar compra');
+    expect(await screen.findByText('Não foi possível duplicar')).toBeVisible();
+    expect(screen.getByText('Compra não encontrada.')).toBeVisible();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('changes the page size and starts from the first page', async () => {
+    renderList({ total: 30, params: { pagina: '2' } });
+    await choose('Por página', '24');
+    expect(push).toHaveBeenLastCalledWith('/admin/compras?por_pagina=24');
+  });
+
   it('turns pages', async () => {
     renderList({ total: 30 });
     await userEvent.click(screen.getByRole('button', { name: /próxima/i }));

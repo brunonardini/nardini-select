@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -64,6 +64,21 @@ describe('PurchaseDetails', () => {
     expect(cancel).toHaveBeenCalledWith({ id: 'p1', version: 3 });
     expect(await screen.findByText('Compra cancelada')).toBeVisible();
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it('changes nothing when the confirmation is dismissed', async () => {
+    renderDetails(received);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Cancelar compra' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Cancelar compra',
+    });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancelar' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(cancel).not.toHaveBeenCalled();
   });
 
   it('keeps the reason of a refusal on the page', async () => {

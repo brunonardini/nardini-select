@@ -199,6 +199,34 @@ describe('PurchaseForm', { timeout: 30_000 }, () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('saves another date on a draft without a document number', async () => {
+    renderForm({ ...draft, documentNumber: null, note: 'Entregar cedo.' });
+    expect(
+      screen.getByRole('textbox', { name: 'Número do documento (opcional)' }),
+    ).toHaveValue('');
+    const date = screen.getByLabelText('Data da compra');
+    await userEvent.clear(date);
+    await userEvent.type(date, '2026-12-10');
+    await submit();
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purchasedOn: '2026-12-10',
+        documentNumber: '',
+        note: 'Entregar cedo.',
+      }),
+    );
+  });
+
+  it('still lists an error for a field it has no label for', async () => {
+    save.mockResolvedValueOnce({ ok: false, errors: { outro: 'Confira.' } });
+    renderForm(draft);
+    await submit();
+    expect(await screen.findByRole('link', { name: 'outro' })).toHaveAttribute(
+      'href',
+      '#purchase-outro',
+    );
+  });
+
   it('shows a stale refusal and an unexpected failure', async () => {
     save.mockResolvedValueOnce({
       ok: false,
