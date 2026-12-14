@@ -60,6 +60,8 @@ export function BalancesList({
   useEffect(() => {
     if (!typed.current) return;
     const timer = setTimeout(() => {
+      // Once per edit: the results bring a new query, which runs this again.
+      typed.current = false;
       navigation.replace(balanceHref({ ...query, search, page: 1 }));
     }, 300);
     return () => clearTimeout(timer);

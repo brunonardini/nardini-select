@@ -79,6 +79,8 @@ export function ProductsList({
   useEffect(() => {
     if (!typed.current) return;
     const timer = setTimeout(() => {
+      // Once per edit: the results bring a new query, which runs this again.
+      typed.current = false;
       navigation.replace(productListHref({ ...query, search, page: 1 }));
     }, 300);
     return () => clearTimeout(timer);
