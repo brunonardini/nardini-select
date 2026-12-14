@@ -77,6 +77,7 @@ footer in this description isn't part of the commit.
 - [ ] Button variants and sizes, IconButton, shared loading and alerts match `DESIGN.md` and their Storybook states; the deletion red is scoped to permanent record deletion
 - [ ] Error 404/500 keep their approved images/titles, safe descriptions and caller-owned recovery actions; actions adapt to the container width
 - [ ] `"use client"` only where there is interactivity
+- [ ] Admin pages check access and read their record before `PageContent`, with no `loading.tsx`, and navigate through `AppLink`, `Button` or `useNavigation`
 - [ ] Browser preferences use the shared browser storage module for all `localStorage` access
 
 **Server and data**

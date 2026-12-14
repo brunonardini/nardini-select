@@ -46,7 +46,7 @@ A fast navigation skips stages. Below 100ms the bar never appears, so quick page
 
 The bar is 3px tall, fixed to the top of the viewport and above the mobile drawer, so it's visible at any scroll position. It shows activity, never progress: a Terracota segment crosses an Argila track in a loop, using `transform`. With `prefers-reduced-motion: reduce`, a full-width bar pulses in opacity instead. It doesn't capture the pointer.
 
-The bar is decorative (`aria-hidden`). A visually hidden `role="status"` region that is always present receives “Carregando página…” once a wait passes 1 second, and is emptied when the wait ends. The delay keeps screen readers quiet during fast navigations.
+The bar is decorative (`aria-hidden`). A visually hidden polite live region that is always present receives “Carregando página…” once a wait passes 1 second, and is emptied when the wait ends. The delay keeps screen readers quiet during fast navigations.
 
 A wait starts when the provider's transition becomes pending and ends when React commits its result: the destination, its 403 or 404 screen, or `app/admin/error.tsx`. If the request itself fails, Next.js loads the address as a document, which replaces the page and the bar. So no wait needs a timeout.
 
@@ -59,11 +59,11 @@ Placeholders are static Areia shapes, in the style of `CardPlaceholder`, without
 - **Listing:** the toolbar, then six placeholder cards in the `CardGrid` columns, or six full-width rows for the category tree.
 - **Form:** label and control pairs in the `FormGrid` columns.
 
-Headings, the back link and the create button are real content, never placeholders.
+Headings, the back link and the create button are real content, never placeholders. A create button whose dialog needs the data (brands, categories, balances, suppliers) is disabled until it arrives.
 
 ### Fade
 
-When the pathname changes, the old content fades out in 80ms and the new content fades in over 200ms. Replacing a placeholder with content uses the same 200ms fade-in. Only `opacity` changes, so the fade stays under reduced motion. Search, filter, order and page changes only touch the query string, so they update without a fade, and the search field keeps its focus.
+When the pathname changes, the old content fades out in 80ms and the new content fades in over 200ms. Replacing a placeholder with content uses the same 200ms fade-in. Only `opacity` changes, so the fade stays under reduced motion. A search navigates once per edit. Search, filter, order and page changes only touch the query string, so they update without a fade, and the search field keeps its focus.
 
 The fade belongs to `PageTransition`, a small client component inside `<main>` in `app/admin/layout.tsx`. It wraps the page in a `<ViewTransition>` whose `key` is the pathname. A new key makes React remove one and insert another, which is what fires `exit` and `enter` in a layout that persists. Only the page is inside it, so the header, the menu and the toasts keep their state. A different record (`/admin/catalogo/<id>`) is a different pathname, so its page starts clean.
 
@@ -80,7 +80,7 @@ Each Admin page renders in this order:
 
 Nothing in steps 1 and 2 is inside a `<Suspense>`, and no Admin route has a `loading.tsx`. Next.js fixes the HTTP status when the first fallback renders, and until then it can still answer 403 or 404 ([`loading.js`, Status codes](../../../node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/loading.md)). The Admin layout awaits the viewer without a fallback, so it doesn't start the response either. The user listing already works this way: its access check runs before its `<Suspense>`.
 
-A page whose only query is the record itself (a role, the profile) or that has no query (a blank form) needs no step 4; the indicator covers it. The step 4 boundary has no `key`, so a search or filter change keeps the current results, and the focus in the search field, until the new ones arrive.
+A page whose only query is the record itself (a role, the profile, the receiving screen) or that has no query (a blank form) needs no step 4; the indicator covers it. The step 4 boundary has no `key`, so a search or filter change keeps the current results, and the focus in the search field, until the new ones arrive.
 
 In step 4:
 
@@ -132,19 +132,19 @@ The browser's Back and Forward buttons don't go through the provider. Next.js re
 
 - **A new page skips the rule.** In `app/admin/` and `components/`, ESLint blocks the default import of `next/link` and the `useRouter` name from `next/navigation`, except in `app-link/` and `navigation-progress/`. Other names (`redirect`, `notFound`, `usePathname`) and the public pages in `app/` aren't affected. The page rule goes in AGENTS.md and in the PR checklist.
 - **A placeholder that doesn't match the content makes the page jump.** Placeholders reuse the `CardGrid` and `FormGrid` columns, and stories show each one beside the real content.
-- **The fade blocks clicks or makes tests unstable.** The transition overlay lets the pointer through, and the fade is at most 280ms. E2E specs wait for content, not for a delay.
+- **The fade blocks clicks or makes tests unstable.** The fade is at most 280ms. Until it ends, pointer input misses the fading content, while the header and the menu keep working. The E2E `page` fixture waits for streamed content and its fade after loading a document.
 
 ## Components
 
 New shared components, in `components/`, each folder with its component, test and story files:
 
-- `navigation-progress/` (`Feedback/NavigationProgress`): the provider, the `useNavigation` hook (`push`, `replace`, `refresh`, `pending`) and the bar. Used by the Admin shell, every listing and every form.
+- `navigation-progress/` (`Feedback/NavigationProgress`): the provider, the `useNavigation` hook (`push`, `replace`, `refresh`) and the bar. Used by the Admin shell, every listing and every form.
 - `app-link/` (`Navigation/AppLink`): used by `Button`, `Card`, `ActionMenu`, `AdminNavigation`, `ChecklistPanel` and `FormPage`.
 - `page-skeleton/` (`Feedback/PageSkeleton`): `ListingSkeleton` and `FormSkeleton`, with stories for both in one file. Used by the catalog, stock, purchasing, roles and audit pages.
 
-Changed: `Button` (`href` behavior and `reload`), and the components listed under `AppLink`. `PageTransition` is local to `app/admin/`. The function that classifies addresses goes in `lib/navigation/logic/`.
+Changed: `Button` (`href` behavior and `reload`), and the components listed under `AppLink`. `PageTransition` and `PageContent` (the step 4 boundary with its fade) are local to `app/admin/`. The function that classifies addresses goes in `lib/navigation/logic/`.
 
-Pages with step 4 queries: the product, brand, category, balance, movement, purchase, supplier, role and audit listings; the product page; a variant's stock page; and the forms that load choices (new product, new purchase, purchase details and receiving). The user listing keeps its current structure.
+Pages with step 4 queries: the product, brand, category, balance, movement, purchase, supplier, role and audit listings; the product page; a variant's stock page; and the forms that load choices (new product, new purchase and a draft purchase). The user listing keeps its current structure.
 
 ## Privacy
 
