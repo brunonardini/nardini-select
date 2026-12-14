@@ -42,6 +42,28 @@ body {
 .root {
   isolation: isolate;
 }
+/* Admin pages and loaded content fade in; opacity only, so the fade also
+   suits reduced motion. Clicks go through the overlay to the live page. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-fade) {
+  animation: page-fade 80ms ease-out both reverse;
+}
+::view-transition-new(.page-fade) {
+  animation: page-fade 200ms ease-out 80ms both;
+}
+::view-transition-new(.page-fade):only-child {
+  animation-delay: 0s;
+}
+::view-transition-group(.page-fade) {
+  animation: none;
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
 ::selection {
   background: var(--cafe);
   color: var(--off-white);

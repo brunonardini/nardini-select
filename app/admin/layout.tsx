@@ -13,6 +13,7 @@ import { reportPageError } from '@/lib/errors/io/report';
 
 import { signOut } from './actions';
 import { AdminShell } from './admin-shell';
+import { PageTransition } from './page-transition';
 import { SessionWatcher } from './session-watcher';
 
 export const dynamic = 'force-dynamic';
@@ -69,7 +70,9 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
           signOutAction={signOut}
         >
           {viewer ? <SessionWatcher /> : null}
-          <main className="admin-main">{children}</main>
+          <main className="admin-main">
+            <PageTransition>{children}</PageTransition>
+          </main>
         </AdminShell>
       </ToastProvider>
     </NavigationProvider>
