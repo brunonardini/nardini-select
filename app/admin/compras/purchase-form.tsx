@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 
 import { Alert } from '@/components/alert/alert';
@@ -14,6 +13,7 @@ import {
   FormSection,
 } from '@/components/form-grid/form-grid';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PriceField } from '@/components/price-field/price-field';
 import { TextAreaField } from '@/components/text-area-field/text-area-field';
 import { TextField } from '@/components/text-field/text-field';
@@ -110,7 +110,7 @@ export function PurchaseForm({
   /** Today in America/Sao_Paulo, the last date a purchase can have. */
   today: string;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const [initial] = useState(() => initialForm(purchase, today));
@@ -150,19 +150,20 @@ export function PurchaseForm({
           title: 'Rascunho salvo',
           description: 'Receba a compra quando a mercadoria chegar.',
         });
-        router.push(PURCHASES);
+        // Stays busy until the listing replaces the form.
+        navigation.push(PURCHASES);
       } else {
+        setPending(false);
         setErrors(result.errors);
         requestAnimationFrame(() => summary.current?.focus());
       }
     } catch {
+      setPending(false);
       notice({
         variant: 'danger',
         title: 'Não foi possível salvar',
         description: 'Tente novamente.',
       });
-    } finally {
-      setPending(false);
     }
   }
 

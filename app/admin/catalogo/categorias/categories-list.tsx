@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { ActionMenuItem } from '@/components/action-menu/action-menu';
@@ -13,6 +12,7 @@ import {
   ListRow,
   type ListColumn,
 } from '@/components/list-row/list-row';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PageHeader } from '@/components/page-header/page-header';
 import { SortableList } from '@/components/sortable-list/sortable-list';
 import { StatusText } from '@/components/status-text/status-text';
@@ -47,7 +47,7 @@ export function CategoriesList({
   categories: CategoryItem[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CategoryItem | null>(null);
@@ -87,7 +87,7 @@ export function CategoriesList({
       const result = await task();
       if (result.ok) {
         notice({ variant: 'success', ...success });
-        router.refresh();
+        navigation.refresh();
       } else {
         notice({
           ...failure,
@@ -123,7 +123,7 @@ export function CategoriesList({
           title: 'Ordem salva',
           description: `${item.name} agora é a ${result.position}ª de ${result.total}.`,
         });
-        router.refresh();
+        navigation.refresh();
       } else {
         setLocal(null);
         notice(failed);
@@ -288,7 +288,7 @@ export function CategoriesList({
               title: 'Categoria salva',
               description: `A categoria ${saved.name} foi salva.`,
             });
-            router.refresh();
+            navigation.refresh();
           }}
         />
       ) : null}

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Alert } from '@/components/alert/alert';
@@ -9,6 +8,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormSection } from '@/components/form-grid/form-grid';
 import { Icon } from '@/components/icon/icon';
 import { LocalDateTime } from '@/components/local-date-time/local-date-time';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
@@ -34,7 +34,7 @@ export function ReceiptPanel({
   dirty?: boolean;
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
@@ -57,7 +57,7 @@ export function ReceiptPanel({
       } else {
         setError(Object.values(result.errors)[0] ?? 'Tente novamente.');
       }
-      router.refresh();
+      navigation.refresh();
     } catch {
       setError('Tente novamente.');
     } finally {

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Alert } from '@/components/alert/alert';
@@ -9,6 +8,7 @@ import { Checkbox } from '@/components/checkbox/checkbox';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormActions } from '@/components/form-actions/form-actions';
 import { FormSection } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { useNotice } from '@/components/toast/toast';
 import { unitsText } from '@/lib/inventory/logic/reasons';
 import type { PurchaseDetail } from '@/lib/purchasing/io/purchases';
@@ -24,7 +24,7 @@ import styles from '../../purchases.module.css';
  * “Receber”: they are never sent or stored, and start empty on each load.
  */
 export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [checked, setChecked] = useState<readonly string[]>([]);
   const [confirming, setConfirming] = useState(false);
@@ -43,6 +43,7 @@ export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
         version: purchase.version,
       });
       if (!result.ok) {
+        setPending(false);
         setError(Object.values(result.errors)[0] ?? 'Tente novamente.');
         return;
       }
@@ -51,11 +52,11 @@ export function ReceiptCheck({ purchase }: { purchase: PurchaseDetail }) {
         title: 'Compra recebida',
         description: 'O estoque foi atualizado.',
       });
-      router.push(PURCHASES);
+      // Stays busy until the listing replaces the page.
+      navigation.push(PURCHASES);
     } catch {
-      setError('Tente novamente.');
-    } finally {
       setPending(false);
+      setError('Tente novamente.');
     }
   }
 

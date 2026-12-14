@@ -1,11 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Card } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { useNotice } from '@/components/toast/toast';
 import { roleUserCountText } from '@/lib/roles/logic/rules';
 import type { MutationResult } from '@/lib/users/logic/rules';
@@ -37,7 +37,7 @@ export function RolesList({ roles }: { roles: ListedRole[] }) {
 
 function RoleCard({ role }: { role: ListedRole }) {
   const [deleting, setDeleting] = useState(false);
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
 
   async function confirm(formData: FormData) {
@@ -67,7 +67,7 @@ function RoleCard({ role }: { role: ListedRole }) {
       title: 'Papel excluído',
       description: `O papel ${role.name} foi apagado.`,
     });
-    router.refresh();
+    navigation.refresh();
   }
 
   return (

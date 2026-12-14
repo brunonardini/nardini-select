@@ -3,6 +3,7 @@ import { unstable_rethrow } from 'next/navigation';
 
 import { Button } from '@/components/button/button';
 import { Error500 } from '@/components/error-500/error-500';
+import { NavigationProvider } from '@/components/navigation-progress/navigation-progress';
 import { ToastProvider } from '@/components/toast/toast';
 import { accountAvatarSrc, type Viewer } from '@/lib/auth/logic/access';
 import { getViewer } from '@/lib/auth/io/guard';
@@ -37,7 +38,9 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
               : undefined
           }
         >
-          <Button href="/admin">Tentar novamente</Button>
+          <Button href="/admin" reload>
+            Tentar novamente
+          </Button>
           <Button href="/" variant="secondary">
             Voltar ao site
           </Button>
@@ -56,17 +59,19 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
           : 'staff';
 
   return (
-    <ToastProvider>
-      <AdminShell
-        access={access}
-        areas={viewer?.state === 'active' ? visibleAreas(viewer) : []}
-        name={viewer?.displayName ?? viewer?.fullName ?? null}
-        photoSrc={viewer ? accountAvatarSrc(viewer) : null}
-        signOutAction={signOut}
-      >
-        {viewer ? <SessionWatcher /> : null}
-        <main className="admin-main">{children}</main>
-      </AdminShell>
-    </ToastProvider>
+    <NavigationProvider>
+      <ToastProvider>
+        <AdminShell
+          access={access}
+          areas={viewer?.state === 'active' ? visibleAreas(viewer) : []}
+          name={viewer?.displayName ?? viewer?.fullName ?? null}
+          photoSrc={viewer ? accountAvatarSrc(viewer) : null}
+          signOutAction={signOut}
+        >
+          {viewer ? <SessionWatcher /> : null}
+          <main className="admin-main">{children}</main>
+        </AdminShell>
+      </ToastProvider>
+    </NavigationProvider>
   );
 }

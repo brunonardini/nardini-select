@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import {
   useActionState,
   useEffect,
@@ -18,6 +17,7 @@ import {
   FormGrid,
   FormSection,
 } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
@@ -78,8 +78,10 @@ export function UserForm({
     lastLoginAt: ReactNode;
   };
 }) {
-  const [state, dispatch, pending] = useActionState(action, null);
-  const router = useRouter();
+  const [state, dispatch, running] = useActionState(action, null);
+  // A saved form stays busy until the next page replaces it.
+  const pending = running || state?.ok === true;
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const fields = state && !state.ok ? state.fields : {};
@@ -97,11 +99,11 @@ export function UserForm({
         title: 'Alterações salvas',
         description: `Os dados de ${user.name} foram atualizados.`,
       });
-      router.push(LISTING);
+      navigation.push(LISTING);
       return;
     }
     summary.current?.focus();
-  }, [state, notice, router, user.name]);
+  }, [state, notice, navigation, user.name]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,15 +1,15 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
+import { AppLink } from '@/components/app-link/app-link';
 import { Badge } from '@/components/badge/badge';
 import { Button } from '@/components/button/button';
 import { Card, type CardFact } from '@/components/card/card';
 import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { LocalDateTime } from '@/components/local-date-time/local-date-time';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { useNotice } from '@/components/toast/toast';
 import type { MovementItem } from '@/lib/inventory/io/movements';
 import { variantStockHref } from '@/lib/inventory/logic/movements-query';
@@ -91,7 +91,7 @@ function MovementCard({
   showVariant: boolean;
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [confirming, setConfirming] = useState(false);
   const kind = movementKind(movement.quantity);
@@ -109,7 +109,7 @@ function MovementCard({
           ...failure,
           description: Object.values(result.errors)[0] ?? 'Tente novamente.',
         });
-        router.refresh();
+        navigation.refresh();
         return;
       }
       notice({
@@ -117,7 +117,7 @@ function MovementCard({
         title: 'Movimento estornado',
         description: 'O saldo foi atualizado.',
       });
-      router.refresh();
+      navigation.refresh();
     } catch {
       notice({ ...failure, description: 'Tente novamente.' });
     }
@@ -148,7 +148,7 @@ function MovementCard({
           {movement.reason === 'compra'
             ? null
             : `${reasonLabel(movement.reason)} · `}
-          <Link href={purchaseHref(movement.purchaseId)}>Compra</Link>
+          <AppLink href={purchaseHref(movement.purchaseId)}>Compra</AppLink>
         </>
       ) : (
         reasonLabel(movement.reason)

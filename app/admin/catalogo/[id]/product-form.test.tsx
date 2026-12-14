@@ -267,6 +267,8 @@ describe('ProductForm', { timeout: 30_000 }, () => {
 
     await saveForm();
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin/catalogo'));
+    // Busy until the listing replaces the form.
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled();
     expect(payload()).toMatchObject({
       id: PRODUCT_ID,
       version: 4,

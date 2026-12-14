@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import {
   startTransition,
   useActionState,
@@ -17,6 +16,7 @@ import {
   FormGrid,
   FormSection,
 } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
@@ -57,8 +57,10 @@ type Props = {
 
 /** Name, brand, category and type. Saving opens the new draft. */
 export function NewProductForm({ action, categories, brands }: Props) {
-  const [state, dispatch, pending] = useActionState(action, null);
-  const router = useRouter();
+  const [state, dispatch, running] = useActionState(action, null);
+  // A saved form stays busy until the next page replaces it.
+  const pending = running || state?.ok === true;
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const handled = useRef<CatalogResult<{ id: string }> | null>(null);
@@ -72,11 +74,11 @@ export function NewProductForm({ action, categories, brands }: Props) {
         title: 'Rascunho criado',
         description: 'Complete os dados do produto nesta página.',
       });
-      router.push(`/admin/catalogo/${state.id}`);
+      navigation.push(`/admin/catalogo/${state.id}`);
       return;
     }
     summary.current?.focus();
-  }, [state, notice, router]);
+  }, [state, notice, navigation]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

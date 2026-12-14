@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import {
   startTransition,
   useActionState,
@@ -20,6 +19,7 @@ import {
   FormSection,
 } from '@/components/form-grid/form-grid';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
@@ -69,11 +69,13 @@ export function ProfileForm({
   photoSource,
   hasGooglePhoto,
 }: Props) {
-  const [state, dispatch, pending] = useActionState(action, null);
+  const [state, dispatch, running] = useActionState(action, null);
+  // A saved form stays busy until the next page replaces it.
+  const pending = running || state?.ok === true;
   const [photo, setPhoto] = useState(
     photoSource === 'provider' ? 'provider' : 'none',
   );
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const handled = useRef<ProfileFormResult | null>(null);
@@ -89,11 +91,11 @@ export function ProfileForm({
         title: 'Perfil atualizado',
         description: 'As alterações foram salvas.',
       });
-      router.push('/admin');
+      navigation.push('/admin');
       return;
     }
     summary.current?.focus();
-  }, [state, notice, router]);
+  }, [state, notice, navigation]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,8 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 import { FormField, FormGrid } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
 import { FiltersAction } from '@/components/toolbar/FiltersAction';
@@ -42,7 +41,7 @@ function valuesOf(data: FormData): Record<string, string> {
 
 /** Filters in a dialog. Applying or clearing them reloads the first page. */
 export function AuditToolbar({ filters }: { filters: AuditFilters }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const count = auditFilterCount(filters);
 
   return (
@@ -59,11 +58,11 @@ export function AuditToolbar({ filters }: { filters: AuditFilters }) {
           submitLabel="Aplicar filtros"
           clearLabel="Limpar filtros"
           onSubmit={(data) =>
-            router.push(
+            navigation.push(
               auditHref(parseAuditQuery(valuesOf(data)).filters, null),
             )
           }
-          onClear={() => router.push(auditHref(EMPTY, null))}
+          onClear={() => navigation.push(auditHref(EMPTY, null))}
         >
           <FormGrid>
             <FormField span={6}>
