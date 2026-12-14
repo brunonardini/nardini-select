@@ -27,6 +27,18 @@ import { CategoryDialog } from './category-dialog';
 
 type Editing = CategoryItem | 'new' | null;
 
+/** Heading of the listing, also shown while the categories load. */
+export function CategoriesHeading({ action }: { action?: ReactNode }) {
+  return (
+    <div className={styles.heading}>
+      <PageHeader title="Categorias" action={action} />
+      <p className={styles.lede}>
+        A ordem desta lista é a ordem do menu da loja.
+      </p>
+    </div>
+  );
+}
+
 const COLUMNS: ListColumn[] = [
   { key: 'products', label: 'Produtos', width: '140px' },
   { key: 'state', label: 'Situação', width: '110px' },
@@ -227,12 +239,7 @@ export function CategoriesList({
 
   return (
     <>
-      <div className={styles.heading}>
-        <PageHeader title="Categorias" action={create} />
-        <p className={styles.lede}>
-          A ordem desta lista é a ordem do menu da loja.
-        </p>
-      </div>
+      <CategoriesHeading action={create} />
       {categories.length === 0 ? (
         <EmptyState description="Categorias organizam o menu da loja." />
       ) : (

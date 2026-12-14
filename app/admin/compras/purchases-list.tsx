@@ -8,9 +8,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
-import { Icon } from '@/components/icon/icon';
 import { useNavigation } from '@/components/navigation-progress/navigation-progress';
-import { PageHeader } from '@/components/page-header/page-header';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
@@ -27,7 +25,6 @@ import {
   purchaseFilterCount,
   purchaseHref,
   purchasePageSize,
-  PURCHASES,
   purchaseResultText,
   purchasesHref,
   receivePurchaseHref,
@@ -65,19 +62,6 @@ export function PurchasesList({
 
   return (
     <>
-      <PageHeader
-        title="Compras"
-        action={
-          canEdit ? (
-            <Button
-              href={`${PURCHASES}/nova`}
-              leadingIcon={<Icon name="purchase" />}
-            >
-              Nova compra
-            </Button>
-          ) : undefined
-        }
-      />
       <Toolbar>
         <Toolbar.Content>
           <p className="sr-only" role="status">

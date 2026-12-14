@@ -1,0 +1,55 @@
+.busy {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search,
+.action,
+.label,
+.control {
+  background: var(--areia);
+}
+.search {
+  flex: 1;
+  height: 44px;
+  border-radius: 8px;
+}
+.action {
+  width: 112px;
+  height: 44px;
+  border-radius: 999px;
+}
+@container (max-width: 459px) {
+  .search {
+    flex-basis: 100%;
+  }
+}
+.rows {
+  max-width: 980px;
+  overflow: clip;
+  border: 1px solid var(--argila);
+  border-radius: 10px;
+}
+.row {
+  display: block;
+  height: 60px;
+  background: linear-gradient(var(--areia), var(--areia)) 14px center / 45% 14px
+    no-repeat;
+}
+.row + .row {
+  border-top: 1px solid var(--argila);
+}
+.label {
+  width: 40%;
+  height: 14px;
+  border-radius: 4px;
+}
+.control {
+  height: 50px;
+  border-radius: 8px;
+}
