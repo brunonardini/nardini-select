@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { AppLink } from '@/components/app-link/app-link';
 import { Icon } from '@/components/icon/icon';
 
 import styles from './form-page.module.css';
@@ -28,14 +28,14 @@ export function FormPage({
   return (
     <div className={styles.page}>
       <div className={styles.body}>
-        <Link
+        <AppLink
           className={styles.back}
           href={backHref}
           aria-label={`Voltar para ${backLabel}`}
         >
           <Icon name="left" />
           {backLabel}
-        </Link>
+        </AppLink>
         <div className={styles.heading}>
           <h1 className={styles.title}>{title}</h1>
           {action}

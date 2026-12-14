@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+
+import { NavigationContext } from '../navigation-progress/navigation-context';
 import { Button } from './button';
+
+vi.mock('next/link', () => import('@/test/next-link'));
 
 describe('Button', () => {
   it('renders a link, not a button, when given an href', () => {
@@ -155,5 +159,30 @@ describe('Button', () => {
     expect(
       screen.getByRole('link', { name: 'Visite nossa loja' }).lastElementChild,
     ).toHaveAttribute('data-testid', 'link-tail');
+  });
+
+  it('reports only links to Admin pages to the progress bar', async () => {
+    const navigation = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
+    render(
+      <NavigationContext value={navigation}>
+        <Button href="/admin/catalogo/novo">Novo produto</Button>
+        <Button href="/admin" reload>
+          Tentar novamente
+        </Button>
+        <Button href="/">Voltar ao site</Button>
+        <Button href="/admin/termos" target="_blank">
+          Termos
+        </Button>
+      </NavigationContext>,
+    );
+    for (const name of ['Tentar novamente', 'Voltar ao site', 'Termos']) {
+      await userEvent.click(screen.getByRole('link', { name }));
+    }
+    expect(navigation.push).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('link', { name: 'Novo produto' }));
+    expect(navigation.push).toHaveBeenCalledOnce();
+    expect(screen.getByRole('link', { name: 'Novo produto' })).toHaveClass(
+      'button-primary',
+    );
   });
 });

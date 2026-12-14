@@ -1,14 +1,20 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { AppLink } from '@/components/app-link/app-link';
+import { opensAdminPage } from '@/lib/navigation/logic/admin-address';
+
 type NeutralVariant = 'primary' | 'secondary' | 'outline';
 type LinkProps = Omit<ComponentProps<'a'>, 'className'> & {
   href: string;
+  /** Load the address as a new document, such as to retry a failed layout. */
+  reload?: boolean;
   loading?: never;
   loadingLabel?: never;
 };
 type ActionProps = Omit<BaseButton.Props, 'className' | 'render'> & {
   href?: never;
+  reload?: never;
   /** Disable the action and show the indeterminate paw animation. */
   loading?: boolean;
   /** Accessible text shown while loading; no estimated progress. */
@@ -78,7 +84,10 @@ export function PawLoading() {
   );
 }
 
-/** Brand action or native link. Loading belongs to actions, never navigation. */
+/**
+ * Brand action or link. Loading belongs to actions, never navigation: a
+ * link to an Admin page reports its wait to the progress bar.
+ */
 export function Button({
   variant = 'primary',
   emphasis,
@@ -96,13 +105,20 @@ export function Button({
     .filter(Boolean)
     .join(' ');
   if (isLink(props)) {
-    const { leadingIcon, trailingIcon, children, ...linkProps } = props;
+    const {
+      leadingIcon,
+      trailingIcon,
+      children,
+      reload = false,
+      ...linkProps
+    } = props;
+    const Anchor = !reload && opensAdminPage(linkProps) ? AppLink : 'a';
     return (
-      <a className={classes} {...linkProps}>
+      <Anchor className={classes} {...linkProps}>
         {leadingIcon}
         {children}
         {trailingIcon}
-      </a>
+      </Anchor>
     );
   }
   const {
