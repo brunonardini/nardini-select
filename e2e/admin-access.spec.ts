@@ -179,7 +179,18 @@ test('the first acceptance opens the profile and a later one goes home', async (
   await page
     .getByRole('checkbox', { name: 'Li e aceito os termos de uso' })
     .check();
+  // A slow answer shows the wait instead of inviting a second click.
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route('**/admin/termos/aceitar', async (route) => {
+    if (route.request().method() === 'POST') await answered;
+    await route.continue();
+  });
   await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('button', { name: 'Aceitando…' })).toBeDisabled();
+  answer();
   await expect(page).toHaveURL(/\/admin\/perfil$/);
   await expect(
     page.getByText(userId).or(page.getByText(/@seed\.invalid/)),
@@ -256,6 +267,13 @@ test('the valid invite stays closed until the terms are accepted', async ({
     .getByRole('checkbox', { name: 'Li e aceito os termos de uso' })
     .check();
   await expect(button).toBeEnabled();
+  // The post leaves for Google, which E2E never reaches. A 204 answer keeps
+  // the browser on the page, as a slow answer would.
+  await page.route('**/iniciar', (route) => route.fulfill({ status: 204 }));
+  await button.click();
+  await expect(
+    page.getByRole('button', { name: 'Conectando ao Google…' }),
+  ).toBeDisabled();
 
   const refused = await request.post(
     `/admin/convite/${INVITE_TOKENS.valid}/iniciar`,

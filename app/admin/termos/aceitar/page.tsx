@@ -1,6 +1,6 @@
 import { Alert } from '@/components/alert/alert';
-import { Button } from '@/components/button/button';
 import { Checkbox } from '@/components/checkbox/checkbox';
+import { SubmitButton } from '@/components/submit-button/submit-button';
 import { requirePage } from '@/lib/auth/io/guard';
 import { PRIVACY_NOTICE_VERSION, TERMS_VERSION } from '@/lib/legal/versions';
 
@@ -59,7 +59,7 @@ export default async function AcceptTermsPage({
           </a>
           .
         </p>
-        <Button type="submit">Continuar</Button>
+        <SubmitButton loadingLabel="Aceitando…">Continuar</SubmitButton>
       </form>
     </section>
   );
