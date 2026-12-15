@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
 import { INVITE_TOKENS } from '../db/seeds/tokens';
@@ -18,6 +18,7 @@ import {
 } from './fixtures/catalog';
 import { addEntries } from './fixtures/inventory';
 import { createPurchase, createSupplier } from './fixtures/purchasing';
+import { test } from './fixtures/test';
 
 // WCAG 2.2 level A and AA, plus axe best practices.
 const tags = [

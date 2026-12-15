@@ -1,9 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 import { ComboboxField } from '@/components/combobox-field/combobox-field';
 import { FormField, FormGrid } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { SelectField } from '@/components/select/select';
 import { TextField } from '@/components/text-field/text-field';
 import { Toolbar } from '@/components/toolbar';
@@ -37,7 +36,7 @@ export function MovementsToolbar({
   filters: MovementFilters;
   choices: { value: string; label: string }[];
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const count = movementFilterCount(filters);
 
   return (
@@ -58,11 +57,11 @@ export function MovementsToolbar({
           submitLabel="Aplicar filtros"
           clearLabel="Limpar filtros"
           onSubmit={(data) =>
-            router.push(
+            navigation.push(
               movementsHref(parseMovementQuery(valuesOf(data)).filters, null),
             )
           }
-          onClear={() => router.push(movementsHref(NO_FILTERS, null))}
+          onClear={() => navigation.push(movementsHref(NO_FILTERS, null))}
         >
           <FormGrid>
             <FormField>

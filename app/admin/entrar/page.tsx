@@ -1,6 +1,6 @@
 import Image, { getImageProps } from 'next/image';
-import Link from 'next/link';
 
+import { AppLink } from '@/components/app-link/app-link';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
 
@@ -48,7 +48,7 @@ export default async function SignInPage({
       </picture>
       <div className={styles.veil} aria-hidden="true" />
       <div className={styles.header}>
-        <Link
+        <AppLink
           className={styles.brand}
           href="/admin"
           aria-label="Nardini Select — Admin"
@@ -62,7 +62,7 @@ export default async function SignInPage({
           <span className={styles.admin}>
             Ad<span>min</span>
           </span>
-        </Link>
+        </AppLink>
         <Button
           variant="secondary"
           size="compact"

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 import { Alert } from '@/components/alert/alert';
@@ -9,6 +8,7 @@ import { ComboboxField } from '@/components/combobox-field/combobox-field';
 import { Dialog, DialogClose } from '@/components/dialog/dialog';
 import { enterToNextField } from '@/components/form-actions/enter-to-next';
 import { FormField, FormGrid } from '@/components/form-grid/form-grid';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { SelectField } from '@/components/select/select';
 import { TextAreaField } from '@/components/text-area-field/text-area-field';
@@ -50,7 +50,7 @@ export function MovementDialog({
   kind: fixed,
   choices,
 }: Props) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [id] = useState(() => crypto.randomUUID());
   const [variantId, setVariantId] = useState(variant?.id ?? '');
@@ -86,7 +86,7 @@ export function MovementDialog({
         description: 'O saldo foi atualizado.',
       });
       onClose();
-      router.refresh();
+      navigation.refresh();
     } catch {
       setErrors({ form: 'Não foi possível registrar. Tente novamente.' });
     } finally {

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -10,6 +9,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
@@ -72,20 +72,22 @@ export function ProductsList({
   brands,
   canEdit,
 }: Props) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const [search, setSearch] = useState(query.search);
   const typed = useRef(false);
 
   useEffect(() => {
     if (!typed.current) return;
     const timer = setTimeout(() => {
-      router.replace(productListHref({ ...query, search, page: 1 }));
+      // Once per edit: the results bring a new query, which runs this again.
+      typed.current = false;
+      navigation.replace(productListHref({ ...query, search, page: 1 }));
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, query, router]);
+  }, [search, query, navigation]);
 
   const go = (changes: Partial<ProductListQuery>) =>
-    router.push(productListHref({ ...query, page: 1, ...changes }));
+    navigation.push(productListHref({ ...query, page: 1, ...changes }));
   const filters = productFilterCount(query);
   const empty = result.total === 0;
   const pristine = empty && filters === 0 && !query.search;
@@ -204,7 +206,8 @@ export function ProductsList({
           pageSize: query.pageSize,
           pageSizes: PRODUCT_PAGE_SIZES,
           total: result.total,
-          onPage: (page) => router.push(productListHref({ ...query, page })),
+          onPage: (page) =>
+            navigation.push(productListHref({ ...query, page })),
           onPageSize: (size) => go({ pageSize: productPageSize(size) }),
         }}
       >
@@ -229,7 +232,7 @@ export function ProductsList({
                   go({ page: 1 });
                 } else {
                   setSearch('');
-                  router.push(productListHref(clearedQuery(query)));
+                  navigation.push(productListHref(clearedQuery(query)));
                 }
               }}
             >
@@ -261,7 +264,7 @@ function ProductItem({
   product: ProductCard;
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [confirming, setConfirming] = useState(false);
 
@@ -284,7 +287,7 @@ function ProductItem({
         title: 'Produto duplicado',
         description: 'A cópia é um rascunho sem SKU e sem código de barras.',
       });
-      router.push(`/admin/catalogo/${result.id}`);
+      navigation.push(`/admin/catalogo/${result.id}`);
     } catch {
       notice({ ...failure, description: 'Tente novamente.' });
     }

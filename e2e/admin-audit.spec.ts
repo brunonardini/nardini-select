@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -8,6 +8,7 @@ import {
   setTerms,
   slotUser,
 } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 test('audit filters hide events outside the chosen days', async ({
   page,

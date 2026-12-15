@@ -72,6 +72,8 @@ describe('ProfileForm', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     );
     await waitFor(() => expect(push).toHaveBeenCalledWith('/admin'));
+    // Busy until the listing replaces the form.
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled();
     expect(action.mock.calls[0]![1].get('foto')).toBe('none');
     expect(await screen.findByText('Perfil atualizado')).toBeVisible();
   });

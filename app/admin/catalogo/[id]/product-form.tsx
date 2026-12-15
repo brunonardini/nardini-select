@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 
 import { Alert } from '@/components/alert/alert';
@@ -16,6 +15,7 @@ import {
 import { Icon } from '@/components/icon/icon';
 import { IconButton } from '@/components/icon-button/icon-button';
 import { MultiCheckboxField } from '@/components/multi-checkbox-field/multi-checkbox-field';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { SelectField } from '@/components/select/select';
 import { TextAreaField } from '@/components/text-area-field/text-area-field';
@@ -117,7 +117,7 @@ export function ProductForm({
   /** Whether stock points at a variant of this never-active draft. */
   inUse?: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<Form>(product.form);
@@ -155,20 +155,21 @@ export function ProductForm({
           title: 'Alterações salvas',
           description: `O produto ${form.name.trim()} foi atualizado.`,
         });
-        router.push(LISTING);
+        // Stays busy until the listing replaces the form.
+        navigation.push(LISTING);
       } else {
+        setPending(false);
         setErrors(result.errors);
         setRefused(result.pending ?? []);
         requestAnimationFrame(() => summary.current?.focus());
       }
     } catch {
+      setPending(false);
       notice({
         variant: 'danger',
         title: 'Não foi possível salvar',
         description: 'Tente novamente.',
       });
-    } finally {
-      setPending(false);
     }
   }
 
@@ -189,7 +190,7 @@ export function ProductForm({
         inUse={inUse}
         onChanged={(next) => {
           setVersion(next);
-          router.refresh();
+          navigation.refresh();
         }}
       />
       <form
@@ -702,7 +703,7 @@ export function ProductForm({
             canEdit={canEdit}
             onSaved={(next) => {
               setVersion(next);
-              router.refresh();
+              navigation.refresh();
             }}
           />
         </div>
@@ -726,7 +727,7 @@ export function ProductForm({
           canEdit={canEdit}
           onSaved={(next) => {
             setVersion(next);
-            router.refresh();
+            navigation.refresh();
           }}
         />
       </div>
@@ -743,7 +744,7 @@ export function ProductForm({
           canEdit={canEdit}
           onSaved={(next) => {
             setVersion(next);
-            router.refresh();
+            navigation.refresh();
           }}
         />
       </div>

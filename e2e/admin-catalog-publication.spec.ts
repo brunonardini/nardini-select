@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
 import {
@@ -20,6 +20,7 @@ import {
   productVersion,
   runToken,
 } from './fixtures/catalog';
+import { test } from './fixtures/test';
 
 const BASE = 'http://localhost:3200';
 

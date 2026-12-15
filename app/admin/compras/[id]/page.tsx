@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 
 import { FormPage } from '@/components/form-page/form-page';
-import { requirePage } from '@/lib/auth/io/guard';
+import { FormSkeleton } from '@/components/page-skeleton/page-skeleton';
+import { requirePage, type AuthorizedContext } from '@/lib/auth/io/guard';
 import { formatDay, saoPauloDay } from '@/lib/dates/logic/sao-paulo';
 import { can } from '@/lib/permissions/logic/check';
 import {
@@ -13,8 +14,35 @@ import { PURCHASES } from '@/lib/purchasing/logic/list-query';
 import { purchaseStatusLabel } from '@/lib/purchasing/logic/status';
 import { isUuid } from '@/lib/users/logic/rules';
 
+import { PageContent } from '../../page-content';
 import { PurchaseDetails } from '../purchase-details';
 import { PurchaseForm } from '../purchase-form';
+
+type Purchase = NonNullable<Awaited<ReturnType<typeof getPurchase>>>;
+
+async function Draft({
+  ctx,
+  purchase,
+}: {
+  ctx: AuthorizedContext;
+  purchase: Purchase;
+}) {
+  const [suppliers, choices] = await Promise.all([
+    listSuppliers(ctx),
+    listPurchaseChoices(
+      ctx,
+      purchase.items.map((item) => item.variantId),
+    ),
+  ]);
+  return (
+    <PurchaseForm
+      purchase={purchase}
+      suppliers={suppliers.map(({ id, name }) => ({ id, name }))}
+      choices={choices}
+      today={saoPauloDay(new Date())}
+    />
+  );
+}
 
 export default async function PurchasePage({
   params,
@@ -30,15 +58,6 @@ export default async function PurchasePage({
   if (!purchase) notFound();
   const canEdit = can(ctx.viewer, 'purchasing.edit');
   const editable = canEdit && purchase.status === 'draft';
-  const [suppliers, choices] = editable
-    ? await Promise.all([
-        listSuppliers(ctx),
-        listPurchaseChoices(
-          ctx,
-          purchase.items.map((item) => item.variantId),
-        ),
-      ])
-    : [[], []];
 
   return (
     <FormPage
@@ -48,16 +67,9 @@ export default async function PurchasePage({
       lede={`Compra de ${formatDay(purchase.purchasedOn)} · ${purchaseStatusLabel(purchase.status)}`}
     >
       {editable ? (
-        <PurchaseForm
-          key={purchase.id}
-          purchase={purchase}
-          suppliers={suppliers.map(({ id: supplierId, name }) => ({
-            id: supplierId,
-            name,
-          }))}
-          choices={choices}
-          today={saoPauloDay(new Date())}
-        />
+        <PageContent fallback={<FormSkeleton />}>
+          <Draft key={purchase.id} ctx={ctx} purchase={purchase} />
+        </PageContent>
       ) : (
         <PurchaseDetails purchase={purchase} canEdit={canEdit} />
       )}

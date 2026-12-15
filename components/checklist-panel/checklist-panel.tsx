@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { AppLink } from '@/components/app-link/app-link';
 import { Icon } from '@/components/icon/icon';
 
 type ChecklistItem = {
@@ -40,7 +39,7 @@ export function ChecklistPanel({ title, items, doneText, description }: Props) {
         <ul className="checklist-panel-list">
           {items.map((item) => (
             <li key={item.key}>
-              <Link href={item.href}>{item.label}</Link>
+              <AppLink href={item.href}>{item.label}</AppLink>
             </li>
           ))}
         </ul>

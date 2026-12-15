@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -25,5 +25,27 @@ describe('InviteForm', () => {
       'href',
       '/admin/termos',
     );
+  });
+
+  it('waits for Google after the post, until Back restores the page', async () => {
+    const { container } = render(<InviteForm token="abc" />);
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Li e aceito os termos de uso' }),
+    );
+    fireEvent.submit(container.querySelector('form')!);
+    expect(
+      screen.getByRole('button', { name: 'Conectando ao Google…' }),
+    ).toBeDisabled();
+
+    window.dispatchEvent(new PageTransitionEvent('pageshow'));
+    expect(
+      screen.getByRole('button', { name: 'Conectando ao Google…' }),
+    ).toBeDisabled();
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Entrar com Google' }),
+    ).toBeEnabled();
   });
 });

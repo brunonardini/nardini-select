@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, type TestInfo } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -9,6 +9,7 @@ import {
   setTerms,
   slotUser,
 } from './fixtures/auth';
+import { test } from './fixtures/test';
 
 async function verifyFeedback(page: Page, testInfo: TestInfo, asset: string) {
   const image = page.locator(`img[src*="${asset}"]`);

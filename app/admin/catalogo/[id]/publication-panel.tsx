@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -8,6 +7,7 @@ import { ChecklistPanel } from '@/components/checklist-panel/checklist-panel';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { FormSection } from '@/components/form-grid/form-grid';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
 import {
@@ -73,7 +73,7 @@ export function PublicationPanel({
   inUse?: boolean;
   onChanged: (version: number) => void;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [running, setRunning] = useState<StatusAction | null>(null);
   const [archiving, setArchiving] = useState(false);
@@ -94,7 +94,8 @@ export function PublicationPanel({
           title: 'Não foi possível mudar o estado',
           description: result.errors.form ?? 'Tente novamente.',
         });
-        router.refresh();
+        navigation.refresh();
+        setRunning(null);
         return;
       }
       const done = (neverActive && DRAFT_DONE[action]) || DONE[action];
@@ -104,7 +105,8 @@ export function PublicationPanel({
         description: `O produto ${name} ${done.text}`,
       });
       if (action === 'delete') {
-        router.push(LISTING);
+        // Stays busy until the listing replaces the page.
+        navigation.push(LISTING);
         return;
       }
       onChanged(result.version);
@@ -114,9 +116,8 @@ export function PublicationPanel({
         title: 'Não foi possível mudar o estado',
         description: 'Tente novamente.',
       });
-    } finally {
-      setRunning(null);
     }
+    setRunning(null);
   }
 
   const description = canPublish

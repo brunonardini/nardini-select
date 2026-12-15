@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -9,6 +8,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PageHeader } from '@/components/page-header/page-header';
 import { useNotice } from '@/components/toast/toast';
 import { formatCnpj } from '@/lib/documents/logic/cnpj';
@@ -28,7 +28,7 @@ export function SuppliersList({
   suppliers: SupplierItem[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<SupplierItem | null>(null);
@@ -52,7 +52,7 @@ export function SuppliersList({
         title: 'Fornecedor excluído',
         description: `O fornecedor ${supplier.name} foi apagado.`,
       });
-      router.refresh();
+      navigation.refresh();
     } catch {
       notice({ ...failure, description: 'Tente novamente.' });
     }
@@ -130,7 +130,7 @@ export function SuppliersList({
               title: 'Fornecedor salvo',
               description: `O fornecedor ${saved.name} foi salvo.`,
             });
-            router.refresh();
+            navigation.refresh();
           }}
         />
       ) : null}

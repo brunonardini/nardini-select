@@ -73,6 +73,29 @@ describe('ProductsList', { timeout: 30_000 }, () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it('searches once per edit, not again when the results arrive', async () => {
+    const list = (params: Record<string, string>) => (
+      <ToastProvider>
+        <main>
+          <ProductsList
+            query={parseProductQuery(params)}
+            result={{ items: [product], total: 30, page: 1 }}
+            categories={[]}
+            brands={[]}
+            canEdit
+          />
+        </main>
+      </ToastProvider>
+    );
+    const { rerender } = render(list({}));
+    await userEvent.type(screen.getByRole('searchbox'), 'kong');
+    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    rerender(list({ busca: 'kong' }));
+    rerender(list({ busca: 'kong', pagina: '2' }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(replace).toHaveBeenCalledOnce();
+  });
+
   it('counts results', () => {
     expect(resultText(0)).toBe('Nenhum resultado');
     expect(resultText(1)).toBe('1 produto encontrado');

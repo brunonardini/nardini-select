@@ -1,13 +1,13 @@
-import { Button } from '@/components/button/button';
+import { SubmitButton } from '@/components/submit-button/submit-button';
 
 import { signOut } from './actions';
 
 export function SignOutForm() {
   return (
     <form action={signOut}>
-      <Button type="submit" variant="outline">
+      <SubmitButton variant="outline" loadingLabel="Saindo…">
         Sair
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

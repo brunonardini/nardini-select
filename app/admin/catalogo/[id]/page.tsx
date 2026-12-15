@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 
 import { FormPage } from '@/components/form-page/form-page';
-import { requirePage } from '@/lib/auth/io/guard';
+import { FormSkeleton } from '@/components/page-skeleton/page-skeleton';
+import { requirePage, type AuthorizedContext } from '@/lib/auth/io/guard';
 import { listBrands } from '@/lib/catalog/io/brands';
 import { listCategories } from '@/lib/catalog/io/categories';
 import { listComponentChoices } from '@/lib/catalog/io/kits';
@@ -12,7 +13,52 @@ import { variantsHavePurchases } from '@/lib/purchasing/io/purchases';
 import { isUuid } from '@/lib/users/logic/rules';
 import { can } from '@/lib/permissions/logic/check';
 
+import { PageContent } from '../../page-content';
 import { ProductForm } from './product-form';
+
+type Product = NonNullable<Awaited<ReturnType<typeof getProduct>>>;
+
+async function ProductData({
+  ctx,
+  product,
+  canEdit,
+}: {
+  ctx: AuthorizedContext;
+  product: Product;
+  canEdit: boolean;
+}) {
+  const [categories, brands] = await Promise.all([
+    listCategories(ctx),
+    listBrands(ctx),
+  ]);
+  const componentChoices =
+    canEdit && product.form.productType === 'kit'
+      ? await listComponentChoices(ctx)
+      : [];
+  // Only a draft that was never active can be deleted or, in use, archived.
+  const variantIds = product.variants.map((variant) => variant.id);
+  const inUse =
+    product.status === 'draft' && !product.activatedAt
+      ? (await variantsHaveMovements(ctx, variantIds)) ||
+        (await variantsHavePurchases(ctx, variantIds))
+      : false;
+
+  return (
+    <ProductForm
+      product={product}
+      categories={categories.map(({ id, name, parentId }) => ({
+        id,
+        name,
+        parentId,
+      }))}
+      brands={brands.map(({ id, name }) => ({ id, name }))}
+      componentChoices={componentChoices}
+      canEdit={canEdit}
+      canPublish={can(ctx.viewer, 'catalog.publish')}
+      inUse={inUse}
+    />
+  );
+}
 
 export default async function ProductPage({
   params,
@@ -26,23 +72,7 @@ export default async function ProductPage({
   const { id } = await params;
   const product = isUuid(id) ? await getProduct(ctx, id) : null;
   if (!product) notFound();
-  const [categories, brands] = await Promise.all([
-    listCategories(ctx),
-    listBrands(ctx),
-  ]);
   const canEdit = can(ctx.viewer, 'catalog.edit');
-  const componentChoices =
-    canEdit && product.form.productType === 'kit'
-      ? await listComponentChoices(ctx)
-      : [];
-  // Only a draft that was never active can be deleted or, in use, archived.
-  const variantIds = product.variants.map((variant) => variant.id);
-  const inUse =
-    product.status === 'draft' && !product.activatedAt
-      ? (await variantsHaveMovements(ctx, variantIds)) ||
-        (await variantsHavePurchases(ctx, variantIds))
-      : false;
-  const canPublish = can(ctx.viewer, 'catalog.publish');
 
   return (
     <FormPage
@@ -55,20 +85,14 @@ export default async function ProductPage({
           : `${statusLabel(product.status)}. Seu papel pode ver o catálogo, sem alterar.`
       }
     >
-      <ProductForm
-        key={product.id}
-        product={product}
-        categories={categories.map(({ id: categoryId, name, parentId }) => ({
-          id: categoryId,
-          name,
-          parentId,
-        }))}
-        brands={brands.map(({ id: brandId, name }) => ({ id: brandId, name }))}
-        componentChoices={componentChoices}
-        canEdit={canEdit}
-        canPublish={canPublish}
-        inUse={inUse}
-      />
+      <PageContent fallback={<FormSkeleton />}>
+        <ProductData
+          key={product.id}
+          ctx={ctx}
+          product={product}
+          canEdit={canEdit}
+        />
+      </PageContent>
     </FormPage>
   );
 }

@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import {
   ActionMenu,
   type ActionMenuItem,
 } from '@/components/action-menu/action-menu';
+import { AppLink } from '@/components/app-link/app-link';
 import { Checkbox } from '@/components/checkbox/checkbox';
 
 import styles from './card.module.css';
@@ -43,9 +43,9 @@ export function Card({
   children?: ReactNode;
 }) {
   const name = href ? (
-    <Link className={styles.name} href={href}>
+    <AppLink className={styles.name} href={href}>
       {title}
-    </Link>
+    </AppLink>
   ) : (
     <span className={styles.name}>{title}</span>
   );

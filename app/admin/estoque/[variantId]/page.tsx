@@ -5,7 +5,8 @@ import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { FormSection } from '@/components/form-grid/form-grid';
 import { FormPage } from '@/components/form-page/form-page';
-import { requirePage } from '@/lib/auth/io/guard';
+import { ListingSkeleton } from '@/components/page-skeleton/page-skeleton';
+import { requirePage, type AuthorizedContext } from '@/lib/auth/io/guard';
 import { getVariantStock } from '@/lib/inventory/io/balances';
 import { listMovements } from '@/lib/inventory/io/movements';
 import { variantState } from '@/lib/inventory/logic/balances-query';
@@ -17,8 +18,49 @@ import {
 import { can } from '@/lib/permissions/logic/check';
 import { isUuid } from '@/lib/users/logic/rules';
 
+import { PageContent } from '../../page-content';
 import { MovementsList } from '../movements-list';
 import { VariantBalance } from './variant-balance';
+
+async function VariantMovements({
+  ctx,
+  variantId,
+  cursor,
+  canEdit,
+}: {
+  ctx: AuthorizedContext;
+  variantId: string;
+  cursor: ReturnType<typeof parseMovementCursor>;
+  canEdit: boolean;
+}) {
+  const { items, next } = await listMovements(ctx, {
+    filters: { ...NO_FILTERS, variantId },
+    range: { from: null, to: null },
+    cursor,
+  });
+  return (
+    <MovementsList
+      items={items}
+      canEdit={canEdit}
+      firstHref={cursor ? variantStockHref(variantId) : null}
+      nextHref={next ? variantStockHref(variantId, next) : null}
+      empty={
+        cursor ? (
+          <EmptySearch
+            title="Nenhum registro nesta página."
+            description="Volte à primeira página para continuar."
+          >
+            <Button href={variantStockHref(variantId)} variant="outline">
+              Voltar à primeira página
+            </Button>
+          </EmptySearch>
+        ) : (
+          <EmptyState description="As entradas e saídas desta variante vão aparecer aqui." />
+        )
+      }
+    />
+  );
+}
 
 export default async function VariantStockPage({
   params,
@@ -38,11 +80,6 @@ export default async function VariantStockPage({
   if (!stock) notFound();
   const { variant, balance } = stock;
   const cursor = parseMovementCursor(await searchParams);
-  const { items, next } = await listMovements(ctx, {
-    filters: { ...NO_FILTERS, variantId: variant.id },
-    range: { from: null, to: null },
-    cursor,
-  });
   const canEdit = can(ctx.viewer, 'inventory.edit');
 
   return (
@@ -60,26 +97,14 @@ export default async function VariantStockPage({
         />
       </FormSection>
       <FormSection title="Movimentos">
-        <MovementsList
-          items={items}
-          canEdit={canEdit}
-          firstHref={cursor ? variantStockHref(variant.id) : null}
-          nextHref={next ? variantStockHref(variant.id, next) : null}
-          empty={
-            cursor ? (
-              <EmptySearch
-                title="Nenhum registro nesta página."
-                description="Volte à primeira página para continuar."
-              >
-                <Button href={variantStockHref(variant.id)} variant="outline">
-                  Voltar à primeira página
-                </Button>
-              </EmptySearch>
-            ) : (
-              <EmptyState description="As entradas e saídas desta variante vão aparecer aqui." />
-            )
-          }
-        />
+        <PageContent fallback={<ListingSkeleton />}>
+          <VariantMovements
+            ctx={ctx}
+            variantId={variant.id}
+            cursor={cursor}
+            canEdit={canEdit}
+          />
+        </PageContent>
       </FormSection>
     </FormPage>
   );

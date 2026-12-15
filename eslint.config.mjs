@@ -78,6 +78,19 @@ const foreignIo = {
   message: "The catalog does not import another module's io.",
 };
 
+// These bypass the progress bar, so a click on them looks ignored.
+const silentNavigation = [
+  {
+    name: 'next/link',
+    message: 'Use AppLink, which reports the wait to the progress bar.',
+  },
+  {
+    name: 'next/navigation',
+    importNames: ['useRouter'],
+    message: 'Use useNavigation, which reports the wait to the progress bar.',
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -104,6 +117,19 @@ const eslintConfig = defineConfig([
       'no-restricted-imports': [
         'error',
         { patterns: [databaseIo, betterAuth, testSession] },
+      ],
+    },
+  },
+  {
+    files: ['app/admin/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}'],
+    ignores: ['components/app-link/**', 'components/navigation-progress/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: silentNavigation,
+          patterns: [databaseIo, betterAuth, testSession],
+        },
       ],
     },
   },

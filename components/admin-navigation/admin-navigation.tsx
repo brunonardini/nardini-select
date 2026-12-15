@@ -5,7 +5,6 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Popover } from '@base-ui/react/popover';
 import { Tooltip } from '@base-ui/react/tooltip';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   useEffect,
   useId,
@@ -16,6 +15,7 @@ import {
 } from 'react';
 
 import { adminActionFont } from '@/app/fonts';
+import { AppLink } from '@/components/app-link/app-link';
 import { Avatar } from '@/components/avatar/avatar';
 import { Icon } from '@/components/icon/icon';
 import { IconButton } from '@/components/icon-button/icon-button';
@@ -161,7 +161,7 @@ function Links({
     ...shown.flatMap((group) => group.links.map((link) => link.href)),
   ]);
   const link = ({ href, label, icon }: Destination) => (
-    <Link
+    <AppLink
       key={href}
       href={href}
       onNavigate={onSelect}
@@ -172,7 +172,7 @@ function Links({
     >
       <Icon name={icon} />
       <span className={compact ? 'sr-only' : undefined}>{label}</span>
-    </Link>
+    </AppLink>
   );
   return (
     <>
@@ -293,7 +293,7 @@ export function AdminNavigation({
             areas={areas}
           />
         )}
-        <Link
+        <AppLink
           className={styles.brand}
           href={showNav ? '/admin' : '/admin/termos/aceitar'}
           aria-label="Nardini Select Admin"
@@ -306,7 +306,7 @@ export function AdminNavigation({
             sizes="(max-width: 699px) 139px, 199px"
             preload
           />
-        </Link>
+        </AppLink>
         <Popover.Root key={`account:${pathname}`}>
           <Popover.Trigger className={styles.account}>
             <span className="sr-only">Conta de {accountLabel} </span>
@@ -338,7 +338,7 @@ export function AdminNavigation({
                     <Popover.Close
                       className={styles.accountAction}
                       nativeButton={false}
-                      render={<Link href="/admin/perfil" />}
+                      render={<AppLink href="/admin/perfil" />}
                       aria-current={
                         pathname === '/admin/perfil' ? 'page' : undefined
                       }

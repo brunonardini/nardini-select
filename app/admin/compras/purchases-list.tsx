@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -9,8 +8,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
-import { Icon } from '@/components/icon/icon';
-import { PageHeader } from '@/components/page-header/page-header';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
 import { useNotice } from '@/components/toast/toast';
@@ -27,7 +25,6 @@ import {
   purchaseFilterCount,
   purchaseHref,
   purchasePageSize,
-  PURCHASES,
   purchaseResultText,
   purchasesHref,
   receivePurchaseHref,
@@ -57,27 +54,14 @@ export function PurchasesList({
   suppliers: { id: string; name: string }[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const go = (changes: Partial<PurchaseQuery>) =>
-    router.push(purchasesHref({ ...query, page: 1, ...changes }));
+    navigation.push(purchasesHref({ ...query, page: 1, ...changes }));
   const filters = purchaseFilterCount(query);
   const clear = () => go({ supplierId: null, status: null });
 
   return (
     <>
-      <PageHeader
-        title="Compras"
-        action={
-          canEdit ? (
-            <Button
-              href={`${PURCHASES}/nova`}
-              leadingIcon={<Icon name="purchase" />}
-            >
-              Nova compra
-            </Button>
-          ) : undefined
-        }
-      />
       <Toolbar>
         <Toolbar.Content>
           <p className="sr-only" role="status">
@@ -156,7 +140,7 @@ export function PurchasesList({
           pageSize: query.pageSize,
           pageSizes: PURCHASE_PAGE_SIZES,
           total: result.total,
-          onPage: (page) => router.push(purchasesHref({ ...query, page })),
+          onPage: (page) => navigation.push(purchasesHref({ ...query, page })),
           onPageSize: (size) => go({ pageSize: purchasePageSize(size) }),
         }}
       >
@@ -193,7 +177,7 @@ function PurchaseCard({
   purchase: PurchaseItem;
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [confirming, setConfirming] = useState<Command | null>(null);
   const draft = purchase.status === 'draft';
@@ -206,7 +190,7 @@ function PurchaseCard({
         'Cria um rascunho com o mesmo fornecedor, itens, custos, frete e desconto, com a data de hoje e sem número do documento nem observação.',
       run: async () => {
         const result = await duplicatePurchaseAction(purchase.id);
-        if (result.ok) router.push(purchaseHref(result.id));
+        if (result.ok) navigation.push(purchaseHref(result.id));
         return result;
       },
       done: {
@@ -242,7 +226,7 @@ function PurchaseCard({
         notice({ variant: 'success', ...done });
         if (command === 'duplicate') return;
       }
-      router.refresh();
+      navigation.refresh();
     } catch {
       notice({ ...failure, description: 'Tente novamente.' });
     }

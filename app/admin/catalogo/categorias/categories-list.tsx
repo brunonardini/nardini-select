@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { ActionMenuItem } from '@/components/action-menu/action-menu';
@@ -13,6 +12,7 @@ import {
   ListRow,
   type ListColumn,
 } from '@/components/list-row/list-row';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PageHeader } from '@/components/page-header/page-header';
 import { SortableList } from '@/components/sortable-list/sortable-list';
 import { StatusText } from '@/components/status-text/status-text';
@@ -26,6 +26,18 @@ import styles from './categories.module.css';
 import { CategoryDialog } from './category-dialog';
 
 type Editing = CategoryItem | 'new' | null;
+
+/** Heading of the listing, also shown while the categories load. */
+export function CategoriesHeading({ action }: { action?: ReactNode }) {
+  return (
+    <div className={styles.heading}>
+      <PageHeader title="Categorias" action={action} />
+      <p className={styles.lede}>
+        A ordem desta lista é a ordem do menu da loja.
+      </p>
+    </div>
+  );
+}
 
 const COLUMNS: ListColumn[] = [
   { key: 'products', label: 'Produtos', width: '140px' },
@@ -47,7 +59,7 @@ export function CategoriesList({
   categories: CategoryItem[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<CategoryItem | null>(null);
@@ -87,7 +99,7 @@ export function CategoriesList({
       const result = await task();
       if (result.ok) {
         notice({ variant: 'success', ...success });
-        router.refresh();
+        navigation.refresh();
       } else {
         notice({
           ...failure,
@@ -123,7 +135,7 @@ export function CategoriesList({
           title: 'Ordem salva',
           description: `${item.name} agora é a ${result.position}ª de ${result.total}.`,
         });
-        router.refresh();
+        navigation.refresh();
       } else {
         setLocal(null);
         notice(failed);
@@ -227,12 +239,7 @@ export function CategoriesList({
 
   return (
     <>
-      <div className={styles.heading}>
-        <PageHeader title="Categorias" action={create} />
-        <p className={styles.lede}>
-          A ordem desta lista é a ordem do menu da loja.
-        </p>
-      </div>
+      <CategoriesHeading action={create} />
       {categories.length === 0 ? (
         <EmptyState description="Categorias organizam o menu da loja." />
       ) : (
@@ -288,7 +295,7 @@ export function CategoriesList({
               title: 'Categoria salva',
               description: `A categoria ${saved.name} foi salva.`,
             });
-            router.refresh();
+            navigation.refresh();
           }}
         />
       ) : null}

@@ -1,10 +1,10 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import Link from 'next/link';
 
 import type { ComponentProps } from 'react';
 
+import { AppLink } from '@/components/app-link/app-link';
 import { Icon } from '@/components/icon/icon';
 import { IconButton } from '@/components/icon-button/icon-button';
 
@@ -63,7 +63,7 @@ export function ActionMenu({
                   key={action.key}
                   className={styles.item}
                   closeOnClick
-                  render={<Link href={action.href} />}
+                  render={<AppLink href={action.href} />}
                 >
                   {content}
                 </Menu.LinkItem>

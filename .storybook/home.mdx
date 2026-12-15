@@ -15,8 +15,6 @@ Groups follow the purpose of a component, not where it is used today. They exist
 1. Does it only make sense in the admin or in the store? Use **Backoffice** or **Storefront**.
 2. Otherwise, use the group of its main function.
 
-**Navigation** is reserved for shared navigation, such as tabs or breadcrumbs. It appears in the sidebar with its first component.
-
 ## Components
 
 ### Foundations
@@ -30,7 +28,8 @@ Brand and visual basics that other components build on.
 
 Controls that start an action or follow a link.
 
-- [Button](?path=/docs/actions-button--docs): brand action or native link, with icons and a loading state.
+- [Button](?path=/docs/actions-button--docs): brand action or link, with icons and a loading state.
+- [SubmitButton](?path=/docs/actions-submitbutton--docs): submit button that shows the paws while a server action and the page it opens are pending.
 - [IconButton](?path=/docs/actions-iconbutton--docs): icon-only action with a required accessible name.
 - [ActionMenu](?path=/docs/actions-actionmenu--docs): actions of one record behind a ⋮ trigger.
 
@@ -73,6 +72,8 @@ Messages about a result, a problem or missing content.
 - [EmptyState](?path=/docs/feedback-emptystate--docs): illustrated empty listing with a transparent landscape.
 - [EmptySearch](?path=/docs/feedback-emptysearch--docs): transparent empty-box illustration for searches and filters with no matches.
 - [ChecklistPanel](?path=/docs/feedback-checklistpanel--docs): pending items, each linked to the field that resolves it.
+- [NavigationProgress](?path=/docs/feedback-navigationprogress--docs): thin bar at the top while an Admin page loads.
+- [PageSkeleton](?path=/docs/feedback-pageskeleton--docs): static placeholders of a listing or a form that waits for data.
 - [Error404](?path=/docs/feedback-error404--docs): page not found, with recovery actions from the caller.
 - [Error500](?path=/docs/feedback-error500--docs): unexpected failure, with recovery actions from the caller.
 
@@ -82,6 +83,12 @@ Content that opens above the page.
 
 - [Dialog](?path=/docs/overlays-dialog--docs): modal dialog.
 - [ConfirmDialog](?path=/docs/overlays-confirmdialog--docs): confirmation, with a typed phrase only for irreversible erasure.
+
+### Navigation
+
+Shared ways to move between pages.
+
+- [AppLink](?path=/docs/navigation-applink--docs): link between pages that reports its wait to the progress bar.
 
 ### Backoffice
 

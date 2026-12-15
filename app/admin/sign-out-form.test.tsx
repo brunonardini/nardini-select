@@ -10,6 +10,9 @@ vi.mock('./actions', () => ({
 describe('SignOutForm', () => {
   it('offers a sign-out button', () => {
     render(<SignOutForm />);
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sair' })).toHaveAttribute(
+      'type',
+      'submit',
+    );
   });
 });

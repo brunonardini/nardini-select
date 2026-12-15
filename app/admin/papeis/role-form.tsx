@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import {
   startTransition,
   useActionState,
@@ -19,6 +18,7 @@ import {
   FormSection,
 } from '@/components/form-grid/form-grid';
 import { MultiCheckboxField } from '@/components/multi-checkbox-field/multi-checkbox-field';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { ReadOnlyField } from '@/components/read-only-field/read-only-field';
 import { TextField } from '@/components/text-field/text-field';
 import { useNotice } from '@/components/toast/toast';
@@ -75,8 +75,10 @@ type Props = {
 
 /** Creates or edits a role. One save returns to the listing. */
 export function RoleForm({ action, role, blocked = null }: Props) {
-  const [state, dispatch, pending] = useActionState(action, null);
-  const router = useRouter();
+  const [state, dispatch, running] = useActionState(action, null);
+  // A saved form stays busy until the next page replaces it.
+  const pending = running || state?.ok === true;
+  const navigation = useNavigation();
   const notice = useNotice();
   const summary = useRef<HTMLDivElement>(null);
   const handled = useRef<RoleFormResult | null>(null);
@@ -112,11 +114,11 @@ export function RoleForm({ action, role, blocked = null }: Props) {
               description: `O papel ${state.name} já pode ser atribuído.`,
             },
       );
-      router.push(LISTING);
+      navigation.push(LISTING);
       return;
     }
     summary.current?.focus();
-  }, [state, editing, notice, router]);
+  }, [state, editing, notice, navigation]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

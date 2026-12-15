@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   ADMIN_ROLE_ID,
@@ -24,6 +24,7 @@ import {
   deactivateVariant,
   purchaseRow,
 } from './fixtures/purchasing';
+import { test } from './fixtures/test';
 
 const results = (page: Page) =>
   page.getByRole('region', { name: 'Resultados' });

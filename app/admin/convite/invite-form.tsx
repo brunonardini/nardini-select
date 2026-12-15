@@ -1,18 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/button/button';
 import { Checkbox } from '@/components/checkbox/checkbox';
+import { SubmitButton } from '@/components/submit-button/submit-button';
 
 export function InviteForm({ token }: { token: string }) {
   const [accepted, setAccepted] = useState(false);
+  // The post leaves for Google; Back may restore this page from the cache.
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) setLeaving(false);
+    };
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, []);
 
   return (
     <form
       className="admin-form"
       method="post"
       action={`/admin/convite/${encodeURIComponent(token)}/iniciar`}
+      onSubmit={() => setLeaving(true)}
     >
       <Checkbox
         name="aceite"
@@ -33,9 +43,13 @@ export function InviteForm({ token }: { token: string }) {
         </a>
         .
       </p>
-      <Button type="submit" disabled={!accepted}>
+      <SubmitButton
+        disabled={!accepted}
+        busy={leaving}
+        loadingLabel="Conectando ao Google…"
+      >
         Entrar com Google
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

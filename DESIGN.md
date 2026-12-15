@@ -283,9 +283,15 @@ IconButton is a native action with a required accessible name and a decorative i
 
 Primary colors follow the surrounding surface through inherited `--button-primary-background`, `--button-primary-text` and `--button-focus-color` custom properties. Defaults are Café fill, Off-white text and Café focus on a light surface. A dark surface can invert the first two and use Off-white focus; Storybook demonstrates `button-surface-dark`. The login sets that context on mobile and returns to light-surface defaults on desktop. The route owns full width and outer spacing; shared primary sizing, typography, border and interaction behavior stay consistent.
 
-Every action variant supports `loading` and `loadingLabel` (default: "Carregando…"). Loading disables the action, sets `aria-busy`, replaces both optional icons with the same three 14×16px paws, and shows the loading label. Login uses "Conectando ao Google…". Labels remain readable while busy; do not dim the whole control. Native links have icon slots but no loading/disabled action state.
+Every action variant supports `loading` and `loadingLabel` (default: "Carregando…"). Loading disables the action, sets `aria-busy`, replaces both optional icons with the same three 14×16px paws, and shows the loading label. Login and the invitation use "Conectando ao Google…". A form sent to the server uses `SubmitButton`, which stays loading until the next page appears ("Aceitando…" for the terms, "Saindo…" for signing out). Labels remain readable while busy; do not dim the whole control. Links have icon slots but no loading/disabled action state: a link to an Admin page reports its wait to the navigation bar.
 
 Paws pulse forever with a 1.2s cycle and 0/0.15/0.3s stagger. This expresses activity, never progress. Animate opacity and scale; reduced motion keeps opacity and removes scaling. There is no timeout, estimated percentage or progress track. Busy actions do not lift or scale on hover/press. Keyboard focus stays visible against the surrounding surface.
+
+### Navigation progress and placeholders
+
+While an Admin page loads, a 3px bar sits at the top of the viewport, above everything else: a Terracota segment crosses an Argila track. It appears after 100ms, so fast pages don't flash, and is announced after one second as “Carregando página…”. Like the paws, it shows activity and never an estimate. Under reduced motion the whole bar pulses in opacity. The current page stays usable and is not dimmed.
+
+Content that still waits for data shows static Areia placeholders in the columns of the card grid, the category rows or the form grid, without shimmer. Headings, the back link and the create button are real; a create button whose dialog needs the data stays disabled until it arrives. Never use a spinner for a page. See [Navigation loading and transitions](docs/designs/20261214195805-navigation-loading/design.md).
 
 ### Dialogs
 
@@ -414,6 +420,8 @@ WhatsApp and Instagram each pair a 52px line icon (1.6 stroke) with a heading, a
 ### Motion
 
 The one authored moment is the hero dog rising 24px into place over 0.9s (`cubic-bezier(.16,1,.3,1)`), from an already visible state. Buttons fade color and lift 2px over 0.2s. Under `prefers-reduced-motion: reduce` all movement is removed (dog, lift, press, menu stroke rotation); color fades stay.
+
+Admin pages cross with a fade: the old page leaves in 80ms and the new one arrives in 200ms, and content that replaces a placeholder uses the same 200ms. Only opacity changes, and the header and the menu stay still. Search, filters and pages of a listing update without a fade.
 
 ## Do's and Don'ts
 

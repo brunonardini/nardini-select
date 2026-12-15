@@ -90,6 +90,8 @@ describe('PurchaseForm', { timeout: 30_000 }, () => {
       items: [{ variantId: 'v2', quantity: '1', unitCostCents: 0 }],
     });
     expect(push).toHaveBeenCalledWith('/admin/compras');
+    // Busy until the listing replaces the form.
+    expect(screen.getByRole('button', { name: 'Salvando…' })).toBeDisabled();
     expect(await screen.findByText('Rascunho salvo')).toBeVisible();
   });
 

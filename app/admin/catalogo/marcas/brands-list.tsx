@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -9,6 +8,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { ConfirmDialog } from '@/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PageHeader } from '@/components/page-header/page-header';
 import { useNotice } from '@/components/toast/toast';
 import type { BrandItem } from '@/lib/catalog/io/brands';
@@ -27,7 +27,7 @@ export function BrandsList({
   brands: BrandItem[];
   canEdit: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const notice = useNotice();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<BrandItem | null>(null);
@@ -51,7 +51,7 @@ export function BrandsList({
         title: 'Marca excluída',
         description: `A marca ${brand.name} foi apagada.`,
       });
-      router.refresh();
+      navigation.refresh();
     } catch {
       notice({ ...failure, description: 'Tente novamente.' });
     }
@@ -124,7 +124,7 @@ export function BrandsList({
               title: 'Marca salva',
               description: `A marca ${saved.name} foi salva.`,
             });
-            router.refresh();
+            navigation.refresh();
           }}
         />
       ) : null}

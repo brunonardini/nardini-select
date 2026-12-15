@@ -82,7 +82,6 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     expect(card).toHaveTextContent('2 itens');
     expect(card).toHaveTextContent(/R\$\s350,00/);
     expect(screen.queryByRole('button', { name: /^Ações/ })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Nova compra' })).toBeNull();
   });
 
   it('sends a draft to the check screen to be received', async () => {
@@ -217,9 +216,5 @@ describe('PurchasesList', { timeout: 30_000 }, () => {
     expect(
       screen.getByText('As compras cadastradas vão aparecer aqui.'),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Nova compra' })).toHaveAttribute(
-      'href',
-      '/admin/compras/nova',
-    );
   });
 });

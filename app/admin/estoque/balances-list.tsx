@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button/button';
@@ -9,6 +8,7 @@ import { CardGrid, CardGridList } from '@/components/card-grid/card-grid';
 import { EmptySearch } from '@/components/empty-search/empty-search';
 import { EmptyState } from '@/components/empty-state/empty-state';
 import { Icon } from '@/components/icon/icon';
+import { useNavigation } from '@/components/navigation-progress/navigation-progress';
 import { PageHeader } from '@/components/page-header/page-header';
 import { SelectField } from '@/components/select/select';
 import { StatusText } from '@/components/status-text/status-text';
@@ -52,7 +52,7 @@ export function BalancesList({
   choices: { value: string; label: string }[] | null;
   canViewCatalog: boolean;
 }) {
-  const router = useRouter();
+  const navigation = useNavigation();
   const [search, setSearch] = useState(query.search);
   const [recording, setRecording] = useState(false);
   const typed = useRef(false);
@@ -60,13 +60,15 @@ export function BalancesList({
   useEffect(() => {
     if (!typed.current) return;
     const timer = setTimeout(() => {
-      router.replace(balanceHref({ ...query, search, page: 1 }));
+      // Once per edit: the results bring a new query, which runs this again.
+      typed.current = false;
+      navigation.replace(balanceHref({ ...query, search, page: 1 }));
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, query, router]);
+  }, [search, query, navigation]);
 
   const go = (changes: Partial<BalanceQuery>) =>
-    router.push(balanceHref({ ...query, page: 1, ...changes }));
+    navigation.push(balanceHref({ ...query, page: 1, ...changes }));
   const empty = result.total === 0;
   const pristine = empty && !query.stock && !query.search;
 
@@ -160,7 +162,7 @@ export function BalancesList({
           pageSize: query.pageSize,
           pageSizes: BALANCE_PAGE_SIZES,
           total: result.total,
-          onPage: (page) => router.push(balanceHref({ ...query, page })),
+          onPage: (page) => navigation.push(balanceHref({ ...query, page })),
           onPageSize: (size) => go({ pageSize: balancePageSize(size) }),
         }}
       >

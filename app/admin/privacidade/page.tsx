@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { AppLink } from '@/components/app-link/app-link';
 import { PRIVACY_NOTICE_VERSION, legalVersionDate } from '@/lib/legal/versions';
 
 export default function PrivacyPage() {
@@ -108,9 +107,10 @@ export default function PrivacyPage() {
       <h2>Seus direitos</h2>
       <p>
         Você pode pedir confirmação, acesso, correção e eliminação dos seus
-        dados. O pedido segue pelo <Link href="/#contato">contato da loja</Link>
-        . Uma versão nova deste aviso ou dos termos pede um novo aceite antes de
-        qualquer outra ação.
+        dados. O pedido segue pelo{' '}
+        <AppLink href="/#contato">contato da loja</AppLink>. Uma versão nova
+        deste aviso ou dos termos pede um novo aceite antes de qualquer outra
+        ação.
       </p>
       <p className="admin-links">
         <a href="/admin/termos" target="_blank" rel="noopener noreferrer">
