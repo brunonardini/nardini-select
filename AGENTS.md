@@ -223,7 +223,7 @@ Admin navigation (see [Navigation loading](docs/designs/20261214195805-navigatio
 - Link with `AppLink` or `Button href`, and navigate from code with `useNavigation`, so the progress bar follows. ESLint blocks `next/link` and `useRouter` in `app/admin/` and `components/`.
 - A page calls `requirePage`, then reads the record in its address (`notFound()`, `redirect()`), and only then returns its frame, with every other query inside `PageContent` and a `ListingSkeleton` or `FormSkeleton` as the fallback. Never add a `loading.tsx` or a `<Suspense>` above those checks: the first fallback fixes the status at 200, and 403 and 404 are lost.
 - Give `PageContent` no `key`: a search keeps its results and focus until the new ones arrive.
-- A form that saved stays busy until the next page replaces it. Only a refusal or a failure makes it idle again.
+- A form that saved stays busy until the next page replaces it. Only a refusal or a failure makes it idle again. A form whose `action` is a Server Action submits with `SubmitButton`.
 
 Access:
 

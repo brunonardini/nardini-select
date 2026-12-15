@@ -117,6 +117,8 @@ No step stores anything or sends new data. Access checks don't change.
 
 A form that saved keeps its button in the loading state until the listing replaces the page. Only a refused or failed save returns it to idle. The busy state needs no timeout: the listing, an error screen, another destination or a document load all remove the form, and enabling the button again would invite a second save. Dialogs close as they do today, and the refresh behind them shows the bar.
 
+A form whose `action` is a Server Action (accepting the terms, signing out) uses `SubmitButton`, which reads the form status and shows the paws until the action and the page it redirects to are done. The invitation form posts natively to start the Google sign-in, so it marks itself busy on submit and becomes idle again only when Back restores the page from the browser cache.
+
 The browser's Back and Forward buttons don't go through the provider. Next.js restores those pages from its client cache, and a page that isn't there loads without the bar.
 
 ## Decisions
